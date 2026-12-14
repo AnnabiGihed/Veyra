@@ -15,3 +15,24 @@ The installer remembers the selected tools and skill groups. It installs local
 Git hooks and refreshes the generated project files. Use
 [AGENTS.md](AGENTS.md) for the branch and review workflow and the Veyra stack
 guidance. The repository has no application solution or tests yet.
+
+Read the [approved scope](docs/reference/release-scope.md) and
+[architecture decision records](docs/adr/README.md) before scaffolding.
+Use the [development and verification guide](docs/how-to/develop-and-verify.md)
+to plan the first implementation slices and their acceptance evidence.
+
+## Commits and pull requests
+
+Use Conventional Commits, for example `docs(system): document offline sync`.
+Include the work-item ID when one exists. Use the branch and review rules in
+[AGENTS.md](AGENTS.md). Squash merge into the base branch after independent
+approval and required checks pass. The pull request author leaves the merge to
+an authorized reviewer or maintainer.
+
+## Security reports
+
+Contact the maintainer privately through an existing trusted channel. If you
+need a private contact route, open a [GitHub issue][issues] requesting one and
+leave out security details, reproduction steps, and affected user data.
+
+[issues]: https://github.com/AnnabiGihed/Veyra/issues

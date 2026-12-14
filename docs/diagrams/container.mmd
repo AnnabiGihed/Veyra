@@ -1,0 +1,26 @@
+flowchart LR
+  mobile[Android app<br/>MAUI Hybrid and Radzen]
+  staff([👤 Staff])
+  storage[(Encrypted off-VPS backups)]
+  subgraph eu[EU OVH VPS]
+    proxy[HTTPS reverse proxy]
+    web[Admin web and public deletion page]
+    api[ASP.NET Core API<br/>Pivot modular monolith]
+    jobs[Scheduled worker<br/>Imports and sync delivery]
+    database[(PostgreSQL<br/>Application state and durable work)]
+  end
+  mobile -->|HTTPS| proxy
+  staff -->|HTTPS| proxy
+  proxy -->|Routes admin and deletion requests| web
+  proxy -->|Routes API requests| api
+  web -->|Authorized application operations| api
+  api -->|Reads and writes| database
+  jobs -->|Processes durable work| database
+  database -->|Encrypted database copies| storage
+  classDef person fill:#fce5cd,stroke:#b45f06,stroke-width:1px,color:#000
+  classDef system fill:#cfe2f3,stroke:#2c5aa0,stroke-width:2px,color:#000
+  classDef internal fill:#cfe2f3,stroke:#2c5aa0,stroke-width:1px,color:#000
+  classDef external fill:#e8e8e8,stroke:#666,stroke-width:1px,color:#000
+  class staff person
+  class mobile,proxy,web,api,jobs,database internal
+  class storage external

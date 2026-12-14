@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant A as Android outbox
+  participant S as API
+  participant D as PostgreSQL
+  A->>S: Replay operation ID and expected revision
+  S->>D: Authorize and look up receipt
+  alt New authorized action
+    S->>D: Atomically commit effect and receipt
+    S-->>A: Acknowledge stable outcome
+  else Same operation and same payload
+    D-->>S: Saved outcome
+    S-->>A: Acknowledge previous outcome
+  else Disabled, expired or changed target
+    S-->>A: Needs attention, provide reason
+  end
