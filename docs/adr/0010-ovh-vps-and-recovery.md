@@ -1,6 +1,6 @@
 # ADR-0010: Deploy to an EU OVH VPS with tested recovery
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

@@ -27,9 +27,9 @@ unverified until their respective implementation checks pass.
 
 ## Architecture decisions
 
-We propose a state-stored, feature-first modular monolith with Pivot command
-and query contracts. This keeps transaction and deployment overhead low for
-the first rollout. Separate services improve isolated scaling at the cost of
+The design uses a state-stored, feature-first modular monolith with Pivot
+command and query contracts. This keeps transaction and deployment overhead low
+for the first rollout. Separate services improve isolated scaling at the cost of
 distributed transactions. Full event sourcing increases replay and privacy
 lifecycle complexity. Use versioned plans and purpose-specific audit data.
 

@@ -1,6 +1,6 @@
 # ADR-0008: Use provenance-based Belgian price observations
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

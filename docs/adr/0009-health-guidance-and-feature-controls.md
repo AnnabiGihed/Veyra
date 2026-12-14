@@ -1,6 +1,6 @@
 # ADR-0009: Keep health guidance consented and reviewed
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

@@ -1,6 +1,6 @@
 # ADR-0012: Verify contracts, devices and recovery before release
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

@@ -21,5 +21,6 @@ here is pre-implementation.
 
 The functional baseline is the owner's approved
 *Veyra health routine app development plan*, revised December 14, 2026.
-The release scope below records that baseline in the repository. Proposed
-technical decisions remain subject to ADR review and implementation checks.
+The release scope records that baseline in the repository. The architecture
+decision records capture the accepted technical decisions. Implementation
+checks remain open.
