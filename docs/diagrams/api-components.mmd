@@ -1,0 +1,31 @@
+flowchart LR
+  app[Android app]
+  admin[Radzen admin]
+  subgraph api[Veyra API]
+    endpoints[Versioned HTTP endpoints]
+    identity[Session and authorization]
+    accounts[Accounts and privacy]
+    planning[Profile, health, sleep and meals]
+    routine[Reminders and tracking]
+    retail[Catalog, prices, pantry and shopping]
+    reads[Today and feature projections]
+  end
+  database[(PostgreSQL)]
+  app -->|Personal operations| endpoints
+  admin -->|Curation operations| endpoints
+  endpoints -->|Authenticate and authorize| identity
+  endpoints -->|Account workflows| accounts
+  endpoints -->|Plan workflows| planning
+  endpoints -->|Log and schedule operations| routine
+  endpoints -->|Shopping and curation| retail
+  endpoints -->|Read screen shape| reads
+  accounts -->|Consent and device state| database
+  planning -->|Versioned plans and intent| database
+  routine -->|Logs and issued schedules| database
+  retail -->|Owned stock and observations| database
+  reads -->|Scoped read queries| database
+  classDef person fill:#fce5cd,stroke:#b45f06,stroke-width:1px,color:#000
+  classDef system fill:#cfe2f3,stroke:#2c5aa0,stroke-width:2px,color:#000
+  classDef internal fill:#cfe2f3,stroke:#2c5aa0,stroke-width:1px,color:#000
+  classDef external fill:#e8e8e8,stroke:#666,stroke-width:1px,color:#000
+  class app,admin,endpoints,identity,accounts,planning,routine,retail,reads,database internal

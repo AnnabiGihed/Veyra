@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant A as Android app
+  participant S as Planning API
+  participant D as PostgreSQL
+  participant W as Worker
+  participant F as Firebase Cloud Messaging
+  participant N as Native scheduler
+  A->>S: Confirm proposal and expected version
+  S->>D: Commit plan, alarm version and work intent
+  S-->>A: Confirmed plan and version
+  D-->>W: Pending sync intent
+  W->>F: Send opaque sync hint
+  F-->>A: Optional delivery
+  A->>S: Revalidate schedule on sync
+  S-->>A: Latest authorized schedule
+  A->>N: Reconcile stable IDs and version
+  N-->>A: Registered or fallback status
