@@ -1,0 +1,4 @@
+interface:
+  display_name: "Message Reporting"
+  short_description: "Maintain failed-message reporting and navigation"
+  default_prompt: "Use $message-reporting to implement or verify this consultation workflow."

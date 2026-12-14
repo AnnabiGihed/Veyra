@@ -1,0 +1,74 @@
+{
+  "default_branch": "main",
+  "protected_branches": [
+    "develop",
+    "main",
+    "master"
+  ],
+  "production_paths": [
+    ""
+  ],
+  "excluded_paths": [
+    ".azdo/",
+    ".github/",
+    "src/.azdo/"
+  ],
+  "test_path_pattern": "test",
+  "changelog": "CHANGELOG.md",
+  "gates": {
+    "edit": [
+      {
+        "paths": [
+          "*.md",
+          "*.markdown"
+        ],
+        "skills": [
+          "docs-as-code"
+        ]
+      },
+      {
+        "paths": [
+          "*.cs",
+          "*.razor",
+          "*.cshtml",
+          "*.ts",
+          "*.tsx",
+          "*.js",
+          "*.py",
+          "*.ps1",
+          "*.psm1",
+          "*.sh",
+          "*.cpp",
+          "*.hpp",
+          "*.h",
+          "*.lua",
+          "*.axaml",
+          "*.sql"
+        ],
+        "skills": [
+          "clean-code-naming",
+          "clean-code-comments"
+        ]
+      },
+      {
+        "paths": [
+          "*.py",
+          "*.ps1",
+          "*.psm1",
+          "*.sh"
+        ],
+        "skills": [
+          "automation-scripts"
+        ]
+      }
+    ],
+    "commit": [
+      "dev-git-docs-workflow",
+      "pr-and-branching-standards"
+    ],
+    "commit_reviewer": "standards-reviewer",
+    "commit_markdown": [
+      "docs-quality-gates"
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+[
+  {
+    "paths": [
+      "*.cs",
+      "*.razor"
+    ],
+    "skills": [
+      "csharp-xml-documentation",
+      "csharp-regions",
+      "clean-code-naming",
+      "clean-code-functions",
+      "clean-code-comments",
+      "clean-code-error-handling"
+    ]
+  },
+  {
+    "paths": [
+      "test/*.cs",
+      "tests/*.cs",
+      "*Tests.cs",
+      "*Test.cs"
+    ],
+    "skills": [
+      "dotnet-unit-tests"
+    ]
+  },
+  {
+    "paths": [
+      "*E2E*",
+      "*e2e*",
+      "*IntegrationTests*"
+    ],
+    "skills": [
+      "dotnet-e2e-tests"
+    ]
+  },
+  {
+    "paths": [
+      "MauiProgram.cs"
+    ],
+    "skills": [
+      "dotnet-maui"
+    ]
+  },
+  {
+    "paths": [
+      "*Controller.cs",
+      "*Endpoints.cs",
+      "*openapi*",
+      "*.proto"
+    ],
+    "skills": [
+      "docs-api-contracts"
+    ]
+  },
+  {
+    "paths": [
+      "*.md"
+    ],
+    "skills": [
+      "docs-as-code"
+    ]
+  },
+  {
+    "paths": [
+      "README.md",
+      "*/README.md",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md"
+    ],
+    "skills": [
+      "docs-root-files"
+    ]
+  },
+  {
+    "paths": [
+      "docs/adr/*"
+    ],
+    "skills": [
+      "docs-adr"
+    ]
+  },
+  {
+    "paths": [
+      "*.csproj",
+      "*.props",
+      "*.targets",
+      ".editorconfig",
+      "stylecop.json"
+    ],
+    "skills": [
+      "clean-code-static-analysis"
+    ]
+  },
+  {
+    "paths": [
+      "*.py",
+      "*.ps1",
+      "*.psm1"
+    ],
+    "skills": [
+      "automation-scripts"
+    ]
+  },
+  {
+    "paths": [
+      ".github/workflows/*"
+    ],
+    "skills": [
+      "github-actions-workflows"
+    ]
+  }
+]
