@@ -1,0 +1,5 @@
+/AGENTS.md text eol=lf
+/.agent-kit/** text=auto eol=lf
+/.agents/** text=auto eol=lf
+/.claude/** text=auto eol=lf
+/.codex/** text=auto eol=lf

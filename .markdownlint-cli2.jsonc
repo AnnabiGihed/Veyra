@@ -1,0 +1,9 @@
+{
+  // The installer regenerates these files from the collection's own source.
+  "ignores": [
+    "AGENTS.md",
+    ".agent-kit/digests/**",
+    ".agents/**",
+    ".claude/**"
+  ]
+}
