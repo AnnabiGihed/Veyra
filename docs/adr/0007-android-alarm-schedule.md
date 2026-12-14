@@ -1,6 +1,6 @@
 # ADR-0007: Execute versioned wake schedules on Android
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

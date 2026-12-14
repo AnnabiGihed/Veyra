@@ -1,6 +1,6 @@
 # ADR-0004: Use Google-only sign-in and scoped sessions
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

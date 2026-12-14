@@ -1,6 +1,6 @@
 # ADR-0005: Use versioned HTTP and build-generated OpenAPI
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

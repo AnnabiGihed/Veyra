@@ -1,6 +1,6 @@
 # ADR-0001: Use a Pivot modular monolith
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

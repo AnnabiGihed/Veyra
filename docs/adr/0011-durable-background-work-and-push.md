@@ -1,6 +1,6 @@
 # ADR-0011: Use durable jobs and push sync hints
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

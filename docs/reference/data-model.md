@@ -1,6 +1,6 @@
 # Data ownership and lifecycle
 
-These are logical records and ownership rules for the proposed architecture.
+These are logical records and ownership rules for the accepted architecture.
 Choose physical schemas and column sizes with the first migrations. Do not
 store data that a released feature does not use.
 

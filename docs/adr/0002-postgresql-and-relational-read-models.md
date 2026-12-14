@@ -1,6 +1,6 @@
 # ADR-0002: Use PostgreSQL and relational read models
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 

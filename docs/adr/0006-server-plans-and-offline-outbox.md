@@ -1,6 +1,6 @@
 # ADR-0006: Keep plans server-owned with a bounded offline outbox
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 - Deciders: @AnnabiGihed
 
