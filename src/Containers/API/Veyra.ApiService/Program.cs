@@ -22,7 +22,7 @@ internal static class Program
 		builder.Services.AddOpenApi();
 
 		var app = builder.Build();
-		app.MapHealthChecks("/health");
+		app.MapHealthChecks(ServiceDefaultsExtensions.HealthPath);
 		app.MapOpenApi();
 
 		if (app.Environment.IsDevelopment())

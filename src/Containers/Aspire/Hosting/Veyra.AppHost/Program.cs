@@ -1,6 +1,7 @@
 namespace Veyra.AppHost;
 
 using Aspire.Hosting;
+using Veyra.ServiceDefaults;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -19,7 +20,7 @@ internal static class Program
 		var builder = DistributedApplication.CreateBuilder(args);
 
 		var api = builder.AddProject<Projects.Veyra_ApiService>("api")
-			.WithHttpHealthCheck("/health")
+			.WithHttpHealthCheck(ServiceDefaultsExtensions.HealthPath)
 			.WithUrlForEndpoint("http", url =>
 			{
 				url.Url = "/scalar";
@@ -27,7 +28,7 @@ internal static class Program
 			});
 		builder.AddProject<Projects.Veyra_Web>("web")
 			.WithReference(api)
-			.WithHttpHealthCheck("/health");
+			.WithHttpHealthCheck(ServiceDefaultsExtensions.HealthPath);
 		builder.AddProject<Projects.Veyra_Jobs>("jobs");
 
 		builder.Build().Run();

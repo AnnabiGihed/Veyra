@@ -26,7 +26,7 @@ internal static class Program
 		var app = builder.Build();
 		app.UseAntiforgery();
 		app.MapStaticAssets();
-		app.MapHealthChecks("/health");
+		app.MapHealthChecks(ServiceDefaultsExtensions.HealthPath);
 		app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 		app.Run();
 	}
