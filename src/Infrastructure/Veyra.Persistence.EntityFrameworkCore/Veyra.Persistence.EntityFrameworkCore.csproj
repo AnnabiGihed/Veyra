@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Pivot.Framework.Infrastructure.Persistence.EntityFrameworkCore" />
+    <PackageReference Include="Pivot.Framework.Infrastructure.Persistence.PostgreSQL" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Veyra.Application/Veyra.Application.csproj" />
+    <ProjectReference Include="../../Core/Veyra.Domain/Veyra.Domain.csproj" />
+  </ItemGroup>
+</Project>

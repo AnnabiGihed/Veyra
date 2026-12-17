@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "documentationRules": {
+      "documentInternalElements": true,
+      "documentPrivateElements": true,
+      "documentPrivateFields": true
+    },
+    "indentation": {
+      "useTabs": true
+    }
+  }
+}

@@ -1,8 +1,25 @@
 # Configuration inventory
 
-This inventory describes owners and configuration categories before the
-applications exist. Add exact option names, validated defaults and local
-startup configuration when each host is implemented.
+The scaffold provides local startup and package-restore settings. The
+remaining categories describe configuration to add with feature work.
+
+## Scaffold settings
+
+- The API and admin hosts read their local endpoints and Development
+  environment from their HTTP and HTTPS launch profiles. The Aspire AppHost
+  profiles configure the dashboard, resource service and telemetry receiver.
+  Use the [local launch instructions](../../README.md) for dashboard ports.
+- The server hosts use `OTEL_EXPORTER_OTLP_ENDPOINT` when it is set. Its
+  default is unset outside local orchestration. It is an endpoint, not
+  a credential. Set any exporter credentials separately outside source
+  control when an environment needs them.
+- NuGet reads authenticated Pivot feed access from
+  `NuGetPackageSourceCredentials_pivot`. There is no default credential.
+  See the [contributor guide](../../CONTRIBUTING.md) for fresh restores.
+- The Android manifest sets `android:usesCleartextTraffic` to `false`.
+  Use HTTPS for mobile API connections, including local device testing.
+
+## Planned feature settings
 
 - **API and admin:** allowed host and origin lists, public base addresses,
   query paging, rate limits, auth audiences and admin role assignments.

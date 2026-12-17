@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Pivot.Framework.Infrastructure.Messaging.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Veyra.Application/Veyra.Application.csproj" />
+  </ItemGroup>
+</Project>
