@@ -8,7 +8,9 @@ COPY src/Containers/UI/Core/Veyra.ViewModels/Veyra.ViewModels.csproj src/Contain
 COPY src/Containers/UI/Core/Veyra.Shared/Veyra.Shared.csproj src/Containers/UI/Core/Veyra.Shared/
 RUN dotnet restore "src/Containers/UI/Hosting/Veyra.Web/Veyra.Web.csproj"
 COPY src/ src/
-RUN dotnet publish "src/Containers/UI/Hosting/Veyra.Web/Veyra.Web.csproj" --configuration Release --no-restore --output /app/publish /p:UseAppHost=false
+RUN dotnet publish "src/Containers/UI/Hosting/Veyra.Web/Veyra.Web.csproj" \
+    --configuration Release --no-restore \
+    --output /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.1
 WORKDIR /app

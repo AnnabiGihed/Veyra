@@ -16,6 +16,8 @@ remaining categories describe configuration to add with feature work.
 - NuGet reads authenticated Pivot feed access from
   `NuGetPackageSourceCredentials_pivot`. There is no default credential.
   See the [contributor guide](../../CONTRIBUTING.md) for fresh restores.
+- The Android manifest sets `android:usesCleartextTraffic` to `false`.
+  Use HTTPS for mobile API connections, including local device testing.
 
 ## Planned feature settings
 

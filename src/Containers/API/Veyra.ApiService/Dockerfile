@@ -12,7 +12,9 @@ COPY src/Infrastructure/Veyra.Persistence.EntityFrameworkCore/Veyra.Persistence.
 RUN --mount=type=secret,id=pivot_credentials,env=NuGetPackageSourceCredentials_pivot \
     dotnet restore "src/Containers/API/Veyra.ApiService/Veyra.ApiService.csproj"
 COPY src/ src/
-RUN dotnet publish "src/Containers/API/Veyra.ApiService/Veyra.ApiService.csproj" --configuration Release --no-restore --output /app/publish /p:UseAppHost=false
+RUN dotnet publish "src/Containers/API/Veyra.ApiService/Veyra.ApiService.csproj" \
+    --configuration Release --no-restore \
+    --output /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.1
 WORKDIR /app
