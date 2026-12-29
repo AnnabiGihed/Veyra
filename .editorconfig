@@ -1,0 +1,44 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+dotnet_diagnostic.SA1124.severity = none
+dotnet_diagnostic.SA1123.severity = error
+dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1600.severity = error
+dotnet_diagnostic.CS1591.severity = error
+
+# SA1514 conflicts with Pivot region spacing in these bootstrap files.
+# Approved by @AnnabiGihed in ADR-0014. Expires 2027-03-14.
+[src/Containers/API/Veyra.ApiService/Program.cs]
+dotnet_diagnostic.SA1514.severity = none
+
+[src/Containers/Aspire/Defaults/Veyra.ServiceDefaults/ServiceDefaultsExtensions.cs]
+dotnet_diagnostic.SA1514.severity = none
+
+[src/Containers/Aspire/Hosting/Veyra.AppHost/Program.cs]
+dotnet_diagnostic.SA1514.severity = none
+
+[src/Containers/Jobs/Veyra.Jobs/Program.cs]
+dotnet_diagnostic.SA1514.severity = none
+
+[src/Containers/UI/Hosting/Veyra.Web/Program.cs]
+dotnet_diagnostic.SA1514.severity = none
+
+[src/Containers/UI/Hosting/Veyra.Mobile/{App,MauiProgram}.cs]
+dotnet_diagnostic.SA1514.severity = none
+
+[src/Containers/UI/Hosting/Veyra.Mobile/Platforms/Android/{MainActivity,MainApplication}.cs]
+dotnet_diagnostic.SA1514.severity = none
+
+[*.{csproj,props,slnx,json,config,xml}]
+indent_style = space
+indent_size = 2

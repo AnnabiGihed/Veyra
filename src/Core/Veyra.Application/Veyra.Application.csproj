@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Pivot.Framework.Application" />
+    <PackageReference Include="Pivot.Framework.Infrastructure.Abstraction" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Veyra.Domain/Veyra.Domain.csproj" />
+    <ProjectReference Include="../Veyra.IntegrationEvents/Veyra.IntegrationEvents.csproj" />
+  </ItemGroup>
+</Project>

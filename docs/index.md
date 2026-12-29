@@ -1,8 +1,9 @@
 # Veyra system documentation
 
 Veyra is an Android-first personal health-routine planner for Belgium. The
-first-release scope was approved on December 14, 2026. The system described
-here is pre-implementation.
+first-release scope was approved on December 14, 2026. The repository now
+contains the first solution and host shells. The feature design describes
+the intended release.
 
 - [Approved first-release scope](reference/release-scope.md)
 - [Technical architecture and module boundaries](explanation/architecture.md)

@@ -18,6 +18,8 @@ The implementation checks in the design documentation still apply.
 | [0010][adr-0010] | Deploy to an EU OVH VPS with tested recovery | Accepted |
 | [0011][adr-0011] | Use durable jobs and push sync hints | Accepted |
 | [0012][adr-0012] | Verify contracts, devices and recovery before release | Accepted |
+| [0013][adr-0013] | Expose a development API reference | Proposed |
+| [0014][adr-0014] | Preserve Pivot region spacing in host bootstraps | Accepted |
 
 [adr-0001]: 0001-modular-monolith-and-pivot.md
 [adr-0002]: 0002-postgresql-and-relational-read-models.md
@@ -31,3 +33,5 @@ The implementation checks in the design documentation still apply.
 [adr-0010]: 0010-ovh-vps-and-recovery.md
 [adr-0011]: 0011-durable-background-work-and-push.md
 [adr-0012]: 0012-release-verification.md
+[adr-0013]: 0013-expose-a-development-api-reference.md
+[adr-0014]: 0014-preserve-pivot-region-spacing.md

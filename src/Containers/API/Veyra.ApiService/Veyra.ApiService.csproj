@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Pivot.Framework.Containers.API" />
+    <PackageReference Include="Pivot.Framework.Tools.DependencyInjection" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../Core/Veyra.Application/Veyra.Application.csproj" />
+    <ProjectReference Include="../../../Infrastructure/Veyra.Infrastructure/Veyra.Infrastructure.csproj" />
+    <ProjectReference Include="../../../Infrastructure/Veyra.Persistence.EntityFrameworkCore/Veyra.Persistence.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../Aspire/Defaults/Veyra.ServiceDefaults/Veyra.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

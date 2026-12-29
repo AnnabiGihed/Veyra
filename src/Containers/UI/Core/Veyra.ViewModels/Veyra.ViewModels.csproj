@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Veyra.Shared/Veyra.Shared.csproj" />
+  </ItemGroup>
+</Project>

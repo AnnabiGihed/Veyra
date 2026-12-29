@@ -1,0 +1,10 @@
+[Bb]in/
+[Oo]bj/
+.artifacts/
+.vs/
+TestResults/
+*.user
+*.suo
+*.binlog
+/.agent-kit/state/
+/.claude/settings.local.json

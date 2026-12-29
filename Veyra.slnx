@@ -1,0 +1,63 @@
+<Solution>
+  <Folder Name="/src/Containers/API/">
+    <Project Path="src/Containers/API/Veyra.ApiService/Veyra.ApiService.csproj" />
+  </Folder>
+  <Folder Name="/src/Containers/Aspire/Defaults/">
+    <Project Path="src/Containers/Aspire/Defaults/Veyra.ServiceDefaults/Veyra.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/Containers/Aspire/Hosting/">
+    <Project Path="src/Containers/Aspire/Hosting/Veyra.AppHost/Veyra.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/src/Containers/Jobs/">
+    <Project Path="src/Containers/Jobs/Veyra.Jobs/Veyra.Jobs.csproj" />
+  </Folder>
+  <Folder Name="/src/Containers/UI/Core/">
+    <Project Path="src/Containers/UI/Core/Veyra.Shared/Veyra.Shared.csproj" />
+    <Project Path="src/Containers/UI/Core/Veyra.ViewModels/Veyra.ViewModels.csproj" />
+  </Folder>
+  <Folder Name="/src/Containers/UI/Hosting/">
+    <Project Path="src/Containers/UI/Hosting/Veyra.Mobile/Veyra.Mobile.csproj" />
+    <Project Path="src/Containers/UI/Hosting/Veyra.Web/Veyra.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/Core/">
+    <Project Path="src/Core/Veyra.Application/Veyra.Application.csproj" />
+    <Project Path="src/Core/Veyra.Domain/Veyra.Domain.csproj" />
+    <Project Path="src/Core/Veyra.IntegrationEvents/Veyra.IntegrationEvents.csproj" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/">
+    <Project Path="src/Infrastructure/Veyra.Infrastructure/Veyra.Infrastructure.csproj" />
+    <Project Path="src/Infrastructure/Veyra.Persistence.EntityFrameworkCore/Veyra.Persistence.EntityFrameworkCore.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Veyra.E2E.Tests/Veyra.E2E.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/Containers/API/">
+    <Project Path="test/Containers/API/Veyra.ApiService.Tests/Veyra.ApiService.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/Containers/Aspire/Defaults/">
+    <Project Path="test/Containers/Aspire/Defaults/Veyra.ServiceDefaults.Tests/Veyra.ServiceDefaults.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/Containers/Aspire/Hosting/">
+    <Project Path="test/Containers/Aspire/Hosting/Veyra.AppHost.Tests/Veyra.AppHost.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/Containers/Jobs/">
+    <Project Path="test/Containers/Jobs/Veyra.Jobs.Tests/Veyra.Jobs.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/Containers/UI/Core/">
+    <Project Path="test/Containers/UI/Core/Veyra.Shared.Tests/Veyra.Shared.Tests.csproj" />
+    <Project Path="test/Containers/UI/Core/Veyra.ViewModels.Tests/Veyra.ViewModels.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/Containers/UI/Hosting/">
+    <Project Path="test/Containers/UI/Hosting/Veyra.Mobile.Tests/Veyra.Mobile.Tests.csproj" />
+    <Project Path="test/Containers/UI/Hosting/Veyra.Web.Tests/Veyra.Web.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/Core/">
+    <Project Path="test/Core/Veyra.Application.Tests/Veyra.Application.Tests.csproj" />
+    <Project Path="test/Core/Veyra.Domain.Tests/Veyra.Domain.Tests.csproj" />
+    <Project Path="test/Core/Veyra.IntegrationEvents.Tests/Veyra.IntegrationEvents.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/Infrastructure/">
+    <Project Path="test/Infrastructure/Veyra.Infrastructure.Tests/Veyra.Infrastructure.Tests.csproj" />
+    <Project Path="test/Infrastructure/Veyra.Persistence.EntityFrameworkCore.Tests/Veyra.Persistence.EntityFrameworkCore.Tests.csproj" />
+  </Folder>
+</Solution>

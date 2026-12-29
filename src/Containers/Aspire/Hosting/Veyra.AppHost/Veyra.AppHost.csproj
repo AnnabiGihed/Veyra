@@ -1,0 +1,19 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAspireHost>true</IsAspireHost>
+    <AspireUseCliBundle>true</AspireUseCliBundle>
+    <UserSecretsId>Veyra.AppHost</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Defaults/Veyra.ServiceDefaults/Veyra.ServiceDefaults.csproj" IsAspireProjectResource="false" />
+    <ProjectReference Include="../../../API/Veyra.ApiService/Veyra.ApiService.csproj" />
+    <ProjectReference Include="../../../UI/Hosting/Veyra.Web/Veyra.Web.csproj" />
+    <ProjectReference Include="../../../Jobs/Veyra.Jobs/Veyra.Jobs.csproj" />
+  </ItemGroup>
+</Project>

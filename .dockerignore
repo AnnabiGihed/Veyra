@@ -1,0 +1,14 @@
+.git
+.github
+.agent-kit
+.agents
+.claude
+.codex
+.vs
+.artifacts
+**/bin
+**/obj
+TestResults
+**/*.user
+**/*.binlog
+test

@@ -1,11 +1,35 @@
 # Develop and verify Veyra
 
-The repository is at the documentation stage. There are no application
-projects, migrations, containers or generated OpenAPI yet. Review
-[contributing guidance](../../CONTRIBUTING.md) to refresh the development
-configuration.
+The repository contains the initial
+[solution and project boundaries](../../Veyra.slnx). API, admin web and jobs
+start as server shells. The Android MAUI app starts independently. There are
+no application feature implementations, migrations or committed API contract.
+See the [contributor guide](../../CONTRIBUTING.md) for SDK and restore setup.
 
-## Before scaffolding
+## Solution layout
+
+- `src/Core/` contains Domain, Application and IntegrationEvents.
+  Application depends inward on the other two. They have no host reference.
+- `src/Infrastructure/` contains Infrastructure and
+  Persistence.EntityFrameworkCore. Both depend on application contracts.
+- `src/Containers/` contains the API, jobs, admin web, Android MAUI shell,
+  shared UI and view-model libraries, and local Aspire orchestration.
+- `test/` mirrors the source structure and includes an end-to-end project.
+  The xUnit projects are empty. The platform-neutral mobile test shell
+  deliberately has no reference to the Android executable.
+
+## Run the scaffold
+
+1. Use the [README](../../README.md) to start Aspire. It starts the API,
+   admin web and worker. The scaffold needs no PostgreSQL or other hosted
+   service to start. The API reference is available in Development.
+1. Build or run `Veyra.Mobile` separately with an installed Android
+   workload and a configured emulator or device. The launcher package ID
+   is provisional for local development.
+1. Run `python .agent-kit/verify.py` from the root to build the solution
+   and invoke test discovery. No application tests are present yet.
+
+## Before implementing a feature
 
 1. Read the [release scope](../reference/release-scope.md) and review the
    ADRs that affect the slice.
