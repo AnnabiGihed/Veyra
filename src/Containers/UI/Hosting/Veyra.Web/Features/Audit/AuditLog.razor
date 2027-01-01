@@ -1,8 +1,7 @@
 @page "/audit"
 @inherits ListPageBase<AuditEntryView>
 
-<PageTitle>Audit log</PageTitle>
-<h1>Audit log</h1>
+<PageHeader Title="Audit log" Description="Who changed what, newest first." />
 <ErrorAlert Error="Error" />
 
 <RadzenDataGrid @key="ListVersion" TItem="AuditEntryView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No staff action is recorded yet.">

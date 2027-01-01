@@ -1,13 +1,16 @@
 @page "/stores"
 @inherits ListPageBase<StoreView>
 
-<PageTitle>Stores</PageTitle>
-<h1>Stores</h1>
+<PageHeader Title="Stores" Description="The shops people can choose, with their address and opening hours.">
+	@if (Form is null)
+	{
+		<RadzenButton Text="New" Icon="add" Click="Create" />
+	}
+</PageHeader>
 <ErrorAlert Error="Error" />
 
 @if (Form is null)
 {
-	<RadzenButton Text="New" Icon="add" Click="Create" class="rz-mb-3" />
 	<RadzenDataGrid @key="ListVersion" TItem="StoreView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No stores yet.">
 		<Columns>
 			<RadzenDataGridColumn TItem="StoreView" Title="Name">
@@ -20,11 +23,11 @@
 				<Template Context="row">@row.Details.Address</Template>
 			</RadzenDataGridColumn>
 			<RadzenDataGridColumn TItem="StoreView" Title="Verified">
-				<Template Context="row">@(row.Details.IsVerified ? "Yes" : "No")</Template>
+				<Template Context="row"><StatusTag Text="@(row.Details.IsVerified ? "Yes" : "No")" Tone="@(row.Details.IsVerified ? StatusTone.Good : StatusTone.Waiting)" /></Template>
 			</RadzenDataGridColumn>
 			<RadzenDataGridColumn TItem="StoreView" Title="Actions">
 				<Template Context="row">
-					<RadzenButton Text="Edit" Size="ButtonSize.Small" Click="() => Edit(row)" aria-label="@($"Edit {row.Details.Name}")" />
+					<RadzenButton Text="Edit" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="() => Edit(row)" aria-label="@($"Edit {row.Details.Name}")" />
 				</Template>
 			</RadzenDataGridColumn>
 		</Columns>
@@ -49,7 +52,7 @@ else
 				var hours = Form.Hours[index];
 				var key = $"Hours{index}";
 				var position = index + 1;
-				<RadzenStack @key="hours" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.End">
+				<div @key="hours" class="form-row">
 					<Field Label="@($"Day {position}")" For="@($"{key}Day")">
 						<RadzenDropDown TValue="DayOfWeek" Name="@($"{key}Day")" InputAttributes="@(Id($"{key}Day"))" aria-labelledby="@($"{key}DayLabel")" Data="EnumChoices.For<DayOfWeek>()" TextProperty="Text" ValueProperty="Value" @bind-Value="hours.Day" />
 					</Field>
@@ -62,7 +65,7 @@ else
 						<RadzenRegexValidator Component="@($"{key}Closes")" Pattern="@OpeningHoursForm.TimePattern" Text="Write a time as HH:mm." />
 					</Field>
 					<RadzenButton ButtonType="ButtonType.Button" Icon="delete" ButtonStyle="ButtonStyle.Light" Click="() => Form.Hours.Remove(hours)" aria-label="@($"Remove opening hours {position}")" />
-				</RadzenStack>
+				</div>
 			}
 			<RadzenButton ButtonType="ButtonType.Button" Text="Add opening hours" Icon="add" ButtonStyle="ButtonStyle.Light" Click="() => Form.Hours.Add(new OpeningHoursForm())" />
 		</fieldset>

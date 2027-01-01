@@ -8,25 +8,35 @@ body {
 }
 
 .public-header {
-	padding: 1rem;
-	background-color: var(--rz-header-background-color, var(--rz-base-background-color));
-	color: var(--rz-header-color, var(--rz-text-color));
-	border-bottom: 1px solid var(--rz-base-300);
-	font-size: 1.25rem;
-	font-weight: 600;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	box-sizing: border-box;
+	max-width: 42rem;
+	margin: 0 auto;
+	padding: 1.5rem 1rem 1rem;
+	font-size: 1.375rem;
+	font-weight: 700;
 }
 
 .public-main {
 	box-sizing: border-box;
+	width: calc(100% - 2rem);
 	max-width: 40rem;
-	margin: 0 auto;
-	padding: 1.5rem 1rem;
+	margin: 0 auto 2rem;
+	padding: clamp(1.25rem, 5vw, 2.5rem);
+	border-radius: 1.25rem;
+	background-color: #ffffff;
+	box-shadow: var(--admin-card-shadow);
 	overflow-wrap: anywhere;
 }
 
 .public-main h1 {
-	font-size: 1.75rem;
-	line-height: 1.25;
+	margin-top: 0;
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
 }
 
 .public-main a {
@@ -35,7 +45,7 @@ body {
 
 .public-main .public-button {
 	display: inline-block;
-	padding: 0.625rem 1.25rem;
+	padding: 0.75rem 1.5rem;
 	border-radius: var(--rz-border-radius);
 	background-color: var(--rz-primary);
 	color: var(--rz-on-primary);

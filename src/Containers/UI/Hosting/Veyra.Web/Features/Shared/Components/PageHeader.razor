@@ -1,0 +1,16 @@
+<PageTitle>@Title</PageTitle>
+<header class="page-header">
+	<div>
+		<h1>@Title</h1>
+		@if (Description is not null)
+		{
+			<p>@Description</p>
+		}
+	</div>
+	@if (ChildContent is not null)
+	{
+		<div>
+			@ChildContent
+		</div>
+	}
+</header>

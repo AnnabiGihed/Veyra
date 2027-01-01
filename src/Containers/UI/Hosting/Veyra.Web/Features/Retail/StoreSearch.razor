@@ -1,11 +1,7 @@
-<form @onsubmit="SearchAsync" role="search" class="rz-mb-3">
-	<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End">
-		<Field Label="Find a store by name or address" For="StoreSearch">
-			<RadzenTextBox Name="StoreSearch" id="StoreSearch" @bind-Value="text" />
-		</Field>
-		<div class="rz-mb-3">
-			<RadzenButton ButtonType="ButtonType.Submit" Text="Find" ButtonStyle="ButtonStyle.Light" />
-		</div>
-	</RadzenStack>
+<form @onsubmit="SearchAsync" role="search" class="toolbar">
+	<Field Label="Find a store by name or address" For="StoreSearch">
+		<RadzenTextBox Name="StoreSearch" id="StoreSearch" @bind-Value="text" />
+	</Field>
+	<RadzenButton ButtonType="ButtonType.Submit" Text="Find" Icon="search" ButtonStyle="ButtonStyle.Light" />
 </form>
 <ErrorAlert Error="error" />

@@ -86,6 +86,12 @@
   and the admin web. API readiness includes a query to the database.
 - Start PostgreSQL through the Aspire AppHost. Local startup now needs Docker.
 
+### Changed
+
+- Redesign the admin web and its public pages, with grouped navigation, counts
+  of the catalogue, shops, products and quarantined prices on the overview, and
+  a coloured label for each state.
+
 ### Security
 
 - Refuse to start when the token signing key is missing outside Development

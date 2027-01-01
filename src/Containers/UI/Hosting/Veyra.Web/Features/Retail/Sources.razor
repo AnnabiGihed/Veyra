@@ -1,8 +1,7 @@
 @page "/sources"
 @inherits ListPageBase<SourceView>
 
-<PageTitle>Price sources</PageTitle>
-<h1>Price sources and grants</h1>
+<PageHeader Title="Price sources and grants" Description="Where prices come from, and whether Veyra may use them." />
 <ErrorAlert Error="Error" />
 
 @if (Form is null)
@@ -12,14 +11,14 @@
 			<RadzenDataGridColumn TItem="SourceView" Property="Name" Title="Source" />
 			<RadzenDataGridColumn TItem="SourceView" Property="Rights" Title="Right of use" />
 			<RadzenDataGridColumn TItem="SourceView" Title="Imports">
-				<Template Context="row">@(row.IsEnabled ? "Allowed" : "Blocked")</Template>
+				<Template Context="row"><StatusTag Text="@(row.IsEnabled ? "Allowed" : "Blocked")" Tone="@(row.IsEnabled ? StatusTone.Good : StatusTone.Bad)" /></Template>
 			</RadzenDataGridColumn>
 			<RadzenDataGridColumn TItem="SourceView" Title="Expires on" CssClass="whole">
 				<Template Context="row">@BelgianText.Format(row.ExpiresOn)</Template>
 			</RadzenDataGridColumn>
 			<RadzenDataGridColumn TItem="SourceView" Title="Actions">
 				<Template Context="row">
-					<RadzenButton Text="Record decision" Size="ButtonSize.Small" Click="() => Edit(row)" aria-label="@($"Record decision for {row.Name}")" />
+					<RadzenButton Text="Record decision" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="() => Edit(row)" aria-label="@($"Record decision for {row.Name}")" />
 				</Template>
 			</RadzenDataGridColumn>
 		</Columns>

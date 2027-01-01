@@ -2,8 +2,7 @@
 @page "/"
 @inherits AdminPageBase
 
-<PageTitle>Veyra Admin</PageTitle>
-<h1>Overview</h1>
+<PageHeader Title="Overview" Description="What the catalogue holds and how the price imports are doing." />
 <ErrorAlert Error="Error" />
 
 @if (isLoading)
@@ -12,43 +11,51 @@
 }
 else
 {
-	<h2>Records</h2>
+	<h2 class="visually-hidden">Records</h2>
 	<dl class="overview-counts">
 		@foreach (var count in counts)
 		{
-			<dt><a href="@count.Link">@count.Label</a></dt>
-			<dd>@(count.Total?.ToString(CultureInfo.InvariantCulture) ?? "Unknown")</dd>
+			<div class="card">
+				<dt><RadzenIcon Icon="@count.Icon" aria-hidden="true" /><a href="@count.Link">@count.Label</a></dt>
+				<dd>@(count.Total?.ToString(CultureInfo.InvariantCulture) ?? "Unknown")</dd>
+			</div>
 		}
 	</dl>
 
-	<h2>Last good import per source</h2>
-	@if (lastGood.Count == 0)
-	{
-		<p>No import succeeded among the latest runs.</p>
-	}
-	else
-	{
-		<ul>
-			@foreach (var run in lastGood)
+	<div class="overview-imports">
+		<section class="card">
+			<h2>Last good import per source</h2>
+			@if (lastGood.Count == 0)
 			{
-				<li>@run.Source: @Moment(run), @run.Accepted accepted</li>
+				<p>No import succeeded among the latest runs.</p>
 			}
-		</ul>
-	}
+			else
+			{
+				<ul>
+					@foreach (var run in lastGood)
+					{
+						<li><strong>@run.Source</strong><span>@Moment(run), @run.Accepted accepted</span><StatusTag Text="Succeeded" Tone="StatusTone.Good" /></li>
+					}
+				</ul>
+			}
+		</section>
 
-	<h2>Failed imports among the latest runs</h2>
-	@if (failures.Count == 0)
-	{
-		<p>No failures.</p>
-	}
-	else
-	{
-		<ul>
-			@foreach (var run in failures)
+		<section class="card">
+			<h2>Failed imports among the latest runs</h2>
+			@if (failures.Count == 0)
 			{
-				<li>@run.Source @run.Partition: @Moment(run), @run.FailureCode</li>
+				<p>No failures.</p>
 			}
-		</ul>
-		<p><a href="/imports">Open the import runs to retry</a></p>
-	}
+			else
+			{
+				<ul>
+					@foreach (var run in failures)
+					{
+						<li><strong>@run.Source @run.Partition</strong><span>@Moment(run), @run.FailureCode</span><StatusTag Text="Failed" Tone="StatusTone.Bad" /></li>
+					}
+				</ul>
+				<p><a href="/imports">Open the import runs to retry</a></p>
+			}
+		</section>
+	</div>
 }

@@ -38,12 +38,12 @@ public partial class Overview
 	{
 		counts =
 		[
-			await CountAsync("Ingredients", "/ingredients", "admin/catalog/ingredients?pageSize=1"),
-			await CountAsync("Foods", "/foods", "admin/catalog/foods?pageSize=1"),
-			await CountAsync("Recipes", "/recipes", "admin/catalog/recipes?pageSize=1"),
-			await CountAsync("Stores", "/stores", "admin/retail/stores?pageSize=1"),
-			await CountAsync("Products", "/products", "admin/retail/products?pageSize=1"),
-			await CountAsync("Quarantined prices", "/observations", "admin/retail/observations?status=Quarantined&pageSize=1"),
+			await CountAsync("Ingredients", "eco", "/ingredients", "admin/catalog/ingredients?pageSize=1"),
+			await CountAsync("Foods", "lunch_dining", "/foods", "admin/catalog/foods?pageSize=1"),
+			await CountAsync("Recipes", "menu_book", "/recipes", "admin/catalog/recipes?pageSize=1"),
+			await CountAsync("Stores", "store", "/stores", "admin/retail/stores?pageSize=1"),
+			await CountAsync("Products", "inventory_2", "/products", "admin/retail/products?pageSize=1"),
+			await CountAsync("Quarantined prices", "euro", "/observations", "admin/retail/observations?status=Quarantined&pageSize=1"),
 		];
 		if (Accept(await Api.GetAsync<PageResult<ImportRunView>>("admin/retail/imports?pageSize=100", PageCancellation)) is { } runs)
 		{
@@ -71,10 +71,11 @@ public partial class Overview
 	/// Reads how many records a list holds.
 	/// </summary>
 	/// <param name="label">The words.</param>
+	/// <param name="icon">The symbol beside the words.</param>
 	/// <param name="link">The page of the list.</param>
 	/// <param name="path">The list, one entry per page.</param>
 	/// <returns>The count, unknown after a failure.</returns>
-	private async Task<RecordCount> CountAsync(string label, string link, string path) =>
-		new(label, link, Accept(await Api.GetAsync<PageResult<object>>(path, PageCancellation))?.Total);
+	private async Task<RecordCount> CountAsync(string label, string icon, string link, string path) =>
+		new(label, icon, link, Accept(await Api.GetAsync<PageResult<object>>(path, PageCancellation))?.Total);
 	#endregion
 }

@@ -6,7 +6,7 @@ using Veyra.Web.Features.Shared.Api.Contracts;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Offers the search, the state filter and the creation of a catalog list.
+/// Purpose     : Offers the search and the state filter of a catalog list.
 /// </summary>
 public partial class CatalogToolbar
 {
@@ -40,12 +40,6 @@ public partial class CatalogToolbar
 	/// </summary>
 	[Parameter]
 	public EventCallback Apply { get; set; }
-
-	/// <summary>
-	/// Gets or sets the request for a new record.
-	/// </summary>
-	[Parameter]
-	public EventCallback New { get; set; }
 	#endregion
 
 	#region Event Handlers
