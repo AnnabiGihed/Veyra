@@ -20,10 +20,12 @@ build_tools_dir() {
   echo "$tools"
 }
 
-# Prints the tag of the latest GitHub release, or nothing when the repository has no release yet.
-latest_release_tag() {
+# Prints the tag of the published GitHub release with the highest version, or nothing when the repository has none yet. A
+# pre-release counts: phones have it installed, so the next APK must be able to update it. The time of publishing does not
+# decide, because an old draft can be published after a newer release.
+highest_release_tag() {
   [[ -n "${GH_TOKEN:-}" ]] || fail "GH_TOKEN must be set." 2
   [[ -n "${GH_REPO:-}" ]] || fail "GH_REPO must be set." 2
-  gh release list --exclude-drafts --exclude-pre-releases --limit 30 --json tagName,isLatest \
-    --jq '[.[] | select(.isLatest)][0].tagName // empty' || fail "gh release list failed."
+  gh release list --exclude-drafts --limit 100 --json tagName \
+    --jq 'max_by(.tagName | ltrimstr("v") | split(".") | map(tonumber? // 0)) | .tagName // empty' || fail "gh release list failed."
 }

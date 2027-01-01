@@ -8,7 +8,9 @@ Needs bash (the CI runner has it; on Windows, Git Bash).
 
 from __future__ import annotations
 
+import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -20,7 +22,12 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 BASH = find_bash()
 
 FAKE_GH = """#!/usr/bin/env bash
-if [[ "$2" == "list" ]]; then cat "$FAKE_DIR/tag"; exit 0; fi
+if [[ "$2" == "list" ]]; then
+  echo "$*" > "$FAKE_DIR/list-call"
+  # The query is the last argument; the real gh runs it over the releases.
+  if [[ -f "$FAKE_DIR/releases.json" ]]; then jq -r "${@: -1}" "$FAKE_DIR/releases.json"; else cat "$FAKE_DIR/tag"; fi
+  exit 0
+fi
 while [[ "$#" -gt 0 ]]; do
   if [[ "$1" == "--dir" ]]; then echo released > "$2/Veyra.apk"; fi
   shift
@@ -87,7 +94,7 @@ class ReleaseGuardTests(unittest.TestCase):
         result = self.run_script("version-guard.sh", self.apk.as_posix())
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_version_guard_compares_with_the_latest_release(self) -> None:
+    def test_version_guard_compares_with_the_highest_release(self) -> None:
         """Only a higher version code passes, because Android refuses the others."""
         self.write("tag", "v1.0.7\n")
         for code, expected in (("8", 0), ("7", 1), ("6", 1)):
@@ -95,6 +102,35 @@ class ReleaseGuardTests(unittest.TestCase):
                 self.write("code", code)
                 result = self.run_script("version-guard.sh", self.apk.as_posix())
                 self.assertEqual(result.returncode, expected, result.stderr)
+
+    def test_version_guard_counts_pre_releases_but_no_drafts(self) -> None:
+        """A phone can have a pre-release installed, so the next APK must be higher than that one too."""
+        self.write("tag", "v1.0.7\n")
+        self.write("code", "8")
+        self.run_script("version-guard.sh", self.apk.as_posix())
+        call = (self.folder / "list-call").read_text(encoding="utf-8")
+        self.assertIn("--exclude-drafts", call)
+        self.assertNotIn("--exclude-pre-releases", call)
+
+    @unittest.skipUnless(shutil.which("jq"), "needs jq, which the CI runner has")
+    def test_version_guard_compares_with_the_highest_version(self) -> None:
+        """An old draft published later must not lower the bar, and 10 counts as higher than 9."""
+        tags = ("v1.0.7", "v1.0.10", "v1.0.9")
+        self.write("releases.json", json.dumps([{"tagName": tag} for tag in tags]))
+        for code, expected in (("11", 0), ("10", 1), ("8", 1)):
+            with self.subTest(code=code):
+                self.write("code", code)
+                result = self.run_script("version-guard.sh", self.apk.as_posix())
+                self.assertEqual(result.returncode, expected, result.stderr)
+
+    @unittest.skipUnless(shutil.which("jq"), "needs jq, which the CI runner has")
+    def test_version_guard_passes_with_an_empty_release_list(self) -> None:
+        """A repository without a published release has nothing to compare with."""
+        self.write("releases.json", "[]")
+        self.write("code", "1")
+        result = self.run_script("version-guard.sh", self.apk.as_posix())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("No release exists yet", result.stdout)
 
     def test_version_guard_refuses_an_unknown_tag_form(self) -> None:
         """A tag without a readable number cannot be compared, so the guard fails."""
@@ -123,7 +159,7 @@ class ReleaseGuardTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("ANDROID_CERT_SHA256", result.stderr)
 
-    def test_certificate_guard_compares_with_the_latest_release(self) -> None:
+    def test_certificate_guard_compares_with_the_highest_release(self) -> None:
         """An expected certificate that differs from the released one fails."""
         self.write("tag", "v1.0.7\n")
         self.write("certificate-new", "ab" * 32)

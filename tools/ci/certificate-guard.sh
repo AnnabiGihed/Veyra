@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails when the new APK is not signed with the certificate named by ANDROID_CERT_SHA256, or with another certificate than
-# the APK of the latest published GitHub release. Android refuses to update an app whose signing certificate changed, and
+# the APK of the highest published GitHub release. Android refuses to update an app whose signing certificate changed, and
 # the first release has no earlier one to compare with, so a wrong key must stop the workflow before it publishes.
 #
 # Usage: certificate-guard.sh <new-signed-apk>
@@ -40,7 +40,7 @@ new="$(certificate_digest "$1")"
 echo "New APK certificate SHA-256:     $new"
 [[ "$new" == "$expected" ]] || fail "The new APK is not signed with the certificate of ANDROID_CERT_SHA256."
 
-tag="$(latest_release_tag)"
+tag="$(highest_release_tag)"
 if [[ -z "$tag" ]]; then
   echo "No published release exists yet; the certificate matches the expected one."
   exit 0

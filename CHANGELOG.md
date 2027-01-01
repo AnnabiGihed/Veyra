@@ -64,8 +64,9 @@
   shared server, with a database dump before each migration and a return to
   the previous release when a health check fails.
 - Build the signed Android app from `main` and publish it as a GitHub release
-  after the server runs the same commit. Releases stay drafts until
-  `VEYRA_RELEASE_CHANNEL` is `public`.
+  after the server runs the same commit. `VEYRA_RELEASE_CHANNEL` decides
+  whether the release is a draft, a visible pre-release (`preview`) or the
+  latest release (`public`).
 - Back up the database, encrypted, to storage outside the server.
 - Publish the generated API contract at `docs/api/openapi.json`. A test fails
   when it differs from the served contract.
