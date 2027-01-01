@@ -149,6 +149,7 @@
 					<RadzenButton class="vy-compare" Text="@T("Shopping.Compare")" ButtonStyle="ButtonStyle.Light" Click="() => Model.CompareAsync(Cancel)" />
 					@if (Model.Comparison is { } comparison)
 					{
+						<p class="vy-note">@T("Credits.Prices") @T("Credits.FoodFacts")</p>
 						@if (comparison.Ranking.Count == 0)
 						{
 							<p>@T("Shopping.NoCompleteBasket")</p>

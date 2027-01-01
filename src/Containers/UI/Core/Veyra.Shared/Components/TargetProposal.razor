@@ -1,0 +1,22 @@
+@inherits FormPanels<HealthViewModel>
+
+@if (Model.Proposal is { } proposal)
+{
+	<div class="vy-edit-form">
+		<p><strong>@N(proposal.Outcome)</strong></p>
+		@foreach (var reason in proposal.Reasons)
+		{
+			<p>@N(reason)</p>
+		}
+		@if (proposal.Target is { } offered)
+		{
+			<p>@F("Health.TargetValues", offered.Kcal, offered.ProteinGrams, offered.WaterMl)</p>
+			@if (!proposal.IsReviewed)
+			{
+				<p class="vy-unreviewed vy-note">@T("Health.NotReviewed")</p>
+			}
+			<RadzenButton class="vy-accept-target" Text="@T("Common.Confirm")" Click="() => DecideAsync(true)" />
+		}
+		<RadzenButton class="vy-decline-target" Text="@(DeclineText ?? T("Common.Cancel"))" ButtonStyle="ButtonStyle.Light" Click="() => DecideAsync(false)" />
+	</div>
+}

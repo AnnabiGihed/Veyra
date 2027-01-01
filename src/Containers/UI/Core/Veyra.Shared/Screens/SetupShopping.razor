@@ -1,0 +1,6 @@
+@inherits ScreenBase<ShoppingPreferencesViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Setup.ShoppingTitle")" Subtitle="@T("Setup.ShoppingWhy")">
+	<ShoppingPreferencesPanels Model="Model" Cancel="Cancel" />
+	<RadzenButton class="vy-next vy-wide" Text="@T("Setup.Save")" Disabled="Model.IsBusy" Click="SaveAsync" />
+</ScreenFrame>

@@ -42,8 +42,9 @@ public static class VeyraAppServiceCollectionExtensions
 		services.AddSingleton(TimeProvider.System);
 		services.AddSingleton<ILocalizer, Localizer>();
 
-		// A host with location registers its own after this; the last registration wins.
+		// A host with location or a Back button registers its own after this; the last registration wins.
 		services.TryAddSingleton<IDeviceLocation, NoDeviceLocation>();
+		services.TryAddSingleton<IBackButton, NoBackButton>();
 		services.AddSingleton<IApiTransport>(_ => new ApiTransport(new HttpClient { BaseAddress = apiBaseAddress, Timeout = TimeSpan.FromSeconds(30) }));
 		AddStorage(services, dataDirectory);
 		AddScreens(services);
@@ -100,6 +101,7 @@ public static class VeyraAppServiceCollectionExtensions
 		services.AddTransient<SignInViewModel>();
 		services.AddTransient<PrivacyViewModel>();
 		services.AddTransient<TodayViewModel>();
+		services.AddTransient<SetupViewModel>();
 		services.AddTransient<SleepViewModel>();
 		services.AddTransient<RoutinesViewModel>();
 		services.AddTransient<ChecklistViewModel>();

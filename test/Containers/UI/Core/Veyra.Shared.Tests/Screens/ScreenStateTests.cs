@@ -24,7 +24,8 @@ public sealed class ScreenStateTests : AppContext
 	/// </summary>
 	private static readonly Dictionary<Type, (Type Answer, object Value, string EmptyMarker)> Samples = new()
 	{
-		[typeof(Onboarding)] = Sample(new PrivacyOverview([], [], 1), "button.vy-skip"),
+		[typeof(SetupFeatures)] = Sample(new PrivacyOverview([], [], 1), "button.vy-next"),
+		[typeof(Setup)] = Sample(new SetupView([]), "a.vy-button-link"),
 		[typeof(Today)] = Sample(new TodayView(Date, null, null, null, null, null, null, null, null, null), "p.vy-empty"),
 		[typeof(Sleep)] = Sample(new SleepProfileView(1, new SleepSettings([], CommuteMode.Car, 30, 10, 10, 480, 15, 30, 10, 10, null, null, null)), "button.vy-propose"),
 		[typeof(Routines)] = Sample<IReadOnlyList<RoutineTaskView>>([], "p.vy-empty"),

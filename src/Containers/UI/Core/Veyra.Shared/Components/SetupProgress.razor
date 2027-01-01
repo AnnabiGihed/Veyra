@@ -1,0 +1,6 @@
+@inherits WordedComponent
+
+<div class="vy-setup-progress" tabindex="-1" @ref="line">
+	<p>@F("Setup.Step", Position, Total)</p>
+	<progress class="vy-progress-line" value="@Position" max="@Total" aria-hidden="true"></progress>
+</div>

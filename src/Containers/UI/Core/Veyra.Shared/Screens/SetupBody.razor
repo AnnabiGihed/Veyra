@@ -1,0 +1,25 @@
+@inherits ScreenBase<HealthViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Setup.BodyTitle")" Subtitle="@T("Setup.BodyWhy")">
+	@if (Model.Proposal is not null)
+	{
+		<Panel Title="@T("Health.Targets")" Icon="track_changes" Tone="Tone.Health">
+			<TargetProposal Model="Model" Cancel="Cancel" DeclineText="@T("Setup.NoTarget")" OnAnswered="OnDone" />
+		</Panel>
+	}
+	else
+	{
+		<Panel Title="@T("Health.Profile")" Icon="person" Tone="Tone.Health">
+			<BodyFields Model="Model" Cancel="Cancel" />
+			@if (!Model.Concerns.Any())
+			{
+				<NumberField Label="@T("Health.WeightKg")" @bind-Value="Model.NewWeightKg" class="vy-new-weight" />
+			}
+			else
+			{
+				<p class="vy-note">@T("Setup.ConcernNote")</p>
+			}
+		</Panel>
+		<RadzenButton class="vy-next vy-wide" Text="@T("Setup.Save")" Disabled="Model.IsBusy" Click="SaveAsync" />
+	}
+</ScreenFrame>

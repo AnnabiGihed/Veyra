@@ -56,6 +56,11 @@ public sealed class FoodLogViewModel(ScreenServices services) : ScreenViewModel(
 	public IReadOnlyList<FoodItemView> Results { get; private set; } = [];
 
 	/// <summary>
+	/// Gets the barcode that no food has yet, so the screen can offer to add it; <see langword="null"/> otherwise.
+	/// </summary>
+	public string? UnknownBarcode { get; private set; }
+
+	/// <summary>
 	/// Gets or sets the words searched.
 	/// </summary>
 	public string Term { get; set; } = string.Empty;
@@ -104,11 +109,17 @@ public sealed class FoodLogViewModel(ScreenServices services) : ScreenViewModel(
 			return;
 		}
 
+		UnknownBarcode = null;
 		var term = Term.Trim();
 		if (term.Length >= ShortestBarcode && term.All(char.IsAsciiDigit))
 		{
 			var found = await ChangeAsync(Endpoints.FoodByBarcode(term), cancellationToken).ConfigureAwait(false);
 			Results = found.Value is { } food ? [food] : [];
+			if (found.Error?.IsNotFound == true)
+			{
+				UnknownBarcode = term;
+				Say("Food.BarcodeUnknown", isProblem: false);
+			}
 		}
 		else
 		{

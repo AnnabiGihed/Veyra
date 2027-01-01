@@ -14,6 +14,7 @@ namespace Veyra.ViewModels.Api.Contracts;
 /// <param name="RemainingProteinGrams">What is left of the protein target.</param>
 /// <param name="Warnings">Codes of things to notice.</param>
 /// <param name="IntakeBudgetExcludesActivity">Always true: burned energy is never added to the budget.</param>
+/// <param name="IsTargetReviewed">Whether a professional approved the numbers behind the target; null without a target or from an older server.</param>
 public sealed record DaySummaryView(
 	DateOnly Date,
 	IReadOnlyList<FoodEntryView> Entries,
@@ -23,4 +24,5 @@ public sealed record DaySummaryView(
 	int? RemainingKcal,
 	int? RemainingProteinGrams,
 	IReadOnlyList<string> Warnings,
-	bool IntakeBudgetExcludesActivity);
+	bool IntakeBudgetExcludesActivity,
+	bool? IsTargetReviewed = null);

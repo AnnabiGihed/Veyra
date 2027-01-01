@@ -44,6 +44,18 @@ public sealed class OwnFoodsViewModel(ScreenServices services) : ScreenViewModel
 	}
 
 	/// <summary>
+	/// Starts a new food from a barcode that was looked up elsewhere, and fills in what is known about it.
+	/// </summary>
+	/// <param name="barcode">The digits under the code.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the outcome is shown.</returns>
+	public Task StartFromBarcodeAsync(string barcode, CancellationToken cancellationToken)
+	{
+		Form = new OwnFoodForm { Barcode = barcode };
+		return PrefillAsync(cancellationToken);
+	}
+
+	/// <summary>
 	/// Fills the form with what is known about its barcode.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>

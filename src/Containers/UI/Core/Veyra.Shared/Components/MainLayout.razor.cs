@@ -2,14 +2,16 @@ namespace Veyra.Shared.Components;
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.AspNetCore.Components.Web;
 using Veyra.ViewModels.Localization;
+using Veyra.ViewModels.Platform;
 using Veyra.ViewModels.Sessions;
 
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Frames every screen with the status banner and the bottom navigation; the demo offers only what it has
-///              content for.
+/// Purpose     : Frames every screen with the side menu, the status banner and the bar of daily sections; the demo offers
+///              only what it has content for.
 /// </summary>
 public sealed partial class MainLayout : IDisposable
 {
@@ -20,7 +22,7 @@ public sealed partial class MainLayout : IDisposable
 	private static readonly Destination[] Destinations =
 	[
 		new(string.Empty, "Nav.Today", "today", IsInBar: true, IsInDemo: true),
-		new("sleep", "Nav.Bar.Sleep", "bedtime", IsInBar: true, IsInDemo: false, "routines checklist schedule"),
+		new("sleep", "Nav.Sleep", "bedtime", IsInBar: true, IsInDemo: false, "routines checklist schedule", "Nav.Bar.Sleep"),
 		new("meals", "Nav.Meals", "restaurant", IsInBar: true, IsInDemo: true),
 		new("shopping", "Nav.Shopping", "shopping_cart", IsInBar: true, IsInDemo: true),
 		new("alarms", "Nav.Alarms", "alarm", IsInBar: false, IsInDemo: false),
@@ -52,13 +54,34 @@ public sealed partial class MainLayout : IDisposable
 	/// </summary>
 	[Inject]
 	private NavigationManager Navigation { get; set; } = default!; // Set by the renderer before use.
+
+	/// <summary>
+	/// Gets or sets the phone's Back button, which closes the open menu.
+	/// </summary>
+	[Inject]
+	private IBackButton BackButton { get; set; } = default!; // Set by the renderer before use.
 	#endregion
 
 	#region Fields
 	/// <summary>
-	/// Tells whether the sections behind "More" are shown.
+	/// Tells whether the side menu is open on a narrow window; a wide one always shows it.
 	/// </summary>
-	private bool isMoreOpen;
+	private bool isMenuOpen;
+
+	/// <summary>
+	/// The button that closes the menu, which takes the focus when the menu opens.
+	/// </summary>
+	private ElementReference closeButton;
+
+	/// <summary>
+	/// The button that opens the menu, which gets the focus back when the menu closes.
+	/// </summary>
+	private ElementReference menuButton;
+
+	/// <summary>
+	/// Holds Back while the menu is open.
+	/// </summary>
+	private IDisposable? interceptedBack;
 	#endregion
 
 	#region Properties
@@ -66,11 +89,6 @@ public sealed partial class MainLayout : IDisposable
 	/// Gets the sections of the bottom bar.
 	/// </summary>
 	private IEnumerable<Destination> Bar => Offered.Where(destination => destination.IsInBar);
-
-	/// <summary>
-	/// Gets the sections behind "More".
-	/// </summary>
-	private IEnumerable<Destination> More => Offered.Where(destination => !destination.IsInBar);
 
 	/// <summary>
 	/// Gets the sections offered now.
@@ -94,6 +112,7 @@ public sealed partial class MainLayout : IDisposable
 	{
 		Words.Changed -= OnLanguageChanged;
 		Navigation.LocationChanged -= OnLocationChanged;
+		interceptedBack?.Dispose();
 	}
 	#endregion
 
@@ -106,25 +125,68 @@ public sealed partial class MainLayout : IDisposable
 	private void OnLanguageChanged(object? sender, EventArgs arguments) => _ = InvokeAsync(StateHasChanged);
 
 	/// <summary>
-	/// Closes "More" and marks the section of the new address.
+	/// Closes the menu and marks the section of the new address.
 	/// </summary>
 	/// <param name="sender">The navigation; not used.</param>
 	/// <param name="arguments">The new address; not used.</param>
 	private void OnLocationChanged(object? sender, LocationChangedEventArgs arguments)
 	{
-		isMoreOpen = false;
+		Leave();
 		_ = InvokeAsync(StateHasChanged);
 	}
 
 	/// <summary>
-	/// Opens or closes "More".
+	/// Opens the menu and moves the focus into it.
 	/// </summary>
-	private void Toggle() => isMoreOpen = !isMoreOpen;
+	/// <returns>A task that completes when the focus moved.</returns>
+	private async Task OpenAsync()
+	{
+		isMenuOpen = true;
+		interceptedBack ??= BackButton.Intercept(OnBack);
+
+		// The menu is drawn while this method waits; a hidden element cannot take the focus.
+		await Task.Yield();
+		await closeButton.FocusAsync();
+	}
 
 	/// <summary>
-	/// Closes "More", also when the chosen section is the one already shown.
+	/// Closes the menu and gives the focus back to the button that opened it.
 	/// </summary>
-	private void Close() => isMoreOpen = false;
+	/// <returns>A task that completes when the focus moved.</returns>
+	private async Task CloseAsync()
+	{
+		Leave();
+		await Task.Yield();
+		await menuButton.FocusAsync();
+	}
+
+	/// <summary>
+	/// Closes the menu on Back. The phone calls this, not the page, so the page is redrawn here.
+	/// </summary>
+	private void OnBack() => _ = InvokeAsync(() =>
+	{
+		var closing = CloseAsync();
+		StateHasChanged();
+		return closing;
+	});
+
+	/// <summary>
+	/// Closes the menu and gives Back its usual effect again; also used for a section that is already shown.
+	/// </summary>
+	private void Leave()
+	{
+		isMenuOpen = false;
+		interceptedBack?.Dispose();
+		interceptedBack = null;
+	}
+
+	/// <summary>
+	/// Closes the open menu on Escape.
+	/// </summary>
+	/// <param name="arguments">The key pressed.</param>
+	/// <returns>A task that completes when the key was handled.</returns>
+	private Task OnKeyDown(KeyboardEventArgs arguments) =>
+		isMenuOpen && string.Equals(arguments.Key, "Escape", StringComparison.Ordinal) ? CloseAsync() : Task.CompletedTask;
 	#endregion
 
 	#region Private Helpers

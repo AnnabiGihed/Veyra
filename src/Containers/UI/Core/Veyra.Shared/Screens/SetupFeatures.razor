@@ -1,7 +1,6 @@
-@page "/onboarding"
 @inherits ScreenBase<PrivacyViewModel>
 
 <ScreenFrame Model="Model" Title="@T("Onboarding.Title")" Subtitle="@T("Onboarding.Intro")" AlwaysShowContent="true" ShowsContentOnFailure="true">
 	<FeatureChoices Model="Model" />
-	<RadzenButton class="vy-skip vy-wide" Text="@T("Onboarding.Done")" Click="Done" />
+	<RadzenButton class="vy-next vy-wide" Text="@T("Onboarding.Done")" Disabled="Model.IsBusy" Click="OnDone" />
 </ScreenFrame>

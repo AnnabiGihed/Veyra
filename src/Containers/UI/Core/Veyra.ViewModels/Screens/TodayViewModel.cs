@@ -14,6 +14,13 @@ using Veyra.ViewModels.Offline;
 /// <param name="alarms">Keeps the phone's alarms in line and reports problems with them.</param>
 public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator alarms) : ScreenViewModel(services)
 {
+	#region Constants
+	/// <summary>
+	/// How long the setup card stays away after "later".
+	/// </summary>
+	private const int SnoozeDays = 7;
+	#endregion
+
 	#region Fields
 	/// <summary>
 	/// The routine ticks waiting to be sent, which already show as done.
@@ -43,6 +50,16 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 	public int PendingWaterMl => pendingWater.Sum(action => action.Body.GetProperty("amountMl").GetInt32());
 
 	/// <summary>
+	/// Gets the setup steps to remind of; empty when nothing is missing or the person asked to be left alone for now.
+	/// </summary>
+	public IReadOnlyList<SetupStep> OpenSteps { get; private set; } = [];
+
+	/// <summary>
+	/// Gets a value indicating whether no feature is on yet, so the setup starts with choosing some.
+	/// </summary>
+	public bool HasNoFeatures { get; private set; }
+
+	/// <summary>
 	/// Gets the home zone that times are shown in.
 	/// </summary>
 	public TimeZoneInfo Zone { get; private set; } = TimeZoneInfo.Utc;
@@ -54,6 +71,18 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 
 	/// <inheritdoc />
 	public override void Unfollow() => alarms.LatestChanged -= OnLatestChanged;
+
+	/// <summary>
+	/// Hides the setup card for a week.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the choice is kept.</returns>
+	public async Task SnoozeSetupAsync(CancellationToken cancellationToken)
+	{
+		OpenSteps = [];
+		Notify();
+		await Services.Cache.WriteAsync(Endpoints.SetupSnoozeKey, new SetupSnooze(Services.Clock.GetUtcNow().AddDays(SnoozeDays)), cancellationToken).ConfigureAwait(false);
+	}
 
 	/// <summary>
 	/// Tells whether a task's check-off still waits for the server.
@@ -96,11 +125,26 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 		Day = await ReadAsync(Endpoints.Today(), cancellationToken).ConfigureAwait(false);
 		pendingChecks = await PendingAsync(OfflineActionKind.RoutineCheckOff, cancellationToken).ConfigureAwait(false);
 		pendingWater = await PendingAsync(OfflineActionKind.AddWater, cancellationToken).ConfigureAwait(false);
+		await LoadSetupAsync(cancellationToken).ConfigureAwait(false);
 		await alarms.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
 	}
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Reads which setup steps to remind of.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the steps are known.</returns>
+	private async Task LoadSetupAsync(CancellationToken cancellationToken)
+	{
+		var missing = (await ReadAsync(Endpoints.Setup(), cancellationToken).ConfigureAwait(false))?.Missing ?? [];
+		HasNoFeatures = missing.Contains(SetupStep.Features);
+		var snooze = await Services.Cache.ReadAsync<SetupSnooze>(Endpoints.SetupSnoozeKey, cancellationToken).ConfigureAwait(false);
+		var isSnoozed = snooze is not null && Services.Clock.GetUtcNow() < snooze.UntilUtc;
+		OpenSteps = isSnoozed ? [] : [.. missing.Where(step => Enum.IsDefined(step) && step != SetupStep.Features)];
+	}
+
 	/// <summary>
 	/// Redraws the warnings after a permission or the schedule changed.
 	/// </summary>

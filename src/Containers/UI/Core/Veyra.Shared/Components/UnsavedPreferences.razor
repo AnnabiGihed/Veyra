@@ -1,0 +1,6 @@
+@inherits FormPanels<MealPreferencesViewModel>
+
+@if (Model.IsSaveFailed)
+{
+	<div class="vy-allergy-alert vy-not-saved" role="alert">@F("MealPrefs.NotSaved", Model.SavedAllergyList)</div>
+}

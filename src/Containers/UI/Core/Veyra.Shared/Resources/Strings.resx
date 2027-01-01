@@ -7,7 +7,9 @@
   <data name="Nav.Label" xml:space="preserve"><value>Main navigation</value></data>
   <data name="Nav.Today" xml:space="preserve"><value>Today</value></data>
   <data name="Nav.Bar.Sleep" xml:space="preserve"><value>Sleep</value></data>
-  <data name="Nav.More" xml:space="preserve"><value>More</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Nav.Open" xml:space="preserve"><value>Open the menu</value></data>
+  <data name="Nav.Close" xml:space="preserve"><value>Close the menu</value></data>
   <data name="Today.Completed" xml:space="preserve"><value>Completed</value></data>
   <data name="Shopping.BoughtAnyway" xml:space="preserve"><value>Bought anyway: {0}</value></data>
   <data name="Health.LastWeight" xml:space="preserve"><value>Last recorded: {0} kg on {1}.</value></data>
@@ -142,7 +144,7 @@
   <data name="Pantry.Less" xml:space="preserve"><value>One less</value></data>
   <data name="Pantry.More" xml:space="preserve"><value>One more</value></data>
   <data name="Health.NoAdvice" xml:space="preserve"><value>Veyra gives no medical advice. Ask a doctor or dietitian.</value></data>
-  <data name="Health.NotReviewed" xml:space="preserve"><value>Not reviewed by a professional.</value></data>
+  <data name="Health.NotReviewed" xml:space="preserve"><value>General estimate, not reviewed by a dietitian.</value></data>
   <data name="Health.Targets" xml:space="preserve"><value>Daily targets</value></data>
   <data name="Health.TargetValues" xml:space="preserve"><value>{0} kcal, {1} g protein, {2} ml water</value></data>
   <data name="Health.NoTarget" xml:space="preserve"><value>No target yet.</value></data>
@@ -626,7 +628,7 @@
   <data name="Enum.ReminderCategory.Supplement" xml:space="preserve"><value>Supplements</value></data>
   <data name="Enum.ReminderCategory.Shopping" xml:space="preserve"><value>Shopping</value></data>
   <data name="Enum.ReminderCategory.WeighIn" xml:space="preserve"><value>Weigh-in</value></data>
-  <data name="Enum.ReminderCategory.CheckIn" xml:space="preserve"><value>Health check-in</value></data>
+  <data name="Enum.ReminderCategory.CheckIn" xml:space="preserve"><value>Check-ins and setup</value></data>
   <data name="Enum.DayDifferenceKind.Added" xml:space="preserve"><value>added</value></data>
   <data name="Enum.DayDifferenceKind.Removed" xml:space="preserve"><value>removed</value></data>
   <data name="Enum.DayDifferenceKind.WakeMoved" xml:space="preserve"><value>wake time moved</value></data>
@@ -840,4 +842,38 @@
   <data name="Enum.SleepAgeGroup.Teenager" xml:space="preserve"><value>13 to 17</value></data>
   <data name="Enum.SleepAgeGroup.Adult" xml:space="preserve"><value>18 to 64</value></data>
   <data name="Enum.SleepAgeGroup.Senior" xml:space="preserve"><value>65 or older</value></data>
+  <data name="Food.BarcodeUnknown" xml:space="preserve"><value>No food with this barcode yet.</value></data>
+  <data name="Food.AddBarcode" xml:space="preserve"><value>Add it to my foods</value></data>
+  <data name="Credits.FoodFacts" xml:space="preserve"><value>Product data: Open Food Facts contributors, under the Open Database License (ODbL).</value></data>
+  <data name="Credits.Prices" xml:space="preserve"><value>Prices: Open Prices contributors, under the Open Database License (ODbL).</value></data>
+  <data name="Credits.Title" xml:space="preserve"><value>Data sources</value></data>
+  <data name="Credits.Starter" xml:space="preserve"><value>Recipes and ingredient values: general estimates written for Veyra, not reviewed by a dietitian. Check the label when you have an allergy.</value></data>
+  <data name="Setup.Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Setup.Save" xml:space="preserve"><value>Save and continue</value></data>
+  <data name="Setup.Skip" xml:space="preserve"><value>Skip for now</value></data>
+  <data name="Setup.SleepTitle" xml:space="preserve"><value>Your work and sleep</value></data>
+  <data name="Setup.SleepWhy" xml:space="preserve"><value>Veyra sets your wake-up and bedtime from this.</value></data>
+  <data name="Setup.BodyTitle" xml:space="preserve"><value>About you</value></data>
+  <data name="Setup.BodyWhy" xml:space="preserve"><value>Needed to estimate your daily calories, protein and water.</value></data>
+  <data name="Setup.ConcernNote" xml:space="preserve"><value>With a health concern Veyra calculates no target. Ask your doctor or dietitian.</value></data>
+  <data name="Setup.NoTarget" xml:space="preserve"><value>Continue without a target</value></data>
+  <data name="Setup.MealsTitle" xml:space="preserve"><value>What you eat</value></data>
+  <data name="Setup.MealsWhy" xml:space="preserve"><value>Suggested meals respect your allergies, diet and time to cook.</value></data>
+  <data name="Setup.ShoppingTitle" xml:space="preserve"><value>Where and when you shop</value></data>
+  <data name="Setup.ShoppingWhy" xml:space="preserve"><value>Your list is ready on that day, with prices of your stores when they are known.</value></data>
+  <data name="Setup.Done" xml:space="preserve"><value>Your setup</value></data>
+  <data name="Setup.DoneText" xml:space="preserve"><value>Everything is filled in. You can change it at any time in the menu.</value></data>
+  <data name="Setup.LeftOver" xml:space="preserve"><value>Still missing: {0}. Veyra will remind you now and then.</value></data>
+  <data name="Setup.ToToday" xml:space="preserve"><value>Go to Today</value></data>
+  <data name="Setup.Card" xml:space="preserve"><value>Finish your setup</value></data>
+  <data name="Setup.CardText" xml:space="preserve"><value>Some features need more information to work: {0}.</value></data>
+  <data name="Setup.Continue" xml:space="preserve"><value>Fill it in now</value></data>
+  <data name="Setup.Later" xml:space="preserve"><value>Remind me in a week</value></data>
+  <data name="Enum.SetupStep.Features" xml:space="preserve"><value>features</value></data>
+  <data name="Enum.SetupStep.Sleep" xml:space="preserve"><value>work and sleep</value></data>
+  <data name="Enum.SetupStep.Body" xml:space="preserve"><value>body data and daily target</value></data>
+  <data name="Enum.SetupStep.Meals" xml:space="preserve"><value>meal preferences</value></data>
+  <data name="Enum.SetupStep.Shopping" xml:space="preserve"><value>shopping day and stores</value></data>
+  <data name="Reminder.Setup" xml:space="preserve"><value>Some information is missing</value></data>
+  <data name="Setup.NoFeatures" xml:space="preserve"><value>No feature is on yet. Turn on what you like in the settings.</value></data>
 </root>

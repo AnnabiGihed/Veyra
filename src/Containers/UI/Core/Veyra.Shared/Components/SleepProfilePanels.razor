@@ -1,0 +1,72 @@
+@inherits FormPanels<SleepViewModel>
+
+<Panel Title="@T("Sleep.WorkWeek")" Icon="work" Tone="Tone.Sleep" Class="vy-work-week">
+	<DayChips Class="vy-work-days" Label="@T("Sleep.WorkDays")" Values="WorkedDays.Select(day => day.Day)" ValuesChanged="Model.Form.SetWorkedDays" />
+	@if (WorkedDays.Any())
+	{
+		<ChoiceChips Class="vy-usual-place" Label="@T("Sleep.UsualPlace")" Choices="Places" @bind-Value="Model.Form.UsualLocation" />
+		<div class="vy-pair">
+			<label class="vy-field">@T("Sleep.WorkStart")<input type="time" class="vy-usual-start" @bind="Model.Form.UsualStart" /></label>
+			<label class="vy-field">@T("Sleep.WorkEnd")<input type="time" class="vy-usual-end" @bind="Model.Form.UsualEnd" /></label>
+		</div>
+		<p class="vy-note">@T("Sleep.UsualNote")</p>
+		<Fold Title="@T("Sleep.OtherHours")" Icon="edit_calendar" Class="vy-other-hours" IsOpen="WorkedDays.Any(day => day.HasOwnHours)">
+			<p class="vy-note">@T("Sleep.OtherHoursNote")</p>
+			<div class="vy-list">
+				@foreach (var day in WorkedDays)
+				{
+					var name = Words.Culture.DateTimeFormat.GetDayName(day.Day);
+					<div class="vy-group" @key="day.Day">
+						<div class="vy-item">
+							<span class="vy-item-text"><strong class="vy-day-name">@name</strong><small>@Describe(Model.Form.HoursOf(day))</small></span>
+							@if (!day.HasOwnHours)
+							{
+								<RadzenButton class="vy-own-hours" Text="@T("Common.Edit")" ButtonStyle="ButtonStyle.Light" aria-label="@F("Common.EditNamed", name)" Click="() => day.UseOwnHours(Model.Form.HoursOf(day))" />
+							}
+						</div>
+						@if (day.HasOwnHours)
+						{
+							<ChoiceChips Label="@T("Sleep.Place")" Choices="Places" @bind-Value="day.Location" IsDisabled="IsUnknown(day.Location)" />
+							<UpdateNotice When="IsUnknown(day.Location)" />
+							<div class="vy-pair">
+								<label class="vy-field">@T("Sleep.WorkStart")<input type="time" class="vy-own-start" @bind="day.Start" /></label>
+								<label class="vy-field">@T("Sleep.WorkEnd")<input type="time" class="vy-own-end" @bind="day.End" /></label>
+							</div>
+							<RadzenButton class="vy-usual-hours" Text="@T("Sleep.UseUsual")" ButtonStyle="ButtonStyle.Light" Disabled="IsUnknown(day.Location)" Click="day.UseUsualHours" />
+						}
+					</div>
+				}
+			</div>
+		</Fold>
+	}
+</Panel>
+
+<Panel Title="@T("Sleep.GettingToWork")" Icon="commute" Tone="Tone.Water">
+	<ChoiceChips Label="@T("Sleep.CommuteMode")" Choices="Choices<CommuteMode>()" @bind-Value="Model.Form.CommuteMode" IsDisabled="IsUnknown(Model.Form.CommuteMode)" />
+	<UpdateNotice When="IsUnknown(Model.Form.CommuteMode)" />
+	<NumberField Label="@T("Sleep.Commute")" @bind-Value="Model.Form.CommuteMinutes" class="vy-commute" />
+</Panel>
+
+<Panel Title="@T("Sleep.YourSleep")" Icon="bedtime" Tone="Tone.Sleep">
+	<DurationField Class="vy-sleep-need" Label="@T("Sleep.NeedHours")" Minimum="SleepForm.MinimumSleepMinutes" Maximum="SleepForm.MaximumSleepMinutes" @bind-Value="Model.Form.SleepNeedMinutes" />
+	<RadzenButton class="vy-recommend vy-wide" Text="@T("SleepNeed.Ask")" Icon="lightbulb" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.RecommendAsync(Cancel)" />
+	@if (Model.Advice is { } advice)
+	{
+		<SleepNeedAdvice Advice="advice" AgeGroup="Model.AgeGroup" OnAgeGroup="group => Model.ChooseAgeGroupAsync(group, Cancel)" OnUse="Model.UseRecommendation" IsUsed="advice.Recommendation?.RecommendedMinutes == Model.Form.SleepNeedMinutes" />
+	}
+	<label class="vy-field">@T("Sleep.FreeDayWake")<input type="time" @bind="Model.Form.FreeDayWake" /></label>
+	<Fold Title="@T("Sleep.Margins")" Icon="tune">
+		<div class="vy-pair">
+			<label class="vy-field">@T("Sleep.EarliestWake")<input type="time" @bind="Model.Form.EarliestWake" /></label>
+			<label class="vy-field">@T("Sleep.LatestBedtime")<input type="time" @bind="Model.Form.LatestBedtime" /></label>
+		</div>
+		<div class="vy-pair">
+			<label class="vy-field">@T("Sleep.WindDown")<input type="number" min="0" max="180" @bind="Model.Form.WindDownMinutes" /></label>
+			<label class="vy-field">@T("Sleep.Onset")<input type="number" min="0" max="120" @bind="Model.Form.SleepOnsetMinutes" /></label>
+			<label class="vy-field">@T("Sleep.GetUp")<input type="number" min="0" max="60" @bind="Model.Form.GetUpMinutes" /></label>
+			<label class="vy-field">@T("Sleep.MorningBuffer")<input type="number" min="0" max="120" @bind="Model.Form.MorningBufferMinutes" /></label>
+			<label class="vy-field">@T("Sleep.ArrivalBuffer")<input type="number" min="0" max="120" @bind="Model.Form.ArrivalBufferMinutes" /></label>
+			<label class="vy-field">@T("Sleep.Variability")<input type="number" min="0" max="120" @bind="Model.Form.VariabilityBufferMinutes" /></label>
+		</div>
+	</Fold>
+</Panel>

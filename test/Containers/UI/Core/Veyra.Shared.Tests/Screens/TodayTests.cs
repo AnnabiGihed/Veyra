@@ -83,7 +83,7 @@ public sealed class TodayTests : AppContext
 		Api.Failure = ApiError.Unreachable();
 		var screen = Render<Today>();
 		await screen.WaitForAssertionAsync(() => Assert.Contains("saved copy", screen.Markup, StringComparison.Ordinal));
-		Assert.Contains("Shower", screen.Markup, StringComparison.Ordinal);
+		await screen.WaitForAssertionAsync(() => Assert.Contains("Shower", screen.Markup, StringComparison.Ordinal));
 	}
 
 	/// <summary>

@@ -101,13 +101,13 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 	/// Saves the preferences.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when the phone follows the change.</returns>
-	public async Task SaveAsync(CancellationToken cancellationToken)
+	/// <returns>Whether the server took the preferences.</returns>
+	public async Task<bool> SaveAsync(CancellationToken cancellationToken)
 	{
 		if (ShoppingTime is not { } shoppingTime)
 		{
 			SayFillIn();
-			return;
+			return false;
 		}
 
 		var body = new SaveShoppingPreferencesRequest(
@@ -120,17 +120,20 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 			IsLocationReminderOn: IsLocationReminderOn,
 			ExpectedVersion: saved?.Version ?? 0);
 		var request = Endpoints.SaveShoppingPreferences(body);
-		if (await ApplyAsync(request, cancellationToken).ConfigureAwait(false))
+		if (!await ApplyAsync(request, cancellationToken).ConfigureAwait(false))
 		{
-			var chosen = Stores.Where(store => StoreIds.Contains(store.Id)).ToList();
-			if (!IsDemo)
-			{
-				await Services.Cache.WriteAsync<IReadOnlyList<StoreView>>(Endpoints.ChosenStoresKey, chosen, cancellationToken).ConfigureAwait(false);
-			}
-
-			await synchronizer.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
-			Say("Shopping.PreferencesSaved", isProblem: false);
+			return false;
 		}
+
+		var chosen = Stores.Where(store => StoreIds.Contains(store.Id)).ToList();
+		if (!IsDemo)
+		{
+			await Services.Cache.WriteAsync<IReadOnlyList<StoreView>>(Endpoints.ChosenStoresKey, chosen, cancellationToken).ConfigureAwait(false);
+		}
+
+		await synchronizer.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
+		Say("Shopping.PreferencesSaved", isProblem: false);
+		return true;
 	}
 
 	/// <summary>

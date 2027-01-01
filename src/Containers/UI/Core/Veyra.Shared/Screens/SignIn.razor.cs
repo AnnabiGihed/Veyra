@@ -44,7 +44,7 @@ public partial class SignIn
 		isWorking = false;
 		if (isSignedIn)
 		{
-			Navigation.NavigateTo("onboarding");
+			Navigation.NavigateTo("setup");
 		}
 	}
 	#endregion

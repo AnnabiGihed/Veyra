@@ -126,6 +126,7 @@ public static class MauiProgram
 			provider.GetRequiredService<IContentProtector>()));
 		services.AddSingleton<IDevicePermissions, AndroidDevicePermissions>();
 		services.AddSingleton<IDeviceZone, AndroidDeviceZone>();
+		services.AddSingleton<IBackButton, AndroidBackButton>();
 		services.AddSingleton<Veyra.ViewModels.Platform.IConnectivity, AndroidConnectivity>();
 		services.AddSingleton<IExportSaver, DocumentExportSaver>();
 		services.AddSingleton<IPushRegistration, NoPushRegistration>();

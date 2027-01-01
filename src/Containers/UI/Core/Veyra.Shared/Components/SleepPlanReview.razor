@@ -1,0 +1,55 @@
+@inherits FormPanels<SleepViewModel>
+
+@if (Model.Proposal is { } proposal)
+{
+	<section class="vy-panel vy-tone-sleep vy-proposal">
+		<div class="vy-panel-head">
+			<span class="vy-badge"><RadzenIcon Icon="event_available" aria-hidden="true" /></span>
+			<h2 tabindex="-1" @ref="reviewHeading">@T("Sleep.Review")</h2>
+		</div>
+		<p class="vy-note">@T("Sleep.ReviewNote")</p>
+		@foreach (var difference in Model.ChangedDays())
+		{
+			<p><span class="vy-tag">@Day(difference.Date): @N(difference.Kind) @(difference.Minutes == 0 ? string.Empty : F("Common.Minutes", difference.Minutes))</span></p>
+		}
+		<div class="vy-list">
+			@foreach (var day in proposal.Days)
+			{
+				<div class="vy-group" @key="day.Date">
+					<div class="vy-item">
+						<span class="vy-item-text">
+							<strong>@Day(day.Date)</strong>
+							<small>@string.Join(", ", day.Reasons.Select(N))</small>
+						</span>
+						<strong>@(day.WakeLocal is { } wake ? F("Sleep.Wake", Clock(wake)) : T("Today.NoAlarm"))</strong>
+					</div>
+					@if (day.LightsOutAtUtc is { } lightsOut)
+					{
+						<p class="vy-note">@F("Sleep.LightsOut", Clock(lightsOut, Model.Zone))</p>
+					}
+					@if (day.ClockChange != ClockChange.None)
+					{
+						<p class="vy-note">@N(day.ClockChange)</p>
+					}
+					@foreach (var conflict in day.Conflicts)
+					{
+						<p role="alert">@N(conflict)</p>
+					}
+					@foreach (var suggestion in day.Suggestions)
+					{
+						<p class="vy-suggestion">@F("Sleep.Suggestion", N(suggestion.Kind), suggestion.Minutes)</p>
+					}
+				</div>
+			}
+		</div>
+		@if (proposal.NeedsAcceptance)
+		{
+			<label class="vy-check-row">
+				<input type="checkbox" @bind="Model.AcceptsConflicts" />
+				<span>@T("Sleep.AcceptConflicts")</span>
+			</label>
+		}
+		<RadzenButton class="vy-confirm vy-wide" Text="@T("Common.Confirm")" Icon="check" Disabled="Model.IsBusy || !Model.CanConfirm" Click="ConfirmAsync" />
+		<RadzenButton class="vy-wide" Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.Dismiss" />
+	</section>
+}

@@ -1,42 +1,42 @@
 @using Veyra.ViewModels.Sessions
 @inherits LayoutComponentBase
 
-<div class="vy-shell">
-	@if (Sessions.State == SessionState.Demo)
-	{
-		<div class="vy-demo-bar">
-			<RadzenButton class="vy-leave-demo" Text="@Words["Demo.Leave"]" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="Sessions.StopDemo" />
+<div class="vy-shell" @onkeydown="OnKeyDown">
+	<nav class="vy-side @(isMenuOpen ? "vy-side-open" : null)" id="vy-side" aria-label="@Words["Nav.Menu"]">
+		<div class="vy-side-head">
+			<span class="vy-side-name">Veyra</span>
+			<button type="button" class="vy-icon-button vy-side-close" aria-label="@Words["Nav.Close"]" @ref="closeButton" @onclick="CloseAsync"><RadzenIcon Icon="close" aria-hidden="true" /></button>
 		</div>
-	}
-	<StatusBanner />
-	<main class="vy-main">
-		@Body
-	</main>
-	@if (isMoreOpen)
-	{
-		<div class="vy-more-scrim" aria-hidden="true" @onclick="Close"></div>
-	}
-	<nav class="vy-nav" aria-label="@Words["Nav.Label"]">
-		@if (isMoreOpen)
-		{
-			<ul class="vy-more-panel" id="vy-more-panel">
-				@foreach (var destination in More)
-				{
-					<li><a href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)" @onclick="Close"><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.Key]</span></a></li>
-				}
-			</ul>
-		}
-		<div class="vy-bar">
-			@foreach (var destination in Bar)
+		<ul>
+			@foreach (var destination in Offered)
 			{
-				<a class="vy-bar-item" href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)" @onclick="Close"><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.Key]</span></a>
+				<li><a href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)" @onclick="Leave"><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.Key]</span></a></li>
 			}
-			@if (More.Any())
-			{
-				<button type="button" class="vy-bar-item vy-more-toggle" aria-expanded="@(isMoreOpen ? "true" : "false")" aria-controls="vy-more-panel" aria-current="@(More.Any(IsCurrent) ? "true" : null)" @onclick="Toggle">
-					<RadzenIcon Icon="grid_view" aria-hidden="true" /><span>@Words["Nav.More"]</span>
-				</button>
-			}
-		</div>
+		</ul>
 	</nav>
+	@if (isMenuOpen)
+	{
+		<div class="vy-scrim" aria-hidden="true" @onclick="CloseAsync"></div>
+	}
+	<div class="vy-page" inert="@isMenuOpen">
+		<div class="vy-top">
+			<button type="button" class="vy-icon-button vy-menu" aria-label="@Words["Nav.Open"]" aria-expanded="@(isMenuOpen ? "true" : "false")" aria-controls="vy-side" @ref="menuButton" @onclick="OpenAsync"><RadzenIcon Icon="menu" aria-hidden="true" /></button>
+			@if (Sessions.State == SessionState.Demo)
+			{
+				<RadzenButton class="vy-leave-demo" Text="@Words["Demo.Leave"]" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="Sessions.StopDemo" />
+			}
+		</div>
+		<StatusBanner />
+		<main class="vy-main">
+			@Body
+		</main>
+		<nav class="vy-nav" aria-label="@Words["Nav.Label"]">
+			<div class="vy-bar">
+				@foreach (var destination in Bar)
+				{
+					<a class="vy-bar-item" href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)"><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.BarKey ?? destination.Key]</span></a>
+				}
+			</div>
+		</nav>
+	</div>
 </div>

@@ -59,5 +59,16 @@
 			<RadzenButton class="vy-sign-out" Text="@T("Settings.SignOut")" Icon="logout" ButtonStyle="ButtonStyle.Light" Click="() => Model.RequestAsync(DepartureKind.SignOut, Cancel)" />
 			<RadzenButton class="vy-delete vy-quiet" Text="@T("Settings.Delete")" Icon="delete_forever" ButtonStyle="ButtonStyle.Danger" Click="() => Model.RequestAsync(DepartureKind.DeleteAccount, Cancel)" />
 		</Panel>
+
+		<Panel Title="@T("Credits.Title")" Icon="database">
+			<p class="vy-note">@T("Credits.Starter")</p>
+			<p class="vy-note">@T("Credits.FoodFacts")</p>
+			<p class="vy-note">@T("Credits.Prices")</p>
+			<div class="vy-actions">
+				<a href="https://world.openfoodfacts.org/">Open Food Facts</a>
+				<a href="https://prices.openfoodfacts.org/">Open Prices</a>
+				<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>
+			</div>
+		</Panel>
 	}
 </ScreenFrame>

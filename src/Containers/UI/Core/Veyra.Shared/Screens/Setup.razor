@@ -1,0 +1,52 @@
+@page "/setup"
+@inherits ScreenBase<SetupViewModel>
+
+@if (Model.Current is { } step)
+{
+	@if (step != SetupStep.Features)
+	{
+		<SetupProgress @key="step" Position="Model.Position" Total="Model.Total" />
+	}
+	@switch (step)
+	{
+		case SetupStep.Features:
+			<SetupFeatures OnDone="CompleteAsync" />
+			break;
+		case SetupStep.Sleep:
+			<SetupSleep OnDone="CompleteAsync" />
+			break;
+		case SetupStep.Body:
+			<SetupBody OnDone="CompleteAsync" />
+			break;
+		case SetupStep.Meals:
+			<SetupMeals OnDone="CompleteAsync" />
+			break;
+		case SetupStep.Shopping:
+			<SetupShopping OnDone="CompleteAsync" />
+			break;
+	}
+	@if (step != SetupStep.Features)
+	{
+		<div class="vy-setup-end">
+			<RadzenButton class="vy-skip vy-wide" Text="@T("Setup.Skip")" ButtonStyle="ButtonStyle.Light" Click="Model.Skip" />
+		</div>
+	}
+}
+else
+{
+	<ScreenFrame Model="Model" Title="@T("Setup.Done")">
+		@if (Model.IsWithoutFeatures)
+		{
+			<p>@T("Setup.NoFeatures")</p>
+		}
+		else if (Model.LeftOver.Count == 0)
+		{
+			<p>@T("Setup.DoneText")</p>
+		}
+		else
+		{
+			<p class="vy-left-over">@F("Setup.LeftOver", string.Join(", ", Model.LeftOver.Select(N)))</p>
+		}
+		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="">@T("Setup.ToToday")</a>
+	</ScreenFrame>
+}

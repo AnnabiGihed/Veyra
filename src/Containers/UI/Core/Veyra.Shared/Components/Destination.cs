@@ -8,7 +8,8 @@ namespace Veyra.Shared.Components;
 /// <param name="Path">The first segment of the section's address.</param>
 /// <param name="Key">The text key of its name.</param>
 /// <param name="Icon">The name of its Material icon.</param>
-/// <param name="IsInBar">Whether it has a place in the bottom bar; the others are behind "More".</param>
+/// <param name="IsInBar">Whether it has a place in the bottom bar; the side menu lists every section.</param>
 /// <param name="IsInDemo">Whether the demo has content for it.</param>
 /// <param name="Children">Further first segments that belong to the section, separated by spaces.</param>
-internal sealed record Destination(string Path, string Key, string Icon, bool IsInBar, bool IsInDemo, string Children = "");
+/// <param name="BarKey">The text key of a shorter name for the bottom bar, when the full one is too long there.</param>
+internal sealed record Destination(string Path, string Key, string Icon, bool IsInBar, bool IsInDemo, string Children = "", string? BarKey = null);
