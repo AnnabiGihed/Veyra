@@ -75,7 +75,9 @@ Collect this evidence before you distribute the app:
   incompatible baskets.
 - **Operations:** prove deployment and restore, alarms and dashboard checks,
   load headroom and incident readiness in staging.
-- **Safety and privacy:** record professional formula and wording review,
+- **Safety and privacy:** record the professional review of the formulas and
+  wording, or the owner's acceptance of the exact policy version
+  ([ADR-0022](../adr/0022-release-health-estimates-and-open-data.md)),
   data-rights approval, accessibility evidence, applicable privacy review,
   deletion testing and Google Play declarations.
 

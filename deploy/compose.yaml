@@ -105,6 +105,16 @@ services:
       DOTNET_GCConserveMemory: "7"
       Tokens__Issuer: https://api.veyra.pivotsoftwares.com
       ReverseProxy__KeyHeaderName: X-Veyra-Proxy-Key
+      # The owner accepted exactly these unreviewed numbers as labelled general estimates (ADR-0022). Other numbers need a
+      # new decision; a mismatch closes the calculations and nothing else.
+      HealthPolicy__AcceptedUnreviewedVersion: draft-2026-12
+      HealthPolicy__AcceptedUnreviewedHash: 4fe3da9caed61327079e0f320cea22b11d67de56183f1e821772345068ef6865
+      # Adds the shipped foods, recipes and products that are missing at each start; it never changes existing ones.
+      Catalog__SeedsStarterContent: "true"
+      # Barcode lookups; only the barcode leaves the server (ADR-0022).
+      FoodLookup__OpenFoodFacts__IsEnabled: "true"
+      # The back office shows this state; only veyra-jobs imports.
+      PriceSources__OpenPrices__IsEnabled: "true"
     # Each secret is one file under /run/secrets whose name is the configuration key.
     secrets:
       - source: api_connection
@@ -148,6 +158,8 @@ services:
       DOTNET_GCConserveMemory: "7"
       # The Hangfire server name; veyra-deploy-root gates the release on a heartbeat of this name.
       Jobs__ServerName: jobs-${RELEASE:?RELEASE is not set}
+      # The daily import of open price reports for Belgium (ADR-0022).
+      PriceSources__OpenPrices__IsEnabled: "true"
     secrets:
       - source: jobs_connection
         target: ConnectionStrings__Veyra

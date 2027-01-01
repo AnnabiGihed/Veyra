@@ -115,8 +115,8 @@ constraints leave no feasible choice.
 
 The implementation also applies these rules:
 
-- Meal planning needs the approved health policy, because it filters
-  allergens and uses storage limits.
+- Meal planning needs a health policy that is approved or accepted by the
+  owner, because it filters allergens and uses storage limits.
 - A locked meal that becomes unsafe is replaced and reported.
 - A withdrawn recipe or ingredient is unsuitable everywhere. A planned meal
   from today on that uses one is marked as needing a replacement.
@@ -154,6 +154,9 @@ The implementation also applies these rules:
   time, so it gets no reminder.
 - Every health number is a draft in one versioned policy, the
   [`HealthPolicy` type][health-policy]. Give that type to the reviewer.
+- The owner accepted the current draft for release. Every calculated target
+  says that no dietitian reviewed it
+  ([ADR-0022](../adr/0022-release-health-estimates-and-open-data.md)).
 - A declared health concern ends the active and proposed targets. Applied
   professional limits stay in force when the guidance feature is off.
 - Test defaults, limits, infeasible inputs, locales, clock changes, feature

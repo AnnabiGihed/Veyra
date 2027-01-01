@@ -17,7 +17,7 @@ public sealed class ShoppingReminderSource(ShoppingTripReader trips, IShoppingLi
 {
 	#region IReminderSource Implementation
 	/// <inheritdoc />
-	public VeyraFeature Feature => VeyraFeature.Shopping;
+	public VeyraFeature? Feature => VeyraFeature.Shopping;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ReminderCandidate>> ReadAsync(ReminderWindow window, CancellationToken cancellationToken)

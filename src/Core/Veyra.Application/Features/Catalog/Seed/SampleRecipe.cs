@@ -7,6 +7,7 @@ using Veyra.Domain.Features.Catalog;
 /// Date        : 12-2026
 /// Purpose     : Describes a sample recipe.
 /// </summary>
+/// <param name="Key">The stable name its identifier derives from.</param>
 /// <param name="Content">The recipe without its lines.</param>
 /// <param name="Lines">The lines by ingredient key.</param>
-public sealed record SampleRecipe(RecipeContent Content, IReadOnlyList<SampleLine> Lines);
+public sealed record SampleRecipe(string Key, RecipeContent Content, IReadOnlyList<SampleLine> Lines);

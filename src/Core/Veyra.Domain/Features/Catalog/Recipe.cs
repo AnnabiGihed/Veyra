@@ -66,9 +66,10 @@ public sealed class Recipe : LightweightAggregateRoot<RecipeId>
 	/// <summary>
 	/// Initializes a new instance of the <see cref="Recipe"/> class.
 	/// </summary>
+	/// <param name="id">The identifier.</param>
 	/// <param name="owner">The owner of a custom recipe.</param>
-	private Recipe(AccountId? owner)
-		: base(RecipeId.New())
+	private Recipe(RecipeId id, AccountId? owner)
+		: base(id)
 	{
 		OwnerAccountId = owner;
 	}
@@ -80,15 +81,16 @@ public sealed class Recipe : LightweightAggregateRoot<RecipeId>
 	/// </summary>
 	/// <param name="content">The content.</param>
 	/// <param name="owner">The owner of a custom recipe, or null for a shared one.</param>
+	/// <param name="id">The identifier of shipped content, or <see langword="null"/> to create one.</param>
 	/// <returns>The recipe, or <c>Catalog.Recipe.Invalid</c>.</returns>
-	public static Result<Recipe> Create(RecipeContent content, AccountId? owner)
+	public static Result<Recipe> Create(RecipeContent content, AccountId? owner, RecipeId? id = null)
 	{
 		if (content?.IsValid != true)
 		{
 			return Result.Failure<Recipe>(CatalogErrors.RecipeInvalid);
 		}
 
-		var recipe = new Recipe(owner) { Version = 1 };
+		var recipe = new Recipe(id ?? RecipeId.New(), owner) { Version = 1 };
 		recipe.versions.Add(new RecipeVersion(1, content));
 		recipe.SearchText = content.Name.ToSearchText();
 		return recipe;

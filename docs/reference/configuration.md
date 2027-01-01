@@ -83,14 +83,27 @@ built in. A changed number changes the hash and ends the approval.
 - `HealthPolicy:ApprovedContentHash` is the SHA-256 hash of that version.
 - `HealthPolicy:Reviewer` names the professional who approved it.
 - `HealthPolicy:ReviewedOn` is the date of the approval.
+- `HealthPolicy:AcceptedUnreviewedVersion` and
+  `HealthPolicy:AcceptedUnreviewedHash` name the version and hash that the
+  owner accepts without a review. Results stay labelled as unreviewed. Both are
+  empty by default and set in `deploy/compose.yaml`
+  ([ADR-0022](../adr/0022-release-health-estimates-and-open-data.md)).
 - `HealthPolicy:AllowUnreviewed` permits the draft policy and labels its
   results as unreviewed. The API does not start with it outside Development.
   The default is `false`, and the Development settings turn it on.
 
+### Starter content
+
+- `Catalog:SeedsStarterContent` lets the API add the foods, recipes, products
+  and source permissions that ship with it. It runs after each start, adds only
+  what is missing and never changes an existing record. The default is `false`.
+  The Development settings and `deploy/compose.yaml` turn it on.
+
 ### External data sources
 
-Both sources are off by default. Turn one on only after its rights are
-approved. Neither request contains account data.
+Both sources are off by default, and `deploy/compose.yaml` turns them on. Turn
+on another source only after its rights are approved. No request contains
+account data. See the [third-party notices](../../THIRD-PARTY-NOTICES.md).
 
 - `PriceSources:OpenPrices:IsEnabled` turns the Open Prices import on. The
   import also needs an approved source permission in the back office.

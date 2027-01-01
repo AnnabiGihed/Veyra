@@ -38,9 +38,10 @@ public sealed class Ingredient : LightweightAggregateRoot<IngredientId>
 	/// <summary>
 	/// Initializes a new instance of the <see cref="Ingredient"/> class.
 	/// </summary>
+	/// <param name="id">The identifier.</param>
 	/// <param name="details">What staff recorded.</param>
-	private Ingredient(IngredientDetails details)
-		: base(IngredientId.New())
+	private Ingredient(IngredientId id, IngredientDetails details)
+		: base(id)
 	{
 		Details = details;
 		SearchText = details.Name.ToSearchText();
@@ -53,9 +54,10 @@ public sealed class Ingredient : LightweightAggregateRoot<IngredientId>
 	/// Creates a draft.
 	/// </summary>
 	/// <param name="details">What staff recorded.</param>
+	/// <param name="id">The identifier of shipped content, or <see langword="null"/> to create one.</param>
 	/// <returns>The ingredient, or <c>Catalog.Ingredient.Invalid</c>.</returns>
-	public static Result<Ingredient> Create(IngredientDetails details) =>
-		details?.IsValid == true ? new Ingredient(details) : Result.Failure<Ingredient>(CatalogErrors.IngredientInvalid);
+	public static Result<Ingredient> Create(IngredientDetails details, IngredientId? id = null) =>
+		details?.IsValid == true ? new Ingredient(id ?? IngredientId.New(), details) : Result.Failure<Ingredient>(CatalogErrors.IngredientInvalid);
 	#endregion
 
 	#region Domain Behaviours

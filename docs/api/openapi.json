@@ -16291,6 +16291,76 @@
         }
       }
     },
+    "/api/v1/setup": {
+      "get": {
+        "tags": [
+          "Setup"
+        ],
+        "summary": "List the unfinished setup steps of the features that are on.",
+        "operationId": "getSetup",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/shopping/lists": {
       "post": {
         "tags": [
@@ -22229,7 +22299,8 @@
           "remainingKcal",
           "remainingProteinGrams",
           "warnings",
-          "intakeBudgetExcludesActivity"
+          "intakeBudgetExcludesActivity",
+          "isTargetReviewed"
         ],
         "type": "object",
         "properties": {
@@ -22299,6 +22370,13 @@
           "intakeBudgetExcludesActivity": {
             "type": "boolean",
             "description": "Always true: burned energy is never added to the budget."
+          },
+          "isTargetReviewed": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Whether the numbers behind the target were approved, or null without a target."
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Shows a day of eating against the confirmed target."
@@ -28826,6 +28904,32 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : A done activity as the apps see it. The energy is informative and never part of the intake budget."
       },
+      "SetupStep": {
+        "enum": [
+          "Features",
+          "Sleep",
+          "Body",
+          "Meals",
+          "Shopping"
+        ],
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Names a part of the guided setup, in the order the app asks for it. The names are part of the API contract."
+      },
+      "SetupView": {
+        "required": [
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetupStep"
+            },
+            "description": "The unfinished steps in the order to ask them; empty when everything needed is there."
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Lists what the account still has to fill in. It names steps only, never a value or a reason."
+      },
       "ShoppingLineView": {
         "required": [
           "stableId",
@@ -31463,6 +31567,9 @@
     },
     {
       "name": "Sessions"
+    },
+    {
+      "name": "Setup"
     },
     {
       "name": "Shopping"

@@ -19,7 +19,7 @@ public sealed class ActivityReminderSource(IActivityRepository activity, IWorkCa
 {
 	#region IReminderSource Implementation
 	/// <inheritdoc />
-	public VeyraFeature Feature => VeyraFeature.Activity;
+	public VeyraFeature? Feature => VeyraFeature.Activity;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ReminderCandidate>> ReadAsync(ReminderWindow window, CancellationToken cancellationToken)

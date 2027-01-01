@@ -15,7 +15,7 @@ public sealed class WaterReminderSource(IHydrationRepository hydration, Hydratio
 {
 	#region IReminderSource Implementation
 	/// <inheritdoc />
-	public VeyraFeature Feature => VeyraFeature.Hydration;
+	public VeyraFeature? Feature => VeyraFeature.Hydration;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ReminderCandidate>> ReadAsync(ReminderWindow window, CancellationToken cancellationToken)

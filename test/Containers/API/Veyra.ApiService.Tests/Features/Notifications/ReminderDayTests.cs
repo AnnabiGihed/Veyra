@@ -285,9 +285,9 @@ public sealed class ReminderDayTests(PostgresServer server)
 			clock.Now = PlanningDates.At(day, 11);
 			var later = await client.GetAsync<ReminderScheduleView>("reminders?days=1");
 
-			var trip = Assert.Single(early.Reminders);
+			var trip = Assert.Single(early.Reminders, reminder => reminder.Category == ReminderCategory.Shopping);
 			Assert.Equal(PlanningDates.At(day, 17), trip.AtUtc);
-			Assert.Equal(trip.Id, Assert.Single(later.Reminders).Id);
+			Assert.Equal(trip.Id, Assert.Single(later.Reminders, reminder => reminder.Category == ReminderCategory.Shopping).Id);
 		}
 	}
 

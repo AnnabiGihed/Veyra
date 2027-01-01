@@ -77,10 +77,11 @@ public sealed class Product : LightweightAggregateRoot<ProductId>
 	/// Adds a product.
 	/// </summary>
 	/// <param name="details">The product.</param>
+	/// <param name="id">The identifier of shipped content, or <see langword="null"/> to create one.</param>
 	/// <returns>The product, or <c>Retail.Product.Invalid</c>.</returns>
-	public static Result<Product> Create(ProductDetails details)
+	public static Result<Product> Create(ProductDetails details, ProductId? id = null)
 	{
-		var product = new Product(ProductId.New());
+		var product = new Product(id ?? ProductId.New());
 		var updated = product.Update(details);
 		return updated.IsSuccess ? product : Result.Failure<Product>(updated.Error, updated.ResultExceptionType);
 	}

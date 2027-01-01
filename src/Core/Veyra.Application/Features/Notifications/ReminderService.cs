@@ -42,8 +42,8 @@ public sealed class ReminderService(
 		List<ReminderCandidate> candidates = [];
 		foreach (var source in sources)
 		{
-			var active = await featureGate.EnsureActiveAsync(accountId, source.Feature, cancellationToken).ConfigureAwait(false);
-			if (active.IsSuccess)
+			if (source.Feature is not { } feature
+				|| (await featureGate.EnsureActiveAsync(accountId, feature, cancellationToken).ConfigureAwait(false)).IsSuccess)
 			{
 				candidates.AddRange(await source.ReadAsync(window, cancellationToken).ConfigureAwait(false));
 			}

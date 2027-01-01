@@ -1,8 +1,11 @@
 namespace Veyra.ApiService.Tests.Infrastructure;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Npgsql;
 using Testcontainers.PostgreSql;
+using Veyra.ApiService.Features.Catalog;
 using Veyra.Application.Features.Shopping;
 using Veyra.Persistence.EntityFrameworkCore.Features.Shared;
 
@@ -91,6 +94,9 @@ public sealed class PostgresServer : IAsyncLifetime
 
 		await Api.DisposeAsync().ConfigureAwait(false);
 		Api = new ApiFactory(container.GetConnectionString());
+
+		// The starter content is added in the background, and many tests plan meals with it.
+		await Api.Services.GetServices<IHostedService>().OfType<CatalogSeedingService>().Single().ExecuteTask!.ConfigureAwait(false); // The host is started, so the task exists.
 	}
 
 	/// <inheritdoc />

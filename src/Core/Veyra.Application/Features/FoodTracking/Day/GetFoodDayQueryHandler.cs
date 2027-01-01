@@ -67,7 +67,8 @@ public sealed class GetFoodDayQueryHandler(
 			target is null ? null : target.Kcal - (int)Math.Round(total.Kcal),
 			target is null ? null : target.ProteinGrams - (int)Math.Round(total.Protein),
 			isLow ? [LowIntakeWarning] : [],
-			true);
+			true,
+			target?.IsReviewed);
 	}
 	#endregion
 

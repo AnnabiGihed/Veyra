@@ -16,6 +16,7 @@ using Veyra.Domain.Features.Catalog;
 /// <param name="RemainingProteinGrams">What is left of the protein target.</param>
 /// <param name="Warnings">Codes of things to notice.</param>
 /// <param name="IntakeBudgetExcludesActivity">Always true: burned energy is never added to the budget.</param>
+/// <param name="IsTargetReviewed">Whether the numbers behind the target were approved, or null without a target.</param>
 public sealed record DaySummaryView(
 	DateOnly Date,
 	IReadOnlyList<FoodEntryView> Entries,
@@ -25,4 +26,5 @@ public sealed record DaySummaryView(
 	int? RemainingKcal,
 	int? RemainingProteinGrams,
 	IReadOnlyList<string> Warnings,
-	bool IntakeBudgetExcludesActivity);
+	bool IntakeBudgetExcludesActivity,
+	bool? IsTargetReviewed);
