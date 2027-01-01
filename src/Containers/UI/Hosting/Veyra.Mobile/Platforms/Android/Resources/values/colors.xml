@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The colours of the screens, instead of MAUI's defaults. The status bar is as light as the page under it, so that
+       its dark icons stay readable. -->
+  <color name="colorPrimary">#4340D2</color>
+  <color name="colorPrimaryDark">#FFFFFF</color>
+  <color name="colorAccent">#4340D2</color>
+</resources>

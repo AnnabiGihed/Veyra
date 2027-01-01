@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- updatePeriodMillis 0: Android never redraws the widget on a timer, which would wake the phone; the app redraws it
+     when the language or the session changes and when the person leaves the app, where the quick amounts are set. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/water_widget"
+    android:minWidth="110dp"
+    android:minHeight="48dp"
+    android:resizeMode="horizontal"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

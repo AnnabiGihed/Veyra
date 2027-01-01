@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- Android only. It builds where the maui-android workload is installed (.github/workflows/android.yml). -->
   <PropertyGroup>
     <TargetFramework>net11.0-android</TargetFramework>
     <OutputType>Exe</OutputType>
@@ -8,13 +9,53 @@
     <IsPackable>false</IsPackable>
     <ApplicationTitle>Veyra</ApplicationTitle>
     <ApplicationId>com.annabigihed.veyra</ApplicationId>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- CI sets both on the command line. -->
+    <ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == ''">0.1.0</ApplicationDisplayVersion>
+    <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
   </PropertyGroup>
+  <!--
+    Settings of the build, written into a generated constant so that nothing is read at run time. GoogleWebClientId is the
+    Web client ID of the Google project (not a secret); without it the app says that sign-in is not configured.
+  -->
+  <PropertyGroup>
+    <ApiBaseUrl Condition="'$(ApiBaseUrl)' == ''">https://api.veyra.pivotsoftwares.com/</ApiBaseUrl>
+  </PropertyGroup>
+  <Target Name="GenerateBuildSettings" BeforeTargets="BeforeCompile;CoreCompile">
+    <PropertyGroup>
+      <BuildSettingsFile>$(IntermediateOutputPath)VeyraBuild.g.cs</BuildSettingsFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <BuildSettingsLine Include="// &lt;auto-generated/&gt;" />
+      <BuildSettingsLine Include="namespace Veyra.Mobile%3B" />
+      <BuildSettingsLine Include="internal static class VeyraBuild" />
+      <BuildSettingsLine Include="{" />
+      <BuildSettingsLine Include="    internal const string GoogleWebClientId = &quot;$(GoogleWebClientId)&quot;%3B" />
+      <BuildSettingsLine Include="    internal const string ApiBaseUrl = &quot;$(ApiBaseUrl)&quot;%3B" />
+      <BuildSettingsLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(BuildSettingsFile)" Lines="@(BuildSettingsLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(BuildSettingsFile)" />
+      <FileWrites Include="$(BuildSettingsFile)" />
+    </ItemGroup>
+  </Target>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
     <PackageReference Include="Microsoft.Maui.Controls" />
     <PackageReference Include="Radzen.Blazor" />
+    <!-- Google sign-in through Credential Manager; brings the Credential Manager and Google ID bindings. -->
+    <PackageReference Include="Pivot.Framework.Authentication.Google.Android" />
+    <!-- Named so that every AndroidX library above follows the same version, see Directory.Packages.props. -->
+    <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" />
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" />
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData" />
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx" />
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Veyra.Shared/Veyra.Shared.csproj" />
   </ItemGroup>
 </Project>
