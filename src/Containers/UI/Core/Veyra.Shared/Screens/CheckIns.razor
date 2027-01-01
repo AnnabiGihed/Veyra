@@ -1,46 +1,48 @@
 @page "/health/check-ins"
 @inherits ScreenBase<CheckInsViewModel>
 
-<ScreenFrame Model="Model" Title="@T("CheckIns.Title")" EmptyText="@T("CheckIns.Empty")" AlwaysShowContent="true">
-	<p>@T("Health.NoAdvice")</p>
-	@if (Model.CheckIn is { } checkIn)
+<ScreenFrame Model="Model" Title="@T("CheckIns.Title")" Parent="health" Subtitle="@T("Health.NoAdvice")" EmptyText="@T("CheckIns.Empty")" AlwaysShowContent="true">
+	@if (Model.CheckIn is { } checkIn && (checkIn.IsDue || checkIn.Answers.Count > 0))
 	{
-		@if (checkIn.IsDue)
-		{
-			<p class="vy-due">@T("CheckIns.Due")</p>
-		}
-		@foreach (var answer in checkIn.Answers)
-		{
-			<p @key="answer.Topic">
-				@N(answer.Topic): @N(answer.Outcome) (@Day(answer.AnsweredOn))
-				@if (answer.PlannedOn is { } planned)
+		<section class="vy-panel vy-tone-health">
+			@if (checkIn.IsDue)
+			{
+				<p class="vy-due"><strong>@T("CheckIns.Due")</strong></p>
+			}
+			<div class="vy-list">
+				@foreach (var answer in checkIn.Answers)
 				{
-					<span> @F("CheckIns.Planned", Day(planned))</span>
+					<div class="vy-item-text" @key="answer.Topic">
+						<strong>@N(answer.Topic)</strong>
+						<small>@N(answer.Outcome) (@Day(answer.AnsweredOn))</small>
+						@if (answer.PlannedOn is { } planned)
+						{
+							<span>@F("CheckIns.Planned", Day(planned))</span>
+						}
+						@foreach (var note in answer.Notes)
+						{
+							<span>@note</span>
+						}
+					</div>
 				}
-				@foreach (var note in answer.Notes)
-				{
-					<span> @note</span>
-				}
-			</p>
-		}
+			</div>
+		</section>
 	}
-	<fieldset>
-		<legend>@T("CheckIns.Preference")</legend>
-		<label class="vy-check-row"><input type="checkbox" @bind="Model.IsEnabled" /><span>@T("CheckIns.Enabled")</span></label>
-		<label class="vy-field">@T("CheckIns.Interval")<input type="number" min="1" max="36" @bind="Model.IntervalMonths" /></label>
-		<label class="vy-field">@T("CheckIns.Topics")<RadzenDropDown Disabled="HasUnknown(Model.Topics)" Multiple="true" @bind-Value="Model.Topics" Data="Choices<CheckInTopic>()" TextProperty="Text" ValueProperty="Value" /></label>
-		<UpdateNotice When="HasUnknown(Model.Topics)" />
-		<RadzenButton class="vy-save-preference" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SavePreferenceAsync(Cancel)" />
-	</fieldset>
-	<fieldset>
-		<legend>@T("CheckIns.Answer")</legend>
+	<Panel Title="@T("CheckIns.Answer")" Icon="edit_note" Tone="Tone.Health">
 		<label class="vy-field">@T("CheckIns.Topic")<RadzenDropDown @bind-Value="Model.Topic" Data="Choices<CheckInTopic>()" TextProperty="Text" ValueProperty="Value" /></label>
-		<label class="vy-field">@T("CheckIns.Outcome")<RadzenDropDown @bind-Value="Model.Outcome" Data="Choices<CheckInOutcome>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<ChoiceChips Label="@T("CheckIns.Outcome")" @bind-Value="Model.Outcome" Choices="Choices<CheckInOutcome>()" />
 		@if (Model.Outcome == CheckInOutcome.Planned)
 		{
 			<label class="vy-field">@T("CheckIns.Date")<input type="date" @bind="Model.PlannedOn" /></label>
 		}
 		<label class="vy-field">@T("CheckIns.Notes")<textarea rows="3" @bind="Model.Notes"></textarea></label>
-		<RadzenButton class="vy-answer" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.AnswerAsync(Cancel)" />
-	</fieldset>
+		<RadzenButton class="vy-answer vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.AnswerAsync(Cancel)" />
+	</Panel>
+	<Fold Title="@T("CheckIns.Preference")" Icon="tune">
+		<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.IsEnabled" /><span>@T("CheckIns.Enabled")</span></label>
+		<label class="vy-field">@T("CheckIns.Interval")<input type="number" min="1" max="36" @bind="Model.IntervalMonths" /></label>
+		<MultiChips Label="@T("CheckIns.Topics")" IsDisabled="HasUnknown(Model.Topics)" @bind-Values="Model.Topics" Choices="Choices<CheckInTopic>()" />
+		<UpdateNotice When="HasUnknown(Model.Topics)" />
+		<RadzenButton class="vy-save-preference vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SavePreferenceAsync(Cancel)" />
+	</Fold>
 </ScreenFrame>

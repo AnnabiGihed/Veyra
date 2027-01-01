@@ -5,7 +5,7 @@
 	{
 		<p>@T("SignIn.Ended")</p>
 	}
-	<p>@Privacy</p>
-	<RadzenButton class="vy-google" Text="@T("SignIn.Google")" Icon="login" Disabled="Model.IsBusy || isWorking" Click="SignInAsync" />
-	<RadzenButton Text="@T("Welcome.Demo")" ButtonStyle="ButtonStyle.Light" Click="Model.StartDemo" />
+	<RadzenButton class="vy-google vy-wide" Text="@T("SignIn.Google")" Icon="login" Disabled="Model.IsBusy || isWorking" Click="SignInAsync" />
+	<RadzenButton class="vy-wide" Text="@T("Welcome.Demo")" ButtonStyle="ButtonStyle.Light" Click="Model.StartDemo" />
+	<p class="vy-note">@Privacy</p>
 </ScreenFrame>

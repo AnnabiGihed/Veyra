@@ -1,131 +1,151 @@
 @page "/shopping"
 @inherits ScreenBase<ShoppingViewModel>
 
-<ScreenFrame Model="Model" Title="@T("Nav.Shopping")" EmptyText="@T("Shopping.Empty")">
+<ScreenFrame Model="Model" Title="@T("Nav.Shopping")" Subtitle="@(Model.List is { } shown ? F("Sleep.PlanRange", Day(shown.From), Day(shown.To)) : null)" EmptyText="@T("Shopping.Empty")">
 	<Empty>
-		<RadzenButton class="vy-create" Text="@T("Shopping.Create")" Disabled="Model.IsDemo" Click="() => Model.CreateAsync(Cancel)" />
+		<RadzenButton class="vy-create vy-wide" Text="@T("Shopping.Create")" Icon="add_shopping_cart" Disabled="Model.IsDemo" Click="() => Model.CreateAsync(Cancel)" />
 	</Empty>
 	<ChildContent>
-		@if (!Model.IsDemo)
-		{
-			<RadzenLink Path="shopping/preferences" Text="@T("Shopping.Preferences")" />
-		}
 		@if (Model.Fallbacks.Count > 0)
 		{
-			<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Shopping.Fallbacks")</RadzenText>
-			@foreach (var fallback in Model.Fallbacks)
-			{
-				<div class="vy-row">
-					<span>@Day(fallback.Date), @N(fallback.Kind): @fallback.CurrentName</span>
-					@if (fallback.ProposedRecipeId is not null)
-					{
-						<RadzenButton class="vy-fallback" Text="@F("Shopping.CookInstead", fallback.ProposedName)" Click="() => Model.UseFallbackAsync(fallback, Cancel)" />
-					}
-				</div>
-			}
-		}
-		@if (Model.List is { } list)
-		{
-			<div class="vy-group">
-				<p>@F("Sleep.PlanRange", Day(list.From), Day(list.To))</p>
-				@if (list.ActualTotalEur is { } spent)
+			<Panel Title="@T("Shopping.Fallbacks")" Icon="skillet" Tone="Tone.Meals">
+				@foreach (var fallback in Model.Fallbacks)
 				{
-					<p>@F("Shopping.Spent", Euros(spent))</p>
-				}
-				@if (Model.Trip is { Trip: { } when } trip)
-				{
-					<p>@F("Shopping.GoOn", Day(when.Date), Clock(when.Time))</p>
-					@foreach (var reason in trip.Reasons)
-					{
-						<p>@N(reason)</p>
-					}
-					@if (trip.FollowUp is { } again)
-					{
-						<p>@F("Shopping.FollowUp", Day(again.Date), Clock(again.Time))</p>
-					}
-				}
-			</div>
-			@foreach (var aisle in list.Lines.GroupBy(line => line.Aisle))
-			{
-				<RadzenText TextStyle="TextStyle.Subtitle1" TagName="TagName.H2">@N(aisle.Key)</RadzenText>
-				@foreach (var line in aisle)
-				{
-					<div class="vy-card vy-line" @key="line.StableId">
-						@if (line.IsNoLongerAllowed)
+					<div class="vy-item">
+						<span class="vy-item-text"><strong>@fallback.CurrentName</strong><small>@Day(fallback.Date), @N(fallback.Kind)</small></span>
+						@if (fallback.ProposedRecipeId is not null)
 						{
-							<p class="vy-line-name"><strong>@Named(line)</strong></p>
-							<div class="vy-alert vy-not-allowed" role="alert">
-								<RadzenIcon Icon="warning" aria-hidden="true" />
-								<span>@F("Shopping.NotAllowed", line.Name)</span>
-							</div>
-						}
-						else
-						{
-							<label class="vy-check-row">
-								<input type="checkbox" class="vy-bought" checked="@Model.IsChecked(line)" disabled="@Model.IsDemo" @onchange="change => Model.CheckAsync(line, change.Value is true, Cancel)" />
-								<span><strong>@Named(line)</strong></span>
-							</label>
-						}
-						@if (Model.IsPending(line))
-						{
-							<RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="@T("Common.Pending")" />
-						}
-						@if (!line.IsManual && line.Needed == 0)
-						{
-							<p class="vy-not-needed">@F("Shopping.NotNeeded", line.Name)</p>
-						}
-						@if (line.ProductName is { } product)
-						{
-							<p>@F("Shopping.Packs", line.Packs ?? 0, Amount(line.PackQuantity ?? 0), N(line.Unit), product)</p>
-						}
-						@if (line.ReplacedIngredient is { } replaced)
-						{
-							<p class="vy-substituted">@F("Shopping.Substituted", line.Name, replaced.Name)</p>
-							@if (!Model.IsDemo && line.Substitutes.Any(item => item.Id == replaced.Id))
-							{
-								<RadzenButton class="vy-undo-replace" Text="@F("Shopping.UndoReplace", replaced.Name)" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.ReplaceAsync(line, replaced.Id, Cancel)" />
-							}
-						}
-						@if (Offered(line).Count > 0)
-						{
-							<p>@F("Meals.OrElse", string.Join(", ", Offered(line).Select(item => item.Name)))</p>
-						}
-						@if (!Model.IsDemo)
-						{
-							@foreach (var substitute in Offered(line))
-							{
-								<RadzenButton class="vy-replace-line" Text="@F("Shopping.Replace", substitute.Name)" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.ReplaceAsync(line, substitute.Id, Cancel)" />
-							}
-							<div class="vy-line-actions">
-								<NumberField Label="@T("Shopping.LinePaid")" Value="line.ActualPriceEur" ValueChanged="@((decimal? price) => Model.SetPriceAsync(line, price, Cancel))" Format="0.00" IsSavedOnChange="true" class="vy-price" aria-label="@($"{T("Shopping.LinePaid")}: {Spoken(line)}")" />
-								<RadzenButton class="vy-edit-line" Icon="edit" ButtonStyle="ButtonStyle.Light" aria-label="@F("Shopping.EditLine", Spoken(line))" Click="() => Model.Edit(line)" />
-								<RadzenButton class="vy-remove-line" Icon="delete" ButtonStyle="ButtonStyle.Light" aria-label="@F("Shopping.RemoveLine", Spoken(line))" Click="() => Model.RemoveLineAsync(line, Cancel)" />
-							</div>
-						}
-						@if (line.IsNoLongerAllowed)
-						{
-							<label class="vy-check-row">
-								<input type="checkbox" class="vy-bought" checked="@Model.IsChecked(line)" disabled="@Model.IsDemo" @onchange="change => Model.CheckAsync(line, change.Value is true, Cancel)" />
-								<span>@F("Shopping.BoughtAnyway", line.Name)</span>
-							</label>
-						}
-						@if (Model.Edited?.StableId == line.StableId)
-						{
-							<div class="vy-edit-form">
-								<NumberField Label="@F("Shopping.NewQuantity", line.Name, N(line.Unit))" @bind-Value="Model.EditedQuantity" class="vy-line-quantity" />
-								<div class="vy-row">
-									<RadzenButton class="vy-save-line" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveLineAsync(Cancel)" />
-									<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.CancelEdit" />
-								</div>
-							</div>
+							<RadzenButton class="vy-fallback" Text="@F("Shopping.CookInstead", fallback.ProposedName)" ButtonStyle="ButtonStyle.Light" Click="() => Model.UseFallbackAsync(fallback, Cancel)" />
 						}
 					</div>
 				}
+			</Panel>
+		}
+		@if (Model.List is { } list)
+		{
+			@if (list.Lines.Count > 0)
+			{
+				var bought = list.Lines.Count(Model.IsChecked);
+				<section class="vy-panel vy-tone-shopping">
+					<p><strong>@F("Shopping.Progress", bought, list.Lines.Count)</strong></p>
+					<progress class="vy-progress-line" value="@bought" max="@list.Lines.Count" aria-hidden="true"></progress>
+					@if (list.ActualTotalEur is { } spent)
+					{
+						<p>@F("Shopping.Spent", Euros(spent))</p>
+					}
+					@if (Model.Trip is { Trip: { } when } trip)
+					{
+						<p class="vy-item"><RadzenIcon Icon="event" aria-hidden="true" /><span class="vy-item-text">@F("Shopping.GoOn", Day(when.Date), Clock(when.Time))</span></p>
+						@foreach (var reason in trip.Reasons)
+						{
+							<p class="vy-note">@N(reason)</p>
+						}
+						@if (trip.FollowUp is { } again)
+						{
+							<p class="vy-note">@F("Shopping.FollowUp", Day(again.Date), Clock(again.Time))</p>
+						}
+					}
+				</section>
+			}
+			@foreach (var aisle in list.Lines.GroupBy(line => line.Aisle))
+			{
+				<section class="vy-panel vy-tone-shopping" @key="aisle.Key">
+					<h2>@N(aisle.Key)</h2>
+					<div class="vy-list">
+						@foreach (var line in aisle)
+						{
+							<div class="vy-card vy-line @(Model.IsChecked(line) ? "vy-done" : null)" @key="line.StableId">
+								@if (line.IsNoLongerAllowed)
+								{
+									<p class="vy-line-name"><strong>@Named(line)</strong></p>
+									<div class="vy-alert vy-not-allowed" role="alert">
+										<RadzenIcon Icon="warning" aria-hidden="true" />
+										<span>@F("Shopping.NotAllowed", line.Name)</span>
+									</div>
+								}
+								else
+								{
+									<label class="vy-check-row">
+										<input type="checkbox" class="vy-bought" checked="@Model.IsChecked(line)" disabled="@Model.IsDemo" @onchange="change => Model.CheckAsync(line, change.Value is true, Cancel)" />
+										<span class="vy-item-text"><strong>@Named(line)</strong></span>
+									</label>
+								}
+								@if (Model.IsPending(line))
+								{
+									<p><span class="vy-tag vy-tag-warning">@T("Common.Pending")</span></p>
+								}
+								@if (!line.IsManual && line.Needed == 0)
+								{
+									<p class="vy-not-needed vy-note">@F("Shopping.NotNeeded", line.Name)</p>
+								}
+								@if (line.ProductName is { } product)
+								{
+									<p class="vy-note">@F("Shopping.Packs", line.Packs ?? 0, Amount(line.PackQuantity ?? 0), N(line.Unit), product)</p>
+								}
+								@if (line.ReplacedIngredient is { } replaced)
+								{
+									<p class="vy-substituted vy-note">@F("Shopping.Substituted", line.Name, replaced.Name)</p>
+									@if (!Model.IsDemo && line.Substitutes.Any(item => item.Id == replaced.Id))
+									{
+										<RadzenButton class="vy-undo-replace" Text="@F("Shopping.UndoReplace", replaced.Name)" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.ReplaceAsync(line, replaced.Id, Cancel)" />
+									}
+								}
+								@if (Offered(line).Count > 0)
+								{
+									<p class="vy-note">@F("Meals.OrElse", string.Join(", ", Offered(line).Select(item => item.Name)))</p>
+								}
+								@if (!Model.IsDemo)
+								{
+									<details class="vy-line-more">
+										<summary aria-label="@F("Common.EditNamed", Spoken(line))"><RadzenIcon Icon="more_horiz" aria-hidden="true" /></summary>
+										<div class="vy-group">
+											@foreach (var substitute in Offered(line))
+											{
+												<RadzenButton class="vy-replace-line" Text="@F("Shopping.Replace", substitute.Name)" Icon="swap_horiz" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.ReplaceAsync(line, substitute.Id, Cancel)" />
+											}
+											<div class="vy-line-actions">
+												<NumberField Label="@T("Shopping.LinePaid")" Value="line.ActualPriceEur" ValueChanged="@((decimal? price) => Model.SetPriceAsync(line, price, Cancel))" Format="0.00" IsSavedOnChange="true" class="vy-price" aria-label="@($"{T("Shopping.LinePaid")}: {Spoken(line)}")" />
+												<RadzenButton class="vy-edit-line" Icon="edit" ButtonStyle="ButtonStyle.Light" aria-label="@F("Shopping.EditLine", Spoken(line))" Click="() => Model.Edit(line)" />
+												<RadzenButton class="vy-remove-line" Icon="delete" ButtonStyle="ButtonStyle.Light" aria-label="@F("Shopping.RemoveLine", Spoken(line))" Click="() => Model.RemoveLineAsync(line, Cancel)" />
+											</div>
+										</div>
+									</details>
+								}
+								@if (line.IsNoLongerAllowed)
+								{
+									<label class="vy-check-row">
+										<input type="checkbox" class="vy-bought" checked="@Model.IsChecked(line)" disabled="@Model.IsDemo" @onchange="change => Model.CheckAsync(line, change.Value is true, Cancel)" />
+										<span>@F("Shopping.BoughtAnyway", line.Name)</span>
+									</label>
+								}
+								@if (Model.Edited?.StableId == line.StableId)
+								{
+									<div class="vy-edit-form">
+										<NumberField Label="@F("Shopping.NewQuantity", line.Name, N(line.Unit))" @bind-Value="Model.EditedQuantity" class="vy-line-quantity" />
+										<div class="vy-actions">
+											<RadzenButton class="vy-save-line" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveLineAsync(Cancel)" />
+											<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.CancelEdit" />
+										</div>
+									</div>
+								}
+							</div>
+						}
+					</div>
+				</section>
 			}
 			@if (!Model.IsDemo)
 			{
-				<div class="vy-group">
-					<RadzenDropDown @bind-Value="Model.Channel" Data="Choices<SalesChannel>()" TextProperty="Text" ValueProperty="Value" />
+				<Fold Title="@T("Shopping.AddLine")" Icon="add">
+					<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-line-name" @bind="Model.NewName" /></label>
+					<div class="vy-pair">
+						<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.NewQuantity" class="vy-new-quantity" />
+						<label class="vy-field">@T("Foods.Unit")<RadzenDropDown @bind-Value="Model.NewUnit" Data="Choices<QuantityUnit>()" TextProperty="Text" ValueProperty="Value" /></label>
+					</div>
+					<label class="vy-field">@T("Shopping.Aisle")<RadzenDropDown @bind-Value="Model.NewAisle" Data="Choices<Aisle>()" TextProperty="Text" ValueProperty="Value" /></label>
+					<RadzenButton class="vy-add-line vy-wide" Text="@T("Common.Add")" Disabled="Model.IsBusy" Click="() => Model.AddLineAsync(Cancel)" />
+				</Fold>
+				<Fold Title="@T("Shopping.Compare")" Icon="savings">
+					<ChoiceChips Label="@T("Shopping.Channel")" @bind-Value="Model.Channel" Choices="Choices<SalesChannel>()" />
 					<RadzenButton class="vy-compare" Text="@T("Shopping.Compare")" ButtonStyle="ButtonStyle.Light" Click="() => Model.CompareAsync(Cancel)" />
 					@if (Model.Comparison is { } comparison)
 					{
@@ -135,35 +155,34 @@
 						}
 						@foreach (var quote in comparison.Quotes.OrderBy(quote => quote.SubtotalEur))
 						{
-							<p>@Model.StoreName(quote.StoreId): @Euros(quote.SubtotalEur) @(quote.IsComplete ? string.Empty : F("Shopping.Missing", quote.MissingLineIds.Count))</p>
-							@foreach (var quoted in quote.Lines.Concat(quote.EstimatedLines))
-							{
-								if (list.Lines.FirstOrDefault(line => line.StableId == quoted.LineId) is { } bought && quoted.Packs > 0)
+							<div class="vy-edit-form">
+								<p><strong>@Model.StoreName(quote.StoreId): @Euros(quote.SubtotalEur)</strong> @(quote.IsComplete ? string.Empty : F("Shopping.Missing", quote.MissingLineIds.Count))</p>
+								@foreach (var quoted in quote.Lines.Concat(quote.EstimatedLines))
 								{
-									<p class="vy-price-line">@Named(bought):@F("Shopping.PerPack", Euros(quoted.CostEur / quoted.Packs))@(bought.PackQuantity is > 0 and { } size ? ", " + F("Shopping.PerUnit", Euros(quoted.CostEur / quoted.Packs / size), N(bought.Unit)) : string.Empty)</p>
+									if (list.Lines.FirstOrDefault(line => line.StableId == quoted.LineId) is { } wanted && quoted.Packs > 0)
+									{
+										<p class="vy-price-line vy-note">@Named(wanted): @F("Shopping.PerPack", Euros(quoted.CostEur / quoted.Packs))@(wanted.PackQuantity is > 0 and { } size ? ", " + F("Shopping.PerUnit", Euros(quoted.CostEur / quoted.Packs / size), N(wanted.Unit)) : string.Empty)</p>
+									}
 								}
-							}
+							</div>
 						}
 					}
-				</div>
-				<div class="vy-group">
+				</Fold>
+				<Fold Title="@T("Shopping.Trip")" Icon="shopping_bag">
 					<NumberField Label="@T("Shopping.Paid")" @bind-Value="Model.ActualTotalEur" Format="0.00" class="vy-total-paid" />
-					<label class="vy-check-row"><input type="checkbox" @bind="Model.AddsToPantry" /><span>@T("Shopping.ToPantry")</span></label>
-					<RadzenButton class="vy-complete" Text="@T("Shopping.Complete")" Click="() => Model.CompleteAsync(Cancel)" />
-					<RadzenButton class="vy-skip" Text="@T("Shopping.Skip")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SkipAsync(Cancel)" />
-					<RadzenButton class="vy-regenerate" Text="@T("Shopping.Regenerate")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RegenerateAsync(Cancel)" />
-					<RadzenButton class="vy-new-list" Text="@T("Shopping.Create")" ButtonStyle="ButtonStyle.Light" Click="() => Model.CreateAsync(Cancel)" />
+					<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.AddsToPantry" /><span>@T("Shopping.ToPantry")</span></label>
+					<RadzenButton class="vy-complete vy-wide" Text="@T("Shopping.Complete")" Icon="check" Click="() => Model.CompleteAsync(Cancel)" />
+					<RadzenButton class="vy-skip vy-wide" Text="@T("Shopping.Skip")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SkipAsync(Cancel)" />
+				</Fold>
+				<div class="vy-actions">
+					<RadzenButton class="vy-regenerate" Text="@T("Shopping.Regenerate")" Icon="sync" ButtonStyle="ButtonStyle.Light" Click="() => Model.RegenerateAsync(Cancel)" />
+					<RadzenButton class="vy-new-list" Text="@T("Shopping.Create")" Icon="playlist_add" ButtonStyle="ButtonStyle.Light" Click="() => Model.CreateAsync(Cancel)" />
 				</div>
-
-				<fieldset>
-					<legend>@T("Shopping.AddLine")</legend>
-					<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-line-name" @bind="Model.NewName" /></label>
-					<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.NewQuantity" class="vy-new-quantity" />
-					<RadzenDropDown @bind-Value="Model.NewUnit" Data="Choices<QuantityUnit>()" TextProperty="Text" ValueProperty="Value" />
-					<RadzenDropDown @bind-Value="Model.NewAisle" Data="Choices<Aisle>()" TextProperty="Text" ValueProperty="Value" />
-					<RadzenButton class="vy-add-line" Text="@T("Common.Add")" Disabled="Model.IsBusy" Click="() => Model.AddLineAsync(Cancel)" />
-				</fieldset>
 			}
+		}
+		@if (!Model.IsDemo)
+		{
+			<a class="vy-link" href="shopping/preferences"><span>@T("Shopping.Preferences")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
 		}
 	</ChildContent>
 </ScreenFrame>

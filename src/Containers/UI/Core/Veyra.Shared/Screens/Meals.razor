@@ -3,41 +3,40 @@
 
 <ScreenFrame Model="Model" Title="@T("Nav.Meals")" EmptyText="@T("Meals.Empty")">
 	<Empty>
+		<RadzenButton class="vy-propose vy-wide" Text="@T("Meals.Propose")" Icon="auto_awesome" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.ProposeAsync(Cancel)" />
 		@if (!Model.IsDemo)
 		{
-			<RadzenLink class="vy-preferences" Path="meals/preferences" Text="@T("MealPrefs.Title")" />
+			<a class="vy-link vy-preferences" href="meals/preferences"><span>@T("MealPrefs.Title")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
 		}
-		<RadzenButton class="vy-propose" Text="@T("Meals.Propose")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.ProposeAsync(Cancel)" />
 	</Empty>
 	<ChildContent>
-		@if (!Model.IsDemo)
-		{
-			<RadzenLink class="vy-preferences" Path="meals/preferences" Text="@T("MealPrefs.Title")" />
-		}
 		@if (Model.Recipe is { } recipe)
 		{
-			<RadzenCard class="vy-recipe">
-				<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@recipe.Name</RadzenText>
-				<p>@F("Meals.Times", recipe.PrepMinutes, recipe.ActiveCookMinutes, recipe.PassiveCookMinutes, recipe.CleaningMinutes)</p>
+			<Panel Title="@recipe.Name" Icon="menu_book" Tone="Tone.Meals" Class="vy-recipe">
+				<p class="vy-note">@F("Meals.Times", recipe.PrepMinutes, recipe.ActiveCookMinutes, recipe.PassiveCookMinutes, recipe.CleaningMinutes)</p>
 				@if (recipe.Allergens.Count > 0)
 				{
-					<p>@F("Meals.Allergens", string.Join(", ", recipe.Allergens.Select(N)))</p>
+					<p><strong>@F("Meals.Allergens", string.Join(", ", recipe.Allergens.Select(N)))</strong></p>
 				}
-				@foreach (var line in recipe.Lines)
-				{
-					<div class="vy-row">
-						<span>@Amount(line.Quantity) @N(line.Unit) @line.Ingredient.Name</span>
-						@if (line.Substitutes.Count > 0)
-						{
-							<span>@F("Meals.OrElse", string.Join(", ", line.Substitutes.Select(other => other.Name)))</span>
-						}
-						@if (!Model.IsDemo)
-						{
-							<RadzenButton class="vy-unavailable" Text="@T("Meals.DoNotHave")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MarkUnavailableAsync(line.Ingredient, Cancel)" />
-						}
-					</div>
-				}
-				<ol>
+				<div class="vy-list">
+					@foreach (var line in recipe.Lines)
+					{
+						<div class="vy-item">
+							<span class="vy-item-text">
+								<strong>@Amount(line.Quantity) @N(line.Unit) @line.Ingredient.Name</strong>
+								@if (line.Substitutes.Count > 0)
+								{
+									<small>@F("Meals.OrElse", string.Join(", ", line.Substitutes.Select(other => other.Name)))</small>
+								}
+							</span>
+							@if (!Model.IsDemo)
+							{
+								<RadzenButton class="vy-unavailable vy-quiet" Text="@T("Meals.DoNotHave")" aria-label="@($"{T("Meals.DoNotHave")}: {line.Ingredient.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MarkUnavailableAsync(line.Ingredient, Cancel)" />
+							}
+						</div>
+					}
+				</div>
+				<ol class="vy-steps">
 					@foreach (var step in recipe.Steps)
 					{
 						<li>@step.Text</li>
@@ -45,105 +44,124 @@
 				</ol>
 				@foreach (var rule in recipe.StorageRules)
 				{
-					<p>@F("Meals.Keeps", N(rule.Kind), rule.Days)</p>
+					<p class="vy-note">@F("Meals.Keeps", N(rule.Kind), rule.Days)</p>
 				}
-				<RadzenButton Text="@T("Common.Close")" Click="Model.Close" />
-			</RadzenCard>
+				<RadzenButton class="vy-wide" Text="@T("Common.Close")" Click="Model.Close" />
+			</Panel>
 		}
 		else if (Model.Swapping is { } swapping)
 		{
-			<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@F("Meals.SwapFor", swapping.RecipeName)</RadzenText>
-			@foreach (var other in Model.Alternatives.Where(item => item.RecipeId is not null))
-			{
-				<RadzenButton class="vy-alternative" Text="@other.RecipeName" Click="() => Model.SwapAsync(other.RecipeId.GetValueOrDefault(), Cancel)" />
-			}
-			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.Close" />
+			<Panel Title="@F("Meals.SwapFor", swapping.RecipeName)" Icon="swap_horiz" Tone="Tone.Meals">
+				@foreach (var other in Model.Alternatives.Where(item => item.RecipeId is not null))
+				{
+					<RadzenButton class="vy-alternative vy-wide" Text="@other.RecipeName" ButtonStyle="ButtonStyle.Light" Click="() => Model.SwapAsync(other.RecipeId.GetValueOrDefault(), Cancel)" />
+				}
+				<RadzenButton class="vy-wide vy-quiet" Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.Close" />
+			</Panel>
 		}
 		else if (Model.Plan is { } plan)
 		{
 			@if (!plan.IsReviewed && !Model.IsDemo)
 			{
-				<p>@T("Health.NotReviewed")</p>
+				<p class="vy-note">@T("Health.NotReviewed")</p>
 			}
 			@if (plan.Status == MealPlanStatus.Proposed)
 			{
-				<RadzenButton class="vy-confirm" Text="@T("Common.Confirm")" Disabled="Model.IsBusy" Click="() => Model.ConfirmAsync(Cancel)" />
+				<RadzenButton class="vy-confirm vy-wide" Text="@T("Common.Confirm")" Icon="check" Disabled="Model.IsBusy" Click="() => Model.ConfirmAsync(Cancel)" />
 			}
-			@foreach (var slot in plan.Slots)
+			@foreach (var date in plan.Slots.GroupBy(slot => slot.Date).OrderBy(group => group.Key))
 			{
-				<RadzenCard @key="slot.StableId">
-					<p>@Day(slot.Date), @N(slot.Kind): @(slot.RecipeName ?? N(slot.State))</p>
-					@if (slot.LeftoverOfStableId is not null)
-					{
-						<p>@(slot.CookedOn is { } cooked ? F("Meals.LeftoverFrom", Day(cooked)) : T("Meals.Leftover"))</p>
-					}
-					else if (slot.CookedServings > slot.Servings)
-					{
-						<p>@F("Meals.CookExtra", slot.CookedServings, slot.Servings)</p>
-					}
-					@foreach (var substitution in slot.Substitutions)
-					{
-						<p>@F("Meals.Substituted", substitution.Ingredient.Name, substitution.Replacement.Name)</p>
-					}
-					@if (slot.Omitted.Count > 0)
-					{
-						<p>@F("Meals.Omitted", string.Join(", ", slot.Omitted.Select(item => item.Name)))</p>
-					}
-					@if (slot.BlockedBy is { } blocked)
-					{
-						<p role="alert">@N(blocked)</p>
-					}
-					@if (slot.NeedsReplacement && slot.ReplacementReason is { } reason)
-					{
-						<p role="alert">@F("Meals.Replace", N(reason))</p>
-					}
-					<div class="vy-actions">
-					@if (!Model.IsDemo && plan.Status == MealPlanStatus.Active)
-					{
-						@if (slot.State == SlotState.Planned)
+				<Panel Title="@Day(date.Key)" Icon="restaurant" Tone="Tone.Meals" @key="date.Key">
+					<div class="vy-list">
+						@foreach (var slot in date)
 						{
-							<RadzenButton class="vy-out" Text="@T("Meals.EatOut")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SetAttendanceAsync(slot, MealAttendance.EatingOut, Cancel)" />
-							<RadzenButton Text="@T("Meals.SkipMeal")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SetAttendanceAsync(slot, MealAttendance.Skipped, Cancel)" />
+							<div class="vy-group" @key="slot.StableId">
+								<div class="vy-item">
+									<span class="vy-item-text">
+										<small>@N(slot.Kind)</small>
+										<strong>@(slot.RecipeName ?? N(slot.State))</strong>
+									</span>
+									@if (slot.IsLocked)
+									{
+										<RadzenIcon Icon="lock" aria-hidden="true" />
+									}
+									@if (slot.RecipeId is { } recipeId)
+									{
+										<RadzenButton class="vy-open" Text="@T("Meals.Recipe")" aria-label="@($"{T("Meals.Recipe")}: {slot.RecipeName}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.OpenRecipeAsync(recipeId, Cancel)" />
+									}
+								</div>
+								@if (slot.LeftoverOfStableId is not null)
+								{
+									<p class="vy-note">@(slot.CookedOn is { } cooked ? F("Meals.LeftoverFrom", Day(cooked)) : T("Meals.Leftover"))</p>
+								}
+								else if (slot.CookedServings > slot.Servings)
+								{
+									<p class="vy-note">@F("Meals.CookExtra", slot.CookedServings, slot.Servings)</p>
+								}
+								@foreach (var substitution in slot.Substitutions)
+								{
+									<p class="vy-note">@F("Meals.Substituted", substitution.Ingredient.Name, substitution.Replacement.Name)</p>
+								}
+								@if (slot.Omitted.Count > 0)
+								{
+									<p class="vy-note">@F("Meals.Omitted", string.Join(", ", slot.Omitted.Select(item => item.Name)))</p>
+								}
+								@if (slot.BlockedBy is { } blocked)
+								{
+									<p role="alert">@N(blocked)</p>
+								}
+								@if (slot.NeedsReplacement && slot.ReplacementReason is { } reason)
+								{
+									<p role="alert">@F("Meals.Replace", N(reason))</p>
+								}
+								@if (!Model.IsDemo && plan.Status == MealPlanStatus.Active)
+								{
+									<Fold Title="@T("Meals.Options")" Icon="tune" Class="vy-fold-plain" IsOpen="slot.NeedsReplacement">
+										<div class="vy-actions">
+											<RadzenButton class="vy-swap" Text="@T("Meals.Swap")" Icon="swap_horiz" Click="() => Model.ShowAlternativesAsync(slot, Cancel)" />
+											@if (slot.State == SlotState.Planned)
+											{
+												<RadzenButton class="vy-out" Text="@T("Meals.EatOut")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SetAttendanceAsync(slot, MealAttendance.EatingOut, Cancel)" />
+												<RadzenButton Text="@T("Meals.SkipMeal")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SetAttendanceAsync(slot, MealAttendance.Skipped, Cancel)" />
+											}
+											else
+											{
+												<RadzenButton class="vy-cook" Text="@T("Meals.CookAgain")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SetAttendanceAsync(slot, MealAttendance.Cooking, Cancel)" />
+											}
+											<RadzenButton class="vy-lock" Text="@T(slot.IsLocked ? "Meals.Unlock" : "Meals.Lock")" Icon="@(slot.IsLocked ? "lock_open" : "lock")" ButtonStyle="ButtonStyle.Light" Click="() => Model.ToggleLockAsync(slot, Cancel)" />
+										</div>
+									</Fold>
+								}
+							</div>
 						}
-						else
-						{
-							<RadzenButton class="vy-cook" Text="@T("Meals.CookAgain")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SetAttendanceAsync(slot, MealAttendance.Cooking, Cancel)" />
-						}
-					}
-					@if (slot.RecipeId is { } recipeId)
-					{
-						<RadzenButton class="vy-open" Text="@T("Meals.Recipe")" ButtonStyle="ButtonStyle.Light" Click="() => Model.OpenRecipeAsync(recipeId, Cancel)" />
-					}
-					@if (!Model.IsDemo && plan.Status == MealPlanStatus.Active)
-					{
-						<RadzenButton class="vy-swap" Text="@T("Meals.Swap")" Click="() => Model.ShowAlternativesAsync(slot, Cancel)" />
-						<RadzenButton class="vy-lock" Text="@T(slot.IsLocked ? "Meals.Unlock" : "Meals.Lock")" ButtonStyle="ButtonStyle.Light" Click="() => Model.ToggleLockAsync(slot, Cancel)" />
-					}
 					</div>
-				</RadzenCard>
+				</Panel>
 			}
 			@if (plan.BatchSessions.Count > 0)
 			{
-				<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Meals.Batch")</RadzenText>
-				@foreach (var session in plan.BatchSessions)
-				{
-					<p>@F("Meals.BatchSession", Day(session.Date), session.RecipeIds.Count, session.ActiveMinutes, session.PassiveMinutes, session.CleaningMinutes)</p>
-				}
+				<Panel Title="@T("Meals.Batch")" Icon="soup_kitchen" Tone="Tone.Meals">
+					@foreach (var session in plan.BatchSessions)
+					{
+						<p>@F("Meals.BatchSession", Day(session.Date), session.RecipeIds.Count, session.ActiveMinutes, session.PassiveMinutes, session.CleaningMinutes)</p>
+					}
+				</Panel>
 			}
 			@if (Model.UnavailableIds.Count > 0)
 			{
-				<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Meals.Unavailable")</RadzenText>
-				@foreach (var id in Model.UnavailableIds)
-				{
-					<div class="vy-row" @key="id">
-						<span>@(Model.IngredientName(id) ?? T("Meals.UnknownIngredient"))</span>
-						<RadzenButton class="vy-restore" Text="@T("Meals.HaveAgain")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RestoreIngredientAsync(id, Cancel)" />
-					</div>
-				}
+				<Panel Title="@T("Meals.Unavailable")" Icon="block">
+					@foreach (var id in Model.UnavailableIds)
+					{
+						<div class="vy-row" @key="id">
+							<span>@(Model.IngredientName(id) ?? T("Meals.UnknownIngredient"))</span>
+							<RadzenButton class="vy-restore" Text="@T("Meals.HaveAgain")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RestoreIngredientAsync(id, Cancel)" />
+						</div>
+					}
+				</Panel>
 			}
 			@if (!Model.IsDemo)
 			{
-				<RadzenButton Text="@T("Meals.Propose")" ButtonStyle="ButtonStyle.Light" Click="() => Model.ProposeAsync(Cancel)" />
+				<RadzenButton class="vy-wide" Text="@T("Meals.Propose")" Icon="auto_awesome" ButtonStyle="ButtonStyle.Light" Click="() => Model.ProposeAsync(Cancel)" />
+				<a class="vy-link vy-preferences" href="meals/preferences"><span>@T("MealPrefs.Title")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
 			}
 		}
 	</ChildContent>

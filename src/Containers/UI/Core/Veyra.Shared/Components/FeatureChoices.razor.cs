@@ -27,13 +27,4 @@ public partial class FeatureChoices
 	[EditorRequired]
 	public PrivacyViewModel Model { get; set; } = default!; // Required by every caller.
 	#endregion
-
-	#region Private Helpers
-	/// <summary>
-	/// The attributes that name a control for a screen reader.
-	/// </summary>
-	/// <param name="text">The words a screen reader says for the control.</param>
-	/// <returns>The attributes that give a control its accessible name.</returns>
-	private static Dictionary<string, object> Label(string text) => new(StringComparer.Ordinal) { ["aria-label"] = text };
-	#endregion
 }

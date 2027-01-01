@@ -6,11 +6,25 @@
 }
 else
 {
-	<section class="vy-screen">
-		<RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1">Veyra</RadzenText>
-		<p>@T("Welcome.Intro")</p>
-		<RadzenButton class="vy-sign-in" Text="@T("Welcome.SignIn")" Click="() => isSigningIn = true" />
-		<RadzenButton class="vy-demo" Text="@T("Welcome.Demo")" ButtonStyle="ButtonStyle.Light" Click="Model.StartDemo" />
-		<p>@T("Welcome.DemoNote")</p>
+	<section class="vy-welcome">
+		<div class="vy-welcome-text">
+			<svg class="vy-welcome-mark" viewBox="0 0 64 64" aria-hidden="true">
+				<rect width="64" height="64" rx="18" fill="#ffffff" />
+				<path d="M17 19 L32 46 L47 19" fill="none" stroke="#4340d2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+			<p>Veyra</p>
+			<h1>@T("Welcome.Headline")</h1>
+			<p>@T("Welcome.Intro")</p>
+			<ul class="vy-welcome-points">
+				<li><RadzenIcon Icon="alarm" aria-hidden="true" /><span>@T("Welcome.PointSleep")</span></li>
+				<li><RadzenIcon Icon="skillet" aria-hidden="true" /><span>@T("Welcome.PointMeals")</span></li>
+				<li><RadzenIcon Icon="water_drop" aria-hidden="true" /><span>@T("Welcome.PointHealth")</span></li>
+			</ul>
+		</div>
+		<div class="vy-welcome-actions">
+			<RadzenButton class="vy-sign-in vy-wide" Text="@T("Welcome.SignIn")" Click="() => isSigningIn = true" />
+			<RadzenButton class="vy-demo vy-wide" Text="@T("Welcome.Demo")" ButtonStyle="ButtonStyle.Light" Click="Model.StartDemo" />
+			<p>@T("Welcome.DemoNote")</p>
+		</div>
 	</section>
 }

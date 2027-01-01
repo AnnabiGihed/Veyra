@@ -13,6 +13,13 @@ using Veyra.ViewModels.Synchronization;
 /// <param name="synchronizer">Registers the alarms of a confirmed plan.</param>
 public sealed class SleepViewModel(ScreenServices services, IDeviceSynchronizer synchronizer) : ScreenViewModel(services)
 {
+	#region Constants
+	/// <summary>
+	/// How many mornings the screen shows; the alarms screen lists them all.
+	/// </summary>
+	private const int ShownMornings = 3;
+	#endregion
+
 	#region Properties
 	/// <summary>
 	/// Gets the editable profile.
@@ -25,6 +32,11 @@ public sealed class SleepViewModel(ScreenServices services, IDeviceSynchronizer 
 	public PlanView? Plan { get; private set; }
 
 	/// <summary>
+	/// Gets the home zone that bedtimes are shown in.
+	/// </summary>
+	public TimeZoneInfo Zone { get; private set; } = TimeZoneInfo.Utc;
+
+	/// <summary>
 	/// Gets the proposal under review, or null.
 	/// </summary>
 	public ProposalView? Proposal { get; private set; }
@@ -35,13 +47,6 @@ public sealed class SleepViewModel(ScreenServices services, IDeviceSynchronizer 
 	public bool AcceptsConflicts { get; set; }
 
 	/// <summary>
-	/// Gets the days of the proposal that differ from the current plan.
-	/// </summary>
-	/// <returns>The days whose sleep differs between the proposal and the current plan.</returns>
-	public IReadOnlyList<DayDifference> ChangedDays() =>
-		Proposal?.Differences.Where(difference => difference.Kind != DayDifferenceKind.Unchanged).ToList() ?? [];
-
-	/// <summary>
 	/// Gets a value indicating whether the proposal may be confirmed.
 	/// </summary>
 	public bool CanConfirm => Proposal is not null && (!Proposal.NeedsAcceptance || AcceptsConflicts);
@@ -49,19 +54,37 @@ public sealed class SleepViewModel(ScreenServices services, IDeviceSynchronizer 
 
 	#region Public Methods
 	/// <summary>
-	/// Saves the sleep profile.
+	/// Gets the days of the proposal that differ from the current plan.
+	/// </summary>
+	/// <returns>The days whose sleep differs between the proposal and the current plan.</returns>
+	public IReadOnlyList<DayDifference> ChangedDays() =>
+		Proposal?.Differences.Where(difference => difference.Kind != DayDifferenceKind.Unchanged).ToList() ?? [];
+
+	/// <summary>
+	/// Finds the next planned mornings with an alarm, soonest first.
+	/// </summary>
+	/// <returns>At most a few days; empty without a plan.</returns>
+	public IReadOnlyList<DayPlan> FindComingMornings() =>
+		Plan?.Days.Where(day => day.WakeAtUtc > Services.Clock.GetUtcNow()).OrderBy(day => day.Date).Take(ShownMornings).ToList() ?? [];
+
+	/// <summary>
+	/// Saves the sleep profile and asks for the plan it leads to, so that the person sees the effect at once. No alarm
+	/// changes before that plan is confirmed.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when the screen is up to date.</returns>
-	public Task SaveProfileAsync(CancellationToken cancellationToken)
+	/// <returns>A task that completes when the proposal or the problem is shown.</returns>
+	public async Task SaveProfileAsync(CancellationToken cancellationToken)
 	{
 		if (!Form.IsComplete())
 		{
 			SayFillIn();
-			return Task.CompletedTask;
+			return;
 		}
 
-		return ApplyAsync(Endpoints.SaveSleepProfile(Form.ToRequest()), cancellationToken);
+		if (await ApplyAsync(Endpoints.SaveSleepProfile(Form.ToRequest()), cancellationToken).ConfigureAwait(false))
+		{
+			await ProposeAsync(cancellationToken).ConfigureAwait(false);
+		}
 	}
 
 	/// <summary>
@@ -130,9 +153,10 @@ public sealed class SleepViewModel(ScreenServices services, IDeviceSynchronizer 
 		// A reload after a task change must not discard what is being typed into the profile.
 		if (profile is null ? Form.Days.Count == 0 : profile.Version != Form.Version)
 		{
-			Form = SleepForm.From(profile);
+			Form = SleepForm.From(profile, Form);
 		}
 
+		Zone = await HomeZoneAsync(cancellationToken).ConfigureAwait(false);
 		Plan = await ReadAsync(Endpoints.Plan(), cancellationToken).ConfigureAwait(false);
 	}
 	#endregion

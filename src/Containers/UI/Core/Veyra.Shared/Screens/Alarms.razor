@@ -13,26 +13,40 @@
 		}
 		@if (!report.Permissions.CanPostNotifications)
 		{
-			<p>@T("Alarms.NotificationsOff")</p>
-			<RadzenButton class="vy-allow-notifications" Text="@T("Alarms.AllowNotifications")" Click="() => Model.AllowNotificationsAsync(Cancel)" />
+			<section class="vy-panel">
+				<p>@T("Alarms.NotificationsOff")</p>
+				<RadzenButton class="vy-allow-notifications" Text="@T("Alarms.AllowNotifications")" Icon="notifications_active" Click="() => Model.AllowNotificationsAsync(Cancel)" />
+			</section>
 		}
 		@if (!report.Permissions.CanScheduleExactAlarms)
 		{
-			<p>@T("Alarms.ExactOff")</p>
-			<RadzenButton class="vy-allow-exact" Text="@T("Alarms.AllowExact")" Click="() => Model.AllowExactAlarmsAsync(Cancel)" />
+			<section class="vy-panel">
+				<p>@T("Alarms.ExactOff")</p>
+				<RadzenButton class="vy-allow-exact" Text="@T("Alarms.AllowExact")" Icon="alarm_on" Click="() => Model.AllowExactAlarmsAsync(Cancel)" />
+			</section>
 		}
 		@if (!report.Permissions.CanUseFullScreenIntent)
 		{
-			<RadzenButton Text="@T("Alarms.AllowFullScreen")" Click="() => Model.AllowFullScreenAsync(Cancel)" />
+			<RadzenButton class="vy-wide" Text="@T("Alarms.AllowFullScreen")" Click="() => Model.AllowFullScreenAsync(Cancel)" />
 		}
-		@foreach (var status in report.Statuses)
+		@if (report.Statuses.Count > 0)
 		{
-			<div class="vy-row" @key="status.Alarm.StableId">
-				<span>@Day(status.Alarm.Date) @Clock(status.Alarm.WakeLocal) (@status.Alarm.ZoneId)</span>
-				<RadzenBadge BadgeStyle="@(status.Delivery == AlarmDeliveryStatus.Registered ? BadgeStyle.Success : BadgeStyle.Danger)" Text="@N(status.Delivery)" />
-			</div>
+			<Panel Title="@T("Alarms.Coming")" Icon="alarm" Tone="Tone.Sleep">
+				<div class="vy-list">
+					@foreach (var status in report.Statuses)
+					{
+						var isRegistered = status.Delivery == AlarmDeliveryStatus.Registered;
+						<div class="vy-item" @key="status.Alarm.StableId">
+							<span class="vy-item-text"><strong class="vy-time">@Clock(status.Alarm.WakeLocal)</strong><small>@Day(status.Alarm.Date) (@status.Alarm.ZoneId)</small></span>
+							<span class="vy-tag @(isRegistered ? "vy-tag-success" : "vy-tag-danger")"><RadzenIcon Icon="@(isRegistered ? "check" : "error")" aria-hidden="true" />@N(status.Delivery)</span>
+						</div>
+					}
+				</div>
+			</Panel>
 		}
-		<RadzenButton class="vy-test" Text="@T("Alarms.Test")" ButtonStyle="ButtonStyle.Light" Click="() => Model.TestAsync(Cancel)" />
-		<RadzenButton Text="@T("Common.Refresh")" ButtonStyle="ButtonStyle.Light" Click="() => Model.LoadAsync(Cancel)" />
+		<div class="vy-actions">
+			<RadzenButton class="vy-test" Text="@T("Alarms.Test")" Icon="volume_up" ButtonStyle="ButtonStyle.Light" Click="() => Model.TestAsync(Cancel)" />
+			<RadzenButton Text="@T("Common.Refresh")" Icon="refresh" ButtonStyle="ButtonStyle.Light" Click="() => Model.LoadAsync(Cancel)" />
+		</div>
 	}
 </ScreenFrame>

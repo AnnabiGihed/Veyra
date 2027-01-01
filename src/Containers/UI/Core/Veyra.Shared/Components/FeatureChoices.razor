@@ -1,34 +1,46 @@
 @using Veyra.ViewModels.Privacy
 @if (Model.Overview is { } overview)
 {
-	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@Words["Settings.Consents"]</RadzenText>
-	<p>@Words["Privacy.Draft"] @ConsentTexts.Version</p>
-	@foreach (var consent in overview.Consents)
-	{
-		<RadzenCard @key="consent.Purpose">
-			<RadzenText TextStyle="TextStyle.Subtitle1" TagName="TagName.H3">@Words.Name(consent.Purpose)</RadzenText>
-			<p>@ConsentTexts.For(consent.Purpose, Words.Language)</p>
-			@if (consent.IsGiven)
+	<Panel Title="@Words["Settings.Consents"]" Icon="verified_user">
+		<p class="vy-note">@Words["Privacy.Draft"] @ConsentTexts.Version</p>
+		<div class="vy-list">
+			@foreach (var consent in overview.Consents)
 			{
-				<RadzenButton Text="@Words["Privacy.Withdraw"]" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.SetConsentAsync(consent.Purpose, false, CancellationToken.None)" />
+				<div class="vy-group" @key="consent.Purpose">
+					<h3>@Words.Name(consent.Purpose)</h3>
+					<p>@ConsentTexts.For(consent.Purpose, Words.Language)</p>
+					@if (consent.IsGiven)
+					{
+						<RadzenButton Text="@Words["Privacy.Withdraw"]" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.SetConsentAsync(consent.Purpose, false, CancellationToken.None)" />
+					}
+					else if (PrivacyViewModel.CanAccept(consent))
+					{
+						<RadzenButton class="vy-consent" Text="@Words["Privacy.Accept"]" Disabled="Model.IsBusy" Click="() => Model.SetConsentAsync(consent.Purpose, true, CancellationToken.None)" />
+					}
+					else
+					{
+						<p>@Words["Privacy.UpdateApp"]</p>
+					}
+				</div>
 			}
-			else if (PrivacyViewModel.CanAccept(consent))
-			{
-				<RadzenButton class="vy-consent" Text="@Words["Privacy.Accept"]" Disabled="Model.IsBusy" Click="() => Model.SetConsentAsync(consent.Purpose, true, CancellationToken.None)" />
-			}
-			else
-			{
-				<p>@Words["Privacy.UpdateApp"]</p>
-			}
-		</RadzenCard>
-	}
-	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@Words["Settings.Features"]</RadzenText>
-	@foreach (var feature in overview.Features)
-	{
-		var needsConsent = feature.RequiredConsent is { } purpose && !overview.Consents.Any(consent => consent.Purpose == purpose && consent.IsGiven);
-		<div class="vy-row" @key="feature.Feature">
-			<span>@Words.Name(feature.Feature)@(needsConsent ? $" ({Words["Privacy.NeedsConsent"]})" : string.Empty)</span>
-			<RadzenSwitch Value="feature.IsActive" Disabled="Model.IsBusy || needsConsent" InputAttributes="@Label(Words.Name(feature.Feature))" ValueChanged="@((bool isOn) => Model.SetFeatureAsync(feature.Feature, isOn, CancellationToken.None))" />
 		</div>
-	}
+	</Panel>
+	<Panel Title="@Words["Settings.Features"]" Icon="toggle_on">
+		<div class="vy-list">
+			@foreach (var feature in overview.Features)
+			{
+				var needsConsent = feature.RequiredConsent is { } purpose && !overview.Consents.Any(consent => consent.Purpose == purpose && consent.IsGiven);
+				<label class="vy-check-row vy-toggle" @key="feature.Feature">
+					<input type="checkbox" role="switch" class="vy-feature" checked="@feature.IsActive" disabled="@(Model.IsBusy || needsConsent)" @onchange="change => Model.SetFeatureAsync(feature.Feature, change.Value is true, CancellationToken.None)" />
+					<span class="vy-item-text">
+						<strong>@Words.Name(feature.Feature)</strong>
+						@if (needsConsent)
+						{
+							<small>@Words["Privacy.NeedsConsent"]</small>
+						}
+					</span>
+				</label>
+			}
+		</div>
+	</Panel>
 }

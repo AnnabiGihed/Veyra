@@ -2,62 +2,80 @@
 @inherits ScreenBase<WaterViewModel>
 
 <ScreenFrame Model="Model" Title="@T("Nav.Water")" EmptyText="@T("Water.Empty")" ShowsContentOnFailure="true">
-	@if (Model.Day is { } day)
-	{
-		<p class="vy-total">@F("Water.Progress", Model.TotalMl, day.Target.TargetMl)</p>
-		<RadzenProgressBar Value="Model.TotalMl" Max="day.Target.TargetMl" ShowValue="false" aria-label="@T("Nav.Water")" />
-		@if (day.Target.IsReviewed == false)
+	<section class="vy-panel vy-tone-water">
+		@if (Model.Day is { } day)
 		{
-			<p>@T("Health.NotReviewed")</p>
+			<ProgressRing Value="Model.TotalMl" Maximum="day.Target.TargetMl" IsLarge="true">
+				<strong class="vy-total">@F("Water.Progress", Model.TotalMl, day.Target.TargetMl)</strong>
+			</ProgressRing>
+			@if (day.Target.IsReviewed == false)
+			{
+				<p class="vy-note">@T("Health.NotReviewed")</p>
+			}
 		}
-	}
-	<div class="vy-row">
-		@foreach (var amount in Model.QuickAmounts)
-		{
-			<RadzenButton class="vy-quick" Text="@F("Water.Amount", amount)" Disabled="Model.IsDemo" Click="() => Model.AddAsync(amount, WaterSource.QuickAmount, Cancel)" />
-		}
-	</div>
-	<NumberField Label="@T("Water.Custom")" @bind-Value="Model.CustomMl" class="vy-custom" />
-	<RadzenButton class="vy-add-custom" Text="@T("Water.Add")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsDemo" Click="() => Model.AddCustomAsync(Cancel)" />
-	@foreach (var action in Model.Pending)
-	{
-		<div class="vy-row" @key="action.OperationId">
-			<span>@action.Label</span>
-			<RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="@T("Common.Pending")" />
+		<div class="vy-quick-amounts">
+			@foreach (var amount in Model.QuickAmounts)
+			{
+				<RadzenButton class="vy-quick" Text="@F("Water.Amount", amount)" Icon="add" Disabled="Model.IsDemo" Click="() => Model.AddAsync(amount, WaterSource.QuickAmount, Cancel)" />
+			}
 		</div>
-	}
-	@if (Model.Day is not null)
-	{
-		@foreach (var entry in Model.Day.Entries)
+		<div class="vy-line-actions">
+			<NumberField Label="@T("Water.Custom")" @bind-Value="Model.CustomMl" class="vy-custom" />
+			<RadzenButton class="vy-add-custom" Text="@T("Water.Add")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsDemo" Click="() => Model.AddCustomAsync(Cancel)" />
+		</div>
+		@if (Model.Pending.Count > 0 || Model.Day?.Entries.Count > 0)
 		{
-			<div class="vy-row" @key="entry.Id">
-				<span>@F("Water.Amount", entry.AmountMl)</span>
-				<RadzenButton Text="@T("Today.Undo")" ButtonStyle="ButtonStyle.Light" Click="() => Model.UndoAsync(entry.Id, Cancel)" />
+			<div class="vy-list">
+				@foreach (var action in Model.Pending)
+				{
+					<div class="vy-row" @key="action.OperationId">
+						<span>@action.Label</span>
+						<span class="vy-tag vy-tag-warning">@T("Common.Pending")</span>
+					</div>
+				}
+				@foreach (var entry in Model.Day?.Entries ?? [])
+				{
+					<div class="vy-row" @key="entry.Id">
+						<span>@F("Water.Amount", entry.AmountMl)</span>
+						<RadzenButton class="vy-quiet" Text="@T("Today.Undo")" ButtonStyle="ButtonStyle.Light" Click="() => Model.UndoAsync(entry.Id, Cancel)" />
+					</div>
+				}
 			</div>
 		}
-		<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Water.Week")</RadzenText>
-		<div class="vy-row">
-			<RadzenButton class="vy-earlier" Text="@T("Water.Earlier")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MoveWeekAsync(1, Cancel)" />
-			<RadzenButton Text="@T("Water.Later")" ButtonStyle="ButtonStyle.Light" Disabled="Model.WeeksBack == 0" Click="() => Model.MoveWeekAsync(-1, Cancel)" />
-		</div>
-		@foreach (var total in Model.Week)
-		{
-			<p @key="total.Date">@Day(total.Date): @F("Water.Amount", total.TotalMl)</p>
-		}
+	</section>
+	@if (Model.Day is { } today)
+	{
+		<Panel Title="@T("Water.Week")" Icon="bar_chart" Tone="Tone.Water">
+			<div class="vy-bars">
+				@foreach (var total in Model.Week)
+				{
+					<div @key="total.Date">
+						<span>@Day(total.Date)</span>
+						<progress value="@total.TotalMl" max="@today.Target.TargetMl" aria-hidden="true"></progress>
+						<span>@F("Water.Amount", total.TotalMl)</span>
+					</div>
+				}
+			</div>
+			<div class="vy-row">
+				<RadzenButton class="vy-earlier" Text="@T("Water.Earlier")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MoveWeekAsync(1, Cancel)" />
+				<RadzenButton Text="@T("Water.Later")" ButtonStyle="ButtonStyle.Light" Disabled="Model.WeeksBack == 0" Click="() => Model.MoveWeekAsync(-1, Cancel)" />
+			</div>
+		</Panel>
 	}
 	@if (!Model.IsDemo)
 	{
-		<fieldset>
-			<legend>@T("Water.Settings")</legend>
-			<label class="vy-check-row"><input type="checkbox" checked="@Model.IsHotDay" @onchange="change => SetHotAsync(change.Value is true)" /><span>@T("Water.HotDay")</span></label>
+		<Fold Title="@T("Water.Settings")" Icon="tune">
+			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" checked="@Model.IsHotDay" @onchange="change => SetHotAsync(change.Value is true)" /><span>@T("Water.HotDay")</span></label>
 			<NumberField Label="@T("Water.OwnTarget")" @bind-Value="Model.OverrideTargetMl" class="vy-target" />
-			<p>@T("Water.OwnTargetNote")</p>
+			<p class="vy-note">@T("Water.OwnTargetNote")</p>
 			<label class="vy-field">@T("Water.QuickAmounts")<input type="text" maxlength="60" @bind="Model.Amounts" /></label>
-			<label class="vy-check-row"><input type="checkbox" @bind="Model.RemindersEnabled" /><span>@T("Water.Reminders")</span></label>
-			<label class="vy-field">@T("Water.From")<input type="time" @bind="Model.WakingFrom" /></label>
-			<label class="vy-field">@T("Water.To")<input type="time" @bind="Model.WakingTo" /></label>
+			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.RemindersEnabled" /><span>@T("Water.Reminders")</span></label>
+			<div class="vy-pair">
+				<label class="vy-field">@T("Water.From")<input type="time" @bind="Model.WakingFrom" /></label>
+				<label class="vy-field">@T("Water.To")<input type="time" @bind="Model.WakingTo" /></label>
+			</div>
 			<NumberField Label="@T("Water.MaxReminders")" @bind-Value="Model.MaxReminders" class="vy-max-reminders" />
-			<RadzenButton class="vy-save-water" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveSettingsAsync(Cancel)" />
-		</fieldset>
+			<RadzenButton class="vy-save-water vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveSettingsAsync(Cancel)" />
+		</Fold>
 	}
 </ScreenFrame>

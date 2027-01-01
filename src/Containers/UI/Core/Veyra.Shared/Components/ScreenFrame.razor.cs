@@ -35,6 +35,19 @@ public partial class ScreenFrame
 	public string Title { get; set; } = string.Empty;
 
 	/// <summary>
+	/// Gets or sets the line under the heading, or <see langword="null"/> for none.
+	/// </summary>
+	[Parameter]
+	public string? Subtitle { get; set; }
+
+	/// <summary>
+	/// Gets or sets the address of the screen this one belongs to, or <see langword="null"/> when it stands on its own; the
+	/// heading then has a way back.
+	/// </summary>
+	[Parameter]
+	public string? Parent { get; set; }
+
+	/// <summary>
 	/// Gets or sets the text of the empty state.
 	/// </summary>
 	[Parameter]

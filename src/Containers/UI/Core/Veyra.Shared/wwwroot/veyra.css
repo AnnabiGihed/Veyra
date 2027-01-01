@@ -1,97 +1,339 @@
-/* The host page sets no font, so text outside Radzen controls would fall back to the browser's serif. */
-body { margin: 0; font-family: var(--rz-text-font-family); }
+/* The look of the phone app. Every colour is a token below, so that light and dark stay one design. */
+:root {
+	color-scheme: light;
+	--vy-page: #f4f3fb;
+	--vy-surface: #ffffff;
+	--vy-raised: #f1effa;
+	--vy-ink: #1d1a33;
+	--vy-muted: #59556f;
+	--vy-line: #e4e1f0;
+	/* Borders of inputs need 3 to 1 against the card to be found. */
+	--vy-field-line: #8b87a3;
+	--vy-accent: #4340d2;
+	--vy-accent-strong: #3430ad;
+	--vy-on-accent: #ffffff;
+	--vy-accent-soft: #e7e6fb;
+	--vy-danger: #b3261e;
+	--vy-danger-soft: #fce8e6;
+	--vy-warning-soft: #fff1d6;
+	--vy-success: #1c6b3c;
+	--vy-success-soft: #e0f4e7;
+	--vy-info-soft: #e7e6fb;
+	--vy-radius: 1.25rem;
+	--vy-radius-small: .875rem;
+	--vy-shadow: 0 1px 2px rgba(29, 26, 51, .05), 0 6px 20px rgba(29, 26, 51, .05);
+	--vy-hero: radial-gradient(110% 75% at 88% 118%, #ffb27a 0, #d9698a 24%, rgba(120, 70, 190, 0) 62%), linear-gradient(165deg, #17143d 0%, #2b2780 62%, #4b3fb0 100%);
+	--vy-tone-sleep: #5a46c8;
+	--vy-tone-sleep-soft: #ebe7fb;
+	--vy-tone-meals: #a84a08;
+	--vy-tone-meals-soft: #fdecdd;
+	--vy-tone-water: #0a669e;
+	--vy-tone-water-soft: #ddf0fb;
+	--vy-tone-shopping: #1c6b3c;
+	--vy-tone-shopping-soft: #e0f4e7;
+	--vy-tone-activity: #a92a52;
+	--vy-tone-activity-soft: #fce5ec;
+	--vy-tone-health: #8a2f9c;
+	--vy-tone-health-soft: #f6e5f9;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--vy-page: #100e1f;
+		--vy-surface: #1c1930;
+		--vy-raised: #27233f;
+		--vy-ink: #f1effa;
+		--vy-muted: #b5b0cc;
+		--vy-line: #322e4d;
+		--vy-field-line: #7b7698;
+		--vy-accent: #b0acff;
+		--vy-accent-strong: #c6c3ff;
+		--vy-on-accent: #17143d;
+		--vy-accent-soft: #312d63;
+		--vy-danger: #ffb4ab;
+		--vy-danger-soft: #4a1f1f;
+		--vy-warning-soft: #46350f;
+		--vy-success: #8ddca6;
+		--vy-success-soft: #173a26;
+		--vy-info-soft: #2a2754;
+		--vy-shadow: none;
+		--vy-tone-sleep: #c0b4ff;
+		--vy-tone-sleep-soft: #322a5e;
+		--vy-tone-meals: #ffb889;
+		--vy-tone-meals-soft: #47290f;
+		--vy-tone-water: #8fd0f7;
+		--vy-tone-water-soft: #0f344b;
+		--vy-tone-shopping: #8ddca6;
+		--vy-tone-shopping-soft: #173a26;
+		--vy-tone-activity: #ffb1c4;
+		--vy-tone-activity-soft: #4b1b2b;
+		--vy-tone-health: #ecb2f7;
+		--vy-tone-health-soft: #421c4a;
+	}
+}
+
+/* The controls of the component library take the same colours and shapes. */
+html:root {
+	--rz-primary: var(--vy-accent);
+	--rz-primary-dark: var(--vy-accent-strong);
+	--rz-primary-darker: var(--vy-accent-strong);
+	--rz-primary-lighter: var(--vy-accent-soft);
+	--rz-on-primary: var(--vy-on-accent);
+	--rz-on-primary-dark: var(--vy-on-accent);
+	--rz-on-primary-lighter: var(--vy-accent-strong);
+	--rz-base-background-color: var(--vy-surface);
+	--rz-body-background-color: var(--vy-page);
+	--rz-text-color: var(--vy-ink);
+	--rz-text-title-color: var(--vy-ink);
+	--rz-text-secondary-color: var(--vy-muted);
+	--rz-border-radius: var(--vy-radius-small);
+	--rz-input-background-color: var(--vy-surface);
+	--rz-input-value-color: var(--vy-ink);
+	--rz-input-border: 1px solid var(--vy-field-line);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--vy-page); scroll-padding-bottom: 7rem; -webkit-text-size-adjust: 100%; }
+/* The host page sets no font, so text outside the library's controls would fall back to the browser's serif. */
+body { margin: 0; background: var(--vy-page); color: var(--vy-ink); font-family: var(--rz-text-font-family); font-size: 1rem; line-height: 1.45; }
 /* Long names and translations must wrap instead of pushing the page wider than the phone. */
-.vy-screen, .vy-nav { overflow-wrap: anywhere; }
-/* Lines that belong together sit close; the wider gap separates one group from the next. */
-.vy-screen { display: flex; flex-direction: column; gap: 1.25rem; padding: 1rem; }
-.vy-screen p { margin: 0; }
-.vy-screen h2 { margin: 0 0 -.75rem; }
-.vy-screen .rz-card { display: flex; flex-direction: column; gap: .5rem; }
-.vy-screen .rz-card h2 { margin: 0; }
-.vy-group { display: flex; flex-direction: column; gap: .5rem; }
-.vy-screen fieldset { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
-/* The text of a row takes the width that is left, so buttons wrap below it. */
-.vy-row > span:not([class]) { flex: 1 1 8rem; }
-.vy-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
-/* Rows and buttons that follow each other would otherwise touch, which invites a wrong tap. */
-.vy-row + .vy-row { margin-top: .75rem; }
-.vy-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.vy-screen .rz-card .rz-button + .rz-button { margin-top: 0; }
-/* A chosen value must stay readable in large text, so dropdowns grow instead of cutting it off. */
-.vy-screen .rz-dropdown { height: auto; min-height: 3rem; }
-.vy-screen .rz-dropdown-label { white-space: normal; text-overflow: clip; }
-.vy-screen button, .vy-screen input { min-height: 3rem; }
-.vy-screen button { min-width: 3rem; }
-/* The whole line of a checkbox, name included, is its touch area. */
-.vy-check-row { display: flex; align-items: center; gap: .75rem; min-height: 3rem; cursor: pointer; }
-.vy-check-row input[type="checkbox"] { flex: none; width: 1.5rem; min-height: 1.5rem; height: 1.5rem; margin: 0; }
-.vy-check-row span { flex: 1; min-width: 0; }
-.vy-field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
-.vy-field input, .vy-field select { box-sizing: border-box; width: 100%; min-width: 0; }
-/* Radzen buttons keep their label on one line; large text needs it to wrap. */
-.vy-screen .rz-button { height: auto; max-width: 100%; white-space: normal; }
+.vy-screen, .vy-nav, .vy-welcome { overflow-wrap: anywhere; }
+.vy-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vy-screen :focus-visible, .vy-nav :focus-visible, .vy-welcome :focus-visible { outline: 3px solid var(--vy-accent); outline-offset: 2px; }
 
-/* One border around everything of a shopping line shows which button belongs to it. */
-.vy-card { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 1px solid var(--rz-base-600); border-radius: 8px; }
-/* In large text the buttons go under the price field, which would otherwise shrink until nothing can be read in it. */
-.vy-line-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
-.vy-line-actions .vy-field { flex: 1 1 8rem; }
-.vy-screen select { min-height: 3rem; font: inherit; }
-/* One accent colour for what can be tapped, and underlined so that a link does not depend on it. */
-.vy-screen .rz-link, .vy-screen .rz-link:hover { color: var(--rz-primary); text-decoration: underline; }
-.vy-edit-form { display: flex; flex-direction: column; gap: .5rem; }
-.vy-done-state { display: inline-flex; align-items: center; gap: .25rem; font-weight: 700; color: var(--rz-success-darker); }
-
-.vy-allergy-alert {
-	border: 3px solid var(--rz-danger-dark);
-	background: var(--rz-danger-lighter);
-	color: #1b1b1b;
-	border-radius: 4px;
-	padding: 0.75rem;
-	font-weight: 700;
-}
-
-.vy-alert {
-	display: flex;
-	align-items: flex-start;
-	gap: .5rem;
-	border: 3px solid var(--rz-danger-dark);
-	background: var(--rz-danger-lighter);
-	color: #1b1b1b;
-	border-radius: 4px;
-	padding: .75rem;
-	font-weight: 700;
-}
-
-.vy-alert .rzi { flex: none; color: var(--rz-danger-darker); }
-
-.vy-update {
-	color: var(--rz-danger-darker);
-	font-weight: 700;
-}
-
-/* These notices stand outside a screen, so they need its side space themselves. */
-.vy-storage, .vy-cleanup, .vy-alarm-warning { padding: 1rem 1rem 0; }
-.vy-missed { margin: 0; padding: 1rem 1rem 0 2.25rem; }
-
-/* The bar stays at the bottom of the window and keeps its place in the page, so it never hides the last content. */
+/* Screen */
 .vy-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-.vy-main { flex: 1; }
+.vy-main { flex: 1; width: 100%; max-width: 40rem; margin: 0 auto; }
+.vy-screen { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem 1rem 2rem; }
+.vy-screen p { margin: 0; }
+.vy-header { display: flex; align-items: center; gap: .5rem; min-height: 3rem; }
+.vy-header-text { flex: 1; min-width: 0; }
+.vy-header h1 { margin: 0; font-size: 1.875rem; line-height: 1.15; font-weight: 750; font-variation-settings: "wdth" 112; letter-spacing: -.02em; }
+.vy-subtitle { color: var(--vy-muted); }
+.vy-back { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; margin-left: -.5rem; border-radius: 50%; color: var(--vy-ink); text-decoration: none; }
+.vy-screen h2 { margin: 0; font-size: 1.125rem; line-height: 1.3; font-weight: 700; }
+.vy-screen h3 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; }
+.vy-note { color: var(--vy-muted); font-size: .875rem; }
+.vy-empty { padding: 1.5rem 1rem; text-align: center; color: var(--vy-muted); }
+.vy-screen > .vy-empty { padding: 2.5rem 1rem 1rem; }
+.vy-skeleton { height: 7rem; border-radius: var(--vy-radius); background: var(--vy-raised); animation: vy-breathe 1.4s ease-in-out infinite alternate; }
+.vy-skeleton + .vy-skeleton { height: 11rem; }
+@keyframes vy-breathe { to { opacity: .45; } }
+/* The answer to a tap stays in sight wherever the person has scrolled; a success leaves on its own. */
+.vy-message { position: sticky; top: .5rem; z-index: 4; }
+.vy-message-success { animation: vy-leave .4s ease-in 6s forwards; }
+@keyframes vy-leave { to { opacity: 0; visibility: hidden; max-height: 0; margin-bottom: -1rem; } }
+
+/* Panel: one subject, one card */
+.vy-panel { --vy-tone: var(--vy-accent); --vy-tone-soft: var(--vy-accent-soft); display: flex; flex-direction: column; gap: .875rem; min-width: 0; padding: 1.125rem 1rem; border-radius: var(--vy-radius); background: var(--vy-surface); box-shadow: var(--vy-shadow); }
+.vy-panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.vy-panel-head h2 { flex: 1 1 6rem; min-width: 0; }
+.vy-badge { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .875rem; background: var(--vy-tone-soft); color: var(--vy-tone); }
+.vy-badge .rzi { font-size: 1.375rem; }
+.vy-link { display: inline-flex; align-items: center; gap: .25rem; min-height: 3rem; color: var(--vy-accent); font-weight: 650; text-decoration: none; }
+.vy-link > span { text-decoration: underline; text-underline-offset: .2em; }
+
+/* Night: the alarm is the dawn at the end of it */
+.vy-hero { display: flex; flex-direction: column; gap: .75rem; padding: min(1.25rem, 5.5vw); border-radius: 1.5rem; background: var(--vy-hero); color: #ffffff; }
+.vy-hero-label { display: flex; align-items: center; gap: .5rem; font-weight: 650; }
+.vy-screen .vy-hero h2 { font-size: 1rem; }
+.vy-clock { font-size: clamp(2.25rem, 19vw, 5rem); line-height: 1; font-weight: 700; font-variation-settings: "wdth" 118; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.vy-clock-none { font-size: 2rem; letter-spacing: -.02em; }
+.vy-hero .vy-link { align-self: flex-start; padding: 0 1rem; border-radius: 1.5rem; background: rgba(13, 11, 40, .55); color: #ffffff; }
+.vy-hero .vy-link > span { text-decoration: none; }
+.vy-hero :focus-visible { outline-color: #ffffff; }
+.vy-mornings { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.vy-mornings li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .625rem 0; border-top: 1px solid rgba(255, 255, 255, .22); }
+.vy-mornings li > span:first-child { flex: 1 1 6rem; }
+.vy-mornings strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
+/* Tiles and ring */
+.vy-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: .75rem; }
+.vy-tile { --vy-tone: var(--vy-accent); --vy-tone-soft: var(--vy-accent-soft); display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: 1rem; border-radius: var(--vy-radius); background: var(--vy-surface); box-shadow: var(--vy-shadow); color: var(--vy-ink); text-decoration: none; }
+.vy-tile.vy-tone-sleep, .vy-panel.vy-tone-sleep { --vy-tone: var(--vy-tone-sleep); --vy-tone-soft: var(--vy-tone-sleep-soft); }
+.vy-tile.vy-tone-meals, .vy-panel.vy-tone-meals { --vy-tone: var(--vy-tone-meals); --vy-tone-soft: var(--vy-tone-meals-soft); }
+.vy-tile.vy-tone-water, .vy-panel.vy-tone-water { --vy-tone: var(--vy-tone-water); --vy-tone-soft: var(--vy-tone-water-soft); }
+.vy-tile.vy-tone-shopping, .vy-panel.vy-tone-shopping { --vy-tone: var(--vy-tone-shopping); --vy-tone-soft: var(--vy-tone-shopping-soft); }
+.vy-tile.vy-tone-activity, .vy-panel.vy-tone-activity { --vy-tone: var(--vy-tone-activity); --vy-tone-soft: var(--vy-tone-activity-soft); }
+.vy-tile.vy-tone-health, .vy-panel.vy-tone-health { --vy-tone: var(--vy-tone-health); --vy-tone-soft: var(--vy-tone-health-soft); }
+.vy-tile strong { font-size: 1rem; line-height: 1.3; }
+.vy-ring { position: relative; display: grid; place-items: center; width: 4.5rem; aspect-ratio: 1; color: var(--vy-tone); }
+.vy-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.vy-ring circle { fill: none; stroke-width: 3.4; }
+.vy-ring-track { stroke: var(--vy-tone-soft); }
+.vy-ring-value { stroke: currentColor; stroke-linecap: round; transition: stroke-dasharray .6s ease-out; }
+.vy-ring .rzi { font-size: 1.5rem; }
+.vy-ring-large { width: 11rem; max-width: 100%; margin: .5rem auto; color: var(--vy-tone); }
+.vy-ring-large .vy-ring-text { padding: 1.5rem; text-align: center; color: var(--vy-ink); }
+
+/* Lines of a list */
+.vy-row, .vy-item { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.vy-row { justify-content: space-between; }
+/* The text of a row takes the width that is left, so buttons wrap below it. */
+.vy-row > span:not([class]), .vy-item > .vy-item-text { flex: 1 1 8rem; min-width: 0; }
+.vy-icons { display: flex; flex-wrap: wrap; gap: .25rem; margin-right: -.5rem; }
+.vy-item-text { display: flex; min-width: 0; flex-direction: column; }
+.vy-item-text strong { font-weight: 650; }
+.vy-item-text small { color: var(--vy-muted); font-size: .875rem; }
+.vy-list { display: flex; flex-direction: column; }
+.vy-list > * { padding: .625rem 0; border-top: 1px solid var(--vy-line); }
+.vy-list > *:first-child { padding-top: 0; border-top: 0; }
+.vy-list > *:last-child { padding-bottom: 0; }
+.vy-actions, .vy-line-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+.vy-line-actions .vy-field { flex: 1 1 8rem; }
+.vy-group, .vy-edit-form { display: flex; flex-direction: column; gap: .75rem; }
+.vy-edit-form { padding: 1rem; border: 0; border-radius: var(--vy-radius-small); background: var(--vy-raised); }
+.vy-done .vy-item-text strong { text-decoration: line-through; color: var(--vy-muted); }
+.vy-card { display: flex; flex-direction: column; gap: .5rem; }
+.vy-figures { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.vy-figures li { flex: 1 1 5.5rem; padding: .625rem .75rem; border-radius: var(--vy-radius-small); background: var(--vy-raised); font-variant-numeric: tabular-nums; }
+.vy-bars { display: flex; flex-direction: column; gap: .5rem; }
+.vy-bars > div { display: grid; grid-template-columns: minmax(5.5rem, auto) 1fr auto; align-items: center; gap: .75rem; font-variant-numeric: tabular-nums; }
+.vy-bars progress, .vy-progress-line { appearance: none; width: 100%; height: .625rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--vy-tone-soft); }
+.vy-bars progress::-webkit-progress-bar, .vy-progress-line::-webkit-progress-bar { background: var(--vy-tone-soft); }
+.vy-bars progress::-webkit-progress-value, .vy-progress-line::-webkit-progress-value { border-radius: 1rem; background: var(--vy-tone); }
+
+.vy-time { font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+.vy-steps { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding-left: 1.5rem; }
+/* The choices of a shopping line open from its corner, so the list itself stays a list to tick off. */
+.vy-line { position: relative; }
+.vy-line > .vy-check-row, .vy-line > .vy-line-name { padding-right: 3.25rem; }
+.vy-line-more > summary { position: absolute; top: .625rem; right: -.5rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; list-style: none; cursor: pointer; }
+.vy-line:first-child .vy-line-more > summary { top: 0; }
+.vy-line-more > summary::-webkit-details-marker { display: none; }
+
+/* Buttons */
+.vy-screen .rz-button, .vy-shell .rz-button, .vy-welcome .rz-button, .vy-storage .rz-button { display: inline-flex; align-items: center; justify-content: center; height: auto; max-width: 100%; min-width: 3rem; min-height: 3rem; padding: .625rem min(1.125rem, 5vw); border-radius: 1rem; box-shadow: none; font-size: 1rem; font-weight: 650; letter-spacing: 0; line-height: 1.25; text-transform: none; white-space: normal; }
+.vy-screen .rz-button.rz-light, .vy-shell .rz-button.rz-light, .vy-welcome .rz-button.rz-light, .vy-storage .rz-button.rz-light { background: var(--vy-accent-soft); color: var(--vy-accent-strong); }
+.vy-screen .rz-button.rz-danger { background: var(--vy-danger); color: var(--vy-surface); }
+.vy-screen .rz-button.rz-button-icon-only { padding: .625rem; border-radius: 50%; }
+.vy-screen .rz-button .rz-button-text { white-space: normal; }
+.vy-screen .rz-button.vy-quiet { background: transparent; color: var(--vy-accent-strong); }
+.vy-screen .rz-button.vy-quiet.rz-danger { color: var(--vy-danger); }
+.vy-wide.rz-button { width: 100%; min-height: 3.5rem; }
+/* The round tick of a task: an outline until it is done. */
+.vy-screen .rz-button.vy-check { padding: .5rem; border-radius: 50%; }
+.vy-screen .rz-button.vy-check.rz-light { background: transparent; border: 2px solid var(--vy-field-line); color: var(--vy-field-line); }
+.vy-screen .rz-button.vy-check.rz-light .rzi { opacity: 0; }
+.vy-screen button:disabled { opacity: .5; }
+
+.vy-button-link { text-align: center; text-decoration: none; }
+.vy-quick-amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); gap: .5rem; }
+
+/* Fields */
+.vy-field { display: flex; flex-direction: column; gap: .375rem; min-width: 0; font-size: .9375rem; font-weight: 600; }
+.vy-field input, .vy-field select, .vy-field textarea { width: 100%; min-width: 0; min-height: 3.25rem; padding: .625rem min(.875rem, 4vw); border: 1px solid var(--vy-field-line); border-radius: var(--vy-radius-small); background: var(--vy-surface); color: var(--vy-ink); font: inherit; font-size: 1rem; font-weight: 500; }
+/* The whole field opens the clock; the small symbol for it would only take width away from the time. */
+.vy-field input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.vy-field input[type="time"], .vy-field input[type="date"] { position: relative; }
+.vy-field input[type="time"] { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.vy-field input[aria-invalid] { border: 2px solid var(--vy-danger); }
+.vy-field input:focus, .vy-field select:focus, .vy-field textarea:focus { border-color: var(--vy-accent); outline: 2px solid var(--vy-accent); outline-offset: 0; }
+.vy-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: .75rem; align-items: end; }
+/* A chosen value must stay readable in large text, so dropdowns grow instead of cutting it off. */
+.vy-screen .rz-dropdown { display: flex; justify-content: center; width: 100%; height: auto; min-height: 3.25rem; border-radius: var(--vy-radius-small); font-weight: 500; }
+.vy-screen .rz-dropdown-label { padding-block: .5rem; line-height: 1.4; white-space: normal; text-overflow: clip; }
+.vy-screen fieldset { display: flex; flex-direction: column; gap: .75rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.vy-screen .vy-edit-form { padding: 1rem; }
+.vy-screen legend { padding: 0; font-size: .9375rem; font-weight: 650; }
+.vy-screen fieldset > legend { margin-bottom: .5rem; }
+.vy-slider output { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vy-field input[type="range"] { min-height: 3rem; padding: 0; border: 0; background: none; accent-color: var(--vy-accent); }
+
+/* A whole line with its name is the touch area of a switch. */
+.vy-check-row { display: flex; align-items: center; gap: .75rem; min-height: 3rem; cursor: pointer; }
+.vy-check-row span { flex: 1; min-width: 0; }
+.vy-check-row input[type="checkbox"] { flex: none; width: 1.625rem; height: 1.625rem; margin: 0; accent-color: var(--vy-accent); }
+.vy-toggle { flex-direction: row-reverse; }
+.vy-toggle input[type="checkbox"] { appearance: none; position: relative; width: 3.25rem; height: 2rem; border: 2px solid var(--vy-field-line); border-radius: 1rem; background: var(--vy-raised); cursor: pointer; transition: background-color .15s; }
+.vy-toggle input[type="checkbox"]::after { content: ""; position: absolute; top: .25rem; left: .25rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--vy-field-line); transition: transform .15s; }
+.vy-toggle input[type="checkbox"]:checked { border-color: var(--vy-accent); background: var(--vy-accent); }
+.vy-toggle input[type="checkbox"]:checked::after { transform: translateX(1.25rem); background: var(--vy-on-accent); }
+.vy-toggle input[type="checkbox"]:disabled { opacity: .5; }
+
+/* Chips replace a list that opens over the screen when every choice fits on it. */
+.vy-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.vy-chip { position: relative; display: inline-flex; cursor: pointer; }
+.vy-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.vy-chip span { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 3rem; min-height: 3rem; padding: .375rem min(1rem, 4.5vw); border: 1px solid var(--vy-field-line); border-radius: 1.5rem; font-size: .9375rem; font-weight: 600; line-height: 1.2; }
+/* The tick, and not only the colour, tells what is chosen. */
+.vy-chip input:checked + span { border: 2px solid var(--vy-accent); background: var(--vy-accent-soft); color: var(--vy-accent-strong); }
+.vy-chips:not(.vy-days) .vy-chip input:checked + span::before { content: "\2713\FE0E"; }
+.vy-chip input:focus-visible + span { outline: 3px solid var(--vy-accent); outline-offset: 2px; }
+.vy-chip input:disabled + span { opacity: .55; cursor: default; }
+.vy-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.5rem, 1fr)); gap: .25rem; }
+.vy-days .vy-chip span { width: 100%; min-width: 0; padding: .25rem 0; border-radius: .875rem; font-size: .8125rem; }
+.vy-days .vy-chip input:checked + span { background: var(--vy-accent); color: var(--vy-on-accent); text-decoration: underline; text-underline-offset: .2em; }
+
+/* French and Dutch write weekdays in lower case, which looks wrong at the start of a line. */
+.vy-day-name::first-letter { text-transform: uppercase; }
+
+/* Fold: what most people never change */
+.vy-fold { border-radius: var(--vy-radius); background: var(--vy-surface); box-shadow: var(--vy-shadow); }
+/* Insets stop growing with the text, and the title moves under its icon, so that large text keeps whole words. */
+.vy-fold > summary { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem min(.75rem, 3.5vw); min-height: 3.5rem; padding: .625rem min(1rem, 4.5vw); border-radius: var(--vy-radius); font-weight: 650; list-style: none; cursor: pointer; }
+.vy-fold > summary::-webkit-details-marker { display: none; }
+.vy-fold > summary > span { flex: 1 1 5rem; min-width: 0; }
+.vy-fold > summary > .vy-fold-mark { transition: transform .2s; }
+.vy-fold[open] > summary > .vy-fold-mark { transform: rotate(180deg); }
+.vy-fold-body { display: flex; flex-direction: column; gap: .875rem; padding: .25rem min(1rem, 4.5vw) 1.125rem; }
+.vy-fold-plain .vy-fold-body { padding-top: 0; }
+/* A single question repeats the heading of its card, for screen readers only. */
+.vy-bare > legend { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.vy-panel .vy-fold { box-shadow: none; background: var(--vy-raised); border-radius: var(--vy-radius-small); }
+
+/* Notices */
+.vy-alert, .vy-allergy-alert { display: flex; align-items: flex-start; gap: .5rem; padding: .875rem; border: 2px solid var(--vy-danger); border-radius: var(--vy-radius-small); background: var(--vy-danger-soft); color: var(--vy-ink); font-weight: 650; }
+.vy-alert .rzi { flex: none; color: var(--vy-danger); }
+.vy-update, .vy-screen p[role="alert"] { color: var(--vy-danger); font-weight: 650; }
+.vy-storage, .vy-cleanup { padding: 1.25rem 1rem; }
+.vy-alarm-warning { padding: 1rem 1rem 0; }
+.vy-missed { margin: 0; padding: 1rem 1rem 0 2.25rem; }
+html:root .rz-alert { margin: 0; padding: .75rem .875rem; border-radius: var(--vy-radius-small); box-shadow: none; }
+/* The theme writes a light notice in its own accent colour, at 1.9 to 3 to 1; the ink keeps every kind above 4.5 to 1. */
+html:root .rz-alert.rz-shade-lighter { --rz-alert-color: var(--vy-ink); --rz-alert-title-color: var(--vy-ink); --rz-alert-icon-color: var(--vy-ink); color: var(--vy-ink); }
+html:root .rz-alert.rz-info { background: var(--vy-info-soft); }
+html:root .rz-alert.rz-warning { background: var(--vy-warning-soft); }
+html:root .rz-alert.rz-danger { background: var(--vy-danger-soft); }
+html:root .rz-alert.rz-success { background: var(--vy-success-soft); }
+.vy-tag { display: inline-flex; align-items: center; gap: .25rem; padding: .125rem .625rem; border-radius: 1rem; background: var(--vy-raised); color: var(--vy-ink); font-size: .8125rem; font-weight: 650; }
+.vy-tag-warning { background: var(--vy-warning-soft); }
+.vy-tag-success { background: var(--vy-success-soft); color: var(--vy-success); }
+.vy-tag-danger { background: var(--vy-danger-soft); color: var(--vy-danger); }
+
+/* Welcome and sign-in */
+.vy-welcome { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--vy-hero); color: #ffffff; }
+.vy-welcome-text { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1rem; padding: 3rem 1.5rem 2rem; }
+.vy-welcome-mark { width: 4rem; height: 4rem; }
+.vy-welcome h1 { margin: 0; font-size: clamp(2.5rem, 13vw, 3.5rem); line-height: 1.02; font-weight: 750; font-variation-settings: "wdth" 116; letter-spacing: -.035em; }
+.vy-welcome p { margin: 0; font-size: 1.125rem; }
+.vy-welcome-points { display: flex; flex-direction: column; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.vy-welcome-points li { display: flex; align-items: center; gap: .75rem; font-weight: 600; }
+.vy-welcome-actions { display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); border-radius: 1.75rem 1.75rem 0 0; background: var(--vy-surface); color: var(--vy-ink); }
+.vy-welcome-actions p { font-size: .875rem; color: var(--vy-muted); text-align: center; }
+
+/* Bar: it stays at the bottom of the window and keeps its place in the page, so it never hides the last content. */
 .vy-demo-bar { display: flex; justify-content: flex-end; padding: .5rem 1rem 0; }
-.vy-demo-bar .rz-button { min-height: 3rem; }
-.vy-nav { position: sticky; bottom: 0; z-index: 5; background: var(--rz-base-background-color, #fff); border-top: 1px solid var(--rz-base-600); padding-bottom: env(safe-area-inset-bottom, 0); }
-.vy-bar { display: flex; flex-wrap: wrap; }
-.vy-bar-item { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; min-width: 48px; padding: 4px; border: 0; border-top: 4px solid transparent; background: none; color: inherit; font: inherit; font-size: .75rem; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.vy-nav { position: sticky; bottom: 0; z-index: 5; background: var(--vy-surface); box-shadow: 0 -1px 0 var(--vy-line), 0 -8px 24px rgba(29, 26, 51, .06); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.vy-bar { display: flex; flex-wrap: wrap; max-width: 40rem; margin: 0 auto; padding: .375rem .25rem; }
+/* A longer word, such as the Dutch one for shopping, takes more room than its neighbours instead of breaking. */
+.vy-bar-item { flex: 1 1 auto; max-width: calc(100% / 3); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem; min-width: 3rem; min-height: 3.5rem; padding: .125rem; border: 0; background: none; color: var(--vy-muted); font: inherit; font-size: min(.75rem, 4.3vw); font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+.vy-bar-item .rzi { padding: .25rem 1.125rem; border-radius: 1rem; font-size: 1.5rem; transition: background-color .15s; }
+/* The filled shape, the weight and the colour mark the current section together. */
+.vy-bar-item[aria-current] { color: var(--vy-ink); font-weight: 800; }
+.vy-bar-item[aria-current] .rzi { background: var(--vy-accent); color: var(--vy-on-accent); }
 /* Android's large text also enlarges an icon, which is a letter of a font, but not a width given in pixels, rem or em: its
-   box has to follow the letter, or the icon covers the label under or beside it. A browser keeps the 24 pixels. */
-.vy-bar-item .rzi { font-size: 24px; }
-html:root .vy-bar-item .rzi, html:root .vy-more-panel .rzi, html:root .rz-alert .rzi, html:root .rz-dropdown .rzi { width: auto; height: auto; line-height: 1; }
-/* The bar, the weight and the underline mark the current section, so that it does not depend on colour. */
-.vy-bar-item[aria-current] { border-top-color: var(--rz-primary); font-weight: 700; text-decoration: underline; }
-.vy-more-panel { list-style: none; margin: 0; padding: .5rem; max-height: 60vh; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .5rem; border-bottom: 1px solid var(--rz-base-600); }
-.vy-more-panel a { display: flex; align-items: center; gap: .5rem; min-height: 3rem; padding: 0 .5rem; color: inherit; text-decoration: none; border-left: 4px solid transparent; }
-.vy-more-panel a[aria-current] { border-left-color: var(--rz-primary); font-weight: 700; text-decoration: underline; }
-/* Content that gets the keyboard focus is scrolled clear of the bar. */
-html { scroll-padding-bottom: 6rem; }
-/* The theme writes a light notice in its own accent colour, at 1.9 to 3 to 1; dark text keeps every kind above 4.5 to 1. */
-html:root .rz-alert.rz-shade-lighter { --rz-alert-color: #1b1b1b; --rz-alert-title-color: #1b1b1b; --rz-alert-icon-color: #1b1b1b; }
+   box has to follow the letter, or the icon covers the label under or beside it. */
+html:root .rzi { width: auto; height: auto; line-height: 1; }
+.vy-more-scrim { position: fixed; inset: 0; z-index: 4; border: 0; background: rgba(13, 11, 40, .5); }
+.vy-more-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .5rem; max-width: 40rem; max-height: 65vh; margin: 0 auto; padding: 1rem; overflow-y: auto; list-style: none; }
+.vy-more-panel a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .375rem; height: 100%; min-height: 5.5rem; padding: .75rem .25rem; border: 2px solid transparent; border-radius: var(--vy-radius-small); background: var(--vy-raised); color: var(--vy-ink); font-size: .875rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
+.vy-more-panel a .rzi { font-size: 1.625rem; color: var(--vy-accent); }
+.vy-more-panel a[aria-current] { border-color: var(--vy-accent); font-weight: 800; }
+.vy-nav:has(.vy-more-panel) { border-radius: 1.5rem 1.5rem 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { transition: none !important; }
+	.vy-skeleton { animation: none; }
+}
