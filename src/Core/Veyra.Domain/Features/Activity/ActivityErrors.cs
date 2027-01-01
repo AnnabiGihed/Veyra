@@ -1,0 +1,63 @@
+namespace Veyra.Domain.Features.Activity;
+
+using Pivot.Framework.Domain.Shared;
+
+/// <summary>
+/// Author      : Gihed Annabi
+/// Date        : 12-2026
+/// Purpose     : Failures of activity.
+/// </summary>
+public static class ActivityErrors
+{
+	#region Static Instances
+	/// <summary>
+	/// The planned activity does not exist.
+	/// </summary>
+	public static readonly Error PlanNotFound = new("Activity.Plan.NotFound", "The planned activity does not exist.");
+
+	/// <summary>
+	/// Check the weekday, the time, the duration and the minutes around it.
+	/// </summary>
+	public static readonly Error PlanInvalid = new("Activity.Plan.Invalid", "Check the weekday, the time, the duration and the minutes around it.");
+
+	/// <summary>
+	/// The plan changed since it was read.
+	/// </summary>
+	public static readonly Error VersionMismatch = new("Activity.Plan.VersionMismatch", "The plan changed since it was read.");
+
+	/// <summary>
+	/// The suggestion no longer holds.
+	/// </summary>
+	public static readonly Error RescheduleStale = new("Activity.Reschedule.Stale", "This suggestion no longer holds. Read the day again.");
+
+	/// <summary>
+	/// The activity does not exist.
+	/// </summary>
+	public static readonly Error SessionNotFound = new("Activity.Session.NotFound", "The activity does not exist.");
+
+	/// <summary>
+	/// An activity lasts 5 to 300 minutes, is not in the future, and an import needs a source identifier.
+	/// </summary>
+	public static readonly Error SessionInvalid = new("Activity.Session.Invalid", "An activity lasts 5 to 300 minutes, is not in the future, and an import needs a source identifier.");
+
+	/// <summary>
+	/// A pause cannot end before it starts.
+	/// </summary>
+	public static readonly Error PauseInvalid = new("Activity.Pause.Invalid", "A pause cannot end before it starts.");
+
+	/// <summary>
+	/// A pause is already running.
+	/// </summary>
+	public static readonly Error PauseOpen = new("Activity.Pause.Open", "A pause is already running.");
+
+	/// <summary>
+	/// No pause is running.
+	/// </summary>
+	public static readonly Error PauseNotFound = new("Activity.Pause.NotFound", "No pause is running.");
+
+	/// <summary>
+	/// Steps are between 0 and 200000 and not in the future.
+	/// </summary>
+	public static readonly Error StepsInvalid = new("Activity.Steps.Invalid", "Steps are between 0 and 200000 and not in the future.");
+	#endregion
+}
