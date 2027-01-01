@@ -87,7 +87,12 @@ public sealed class App : Microsoft.Maui.Controls.Application
 			registrar.RecoverSilent(HostServices.Get<AlarmRinger>().Ringing?.RequestCode);
 			await restore.RestoreAsync(cancellationToken).ConfigureAwait(false);
 		});
-		window.Resumed += (_, _) => HostServices.Forget(synchronizer.SynchronizeAsync);
+		window.Resumed += (_, _) =>
+		{
+			// The person may come back from the system settings, where they allowed what a warning asked for.
+			AlarmNotifications.ClearExactAlarmsOff(Android.App.Application.Context);
+			HostServices.Forget(synchronizer.SynchronizeAsync);
+		};
 
 		// The widget shows the first quick amount, which the person changes in the app and sees on the home screen afterwards.
 		window.Stopped += (_, _) => Widget.WaterWidgetProvider.Refresh(Android.App.Application.Context);

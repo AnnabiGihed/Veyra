@@ -54,6 +54,25 @@ public sealed class AlarmCoordinatorTests : IDisposable
 
 	#region Tests
 	/// <summary>
+	/// The newest report is kept and announced, and goes with the session.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Latest_ReconciledThenSignedOut_IsAnnouncedAndCleared()
+	{
+		List<AlarmReport?> announced = [];
+		coordinator.LatestChanged += (_, _) => announced.Add(coordinator.Latest);
+
+		var synchronized = await coordinator.SynchronizeAsync(CancellationToken.None);
+		var restored = await coordinator.RestoreAsync(CancellationToken.None);
+		sessions.State = Veyra.ViewModels.Sessions.SessionState.Ended;
+		await coordinator.SynchronizeAsync(CancellationToken.None);
+
+		Assert.Equal([synchronized, restored, null], announced);
+		Assert.Null(coordinator.Latest);
+	}
+
+	/// <summary>
 	/// A restart registers the stored alarms again without a connection or a session.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>

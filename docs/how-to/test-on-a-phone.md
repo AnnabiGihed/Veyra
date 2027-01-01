@@ -35,6 +35,10 @@ later on at least one of them, and an older version on another.
    gets louder.
 1. Restart the phone and do not unlock it. The alarm rings.
 1. Lock the phone. The alarm opens over the lock screen and its buttons work.
+1. Keep Veyra open while an alarm rings. The same screen opens over the app.
+1. Turn off "Alarms and reminders" for Veyra and open the Alarms screen. It
+   shows a warning. Turn the setting on and return to the app. The warning
+   disappears without a restart.
 1. Turn off "Alarms and reminders" for Veyra in the Android settings. One
    notification appears after the wake time. On the emulator it came one to
    three minutes late. It repeats the alarm sound and has a Dismiss button.

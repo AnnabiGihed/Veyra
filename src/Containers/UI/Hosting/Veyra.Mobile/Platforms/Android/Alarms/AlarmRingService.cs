@@ -220,9 +220,34 @@ public sealed class AlarmRingService : Service
 
 		KeepAwake();
 		Play();
+		OpenScreenOverApp(start.Alarm);
 
 		// Only now is the backup useless.
 		ringer.Sounded(requestCode, stableId);
+	}
+
+	/// <summary>
+	/// Opens the ringing screen when the person is looking at the app. Android shows the screen by itself on a locked phone,
+	/// but on one in use only a small notification, and it lets an app open a screen only over its own.
+	/// </summary>
+	/// <param name="alarm">The alarm that sounds.</param>
+	private void OpenScreenOverApp(ArmedAlarm alarm)
+	{
+		using var process = new ActivityManager.RunningAppProcessInfo();
+		ActivityManager.GetMyMemoryState(process);
+		if (process.Importance != Importance.Foreground)
+		{
+			return;
+		}
+
+		try
+		{
+			StartActivity(AlarmNotifications.Screen(this, alarm));
+		}
+		catch (Java.Lang.RuntimeException)
+		{
+			// The alarm already sounds and its notification has the same buttons; a refused screen must not stop it.
+		}
 	}
 
 	/// <summary>

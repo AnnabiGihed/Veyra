@@ -70,6 +70,11 @@ what can still fire on a disconnected device after server-side revocation.
 - When the app stops while an alarm rings, the alarm counts as missed.
 - The app warns before the night when exact alarms are off or when the phone
   would not make a sound.
+- The warning follows the latest check. The app checks again when the user
+  returns to it, and an open screen then drops a warning that no longer holds.
+- Android opens the ringing screen by itself only on a locked phone. While the
+  user has Veyra open, the app opens that screen itself. In another app, the
+  user taps the notification.
 - A synchronization does not stop a ringing or snoozed alarm, unless its plan
   was withdrawn.
 - When the alarm file is damaged, the app cancels all its alarms, asks the

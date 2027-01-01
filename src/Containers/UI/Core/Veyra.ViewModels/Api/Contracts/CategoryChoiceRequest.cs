@@ -9,6 +9,6 @@ namespace Veyra.ViewModels.Api.Contracts;
 /// <param name="IsEnabled">Whether its reminders are delivered.</param>
 /// <param name="IsGrouped">Whether reminders close together become one.</param>
 public sealed record CategoryChoiceRequest(
-	ReminderCategory? Category,
-	bool? IsEnabled,
-	bool? IsGrouped);
+	ReminderCategory Category,
+	bool IsEnabled,
+	bool IsGrouped);

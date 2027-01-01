@@ -34,6 +34,11 @@ public sealed class FakeApi : IApiClient
 	/// Gets the calls made.
 	/// </summary>
 	public IList<string> Calls { get; } = [];
+
+	/// <summary>
+	/// Gets the bodies sent, one for each call that has one.
+	/// </summary>
+	public IList<object> Bodies { get; } = [];
 	#endregion
 
 	#region IApiClient Implementation
@@ -41,6 +46,11 @@ public sealed class FakeApi : IApiClient
 	public async Task<ApiResult<T>> SendAsync<T>(ApiRequest<T> request, CancellationToken cancellationToken)
 	{
 		Calls.Add($"{request.Method} {request.Path}");
+		if (request.Body is { } body)
+		{
+			Bodies.Add(body);
+		}
+
 		if (IsSilent)
 		{
 			await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(false);

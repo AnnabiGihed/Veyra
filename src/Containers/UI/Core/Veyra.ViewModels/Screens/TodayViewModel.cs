@@ -30,7 +30,7 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 	/// <summary>
 	/// Gets what the last synchronization found about the alarms, or null without a session.
 	/// </summary>
-	public AlarmReport? Alarms { get; private set; }
+	public AlarmReport? Alarms => alarms.Latest;
 
 	/// <summary>
 	/// Gets the current day.
@@ -49,6 +49,12 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 	#endregion
 
 	#region Public Methods
+	/// <inheritdoc />
+	public override void Follow() => alarms.LatestChanged += OnLatestChanged;
+
+	/// <inheritdoc />
+	public override void Unfollow() => alarms.LatestChanged -= OnLatestChanged;
+
 	/// <summary>
 	/// Tells whether a task's check-off still waits for the server.
 	/// </summary>
@@ -90,11 +96,18 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 		Day = await ReadAsync(Endpoints.Today(), cancellationToken).ConfigureAwait(false);
 		pendingChecks = await PendingAsync(OfflineActionKind.RoutineCheckOff, cancellationToken).ConfigureAwait(false);
 		pendingWater = await PendingAsync(OfflineActionKind.AddWater, cancellationToken).ConfigureAwait(false);
-		Alarms = await alarms.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
+		await alarms.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
 	}
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Redraws the warnings after a permission or the schedule changed.
+	/// </summary>
+	/// <param name="sender">The coordinator.</param>
+	/// <param name="arguments">Nothing.</param>
+	private void OnLatestChanged(object? sender, EventArgs arguments) => Notify();
+
 	/// <summary>
 	/// Tells whether it has section.
 	/// </summary>

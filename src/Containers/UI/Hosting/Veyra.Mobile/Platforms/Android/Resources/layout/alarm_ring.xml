@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The text scrolls when it is large or the phone lies on its side; the buttons stay in reach below it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+      <ImageView
+          android:id="@+id/alarm_ring_sun"
+          android:layout_width="152dp"
+          android:layout_height="152dp"
+          android:importantForAccessibility="no"
+          android:src="@drawable/alarm_ring_sun" />
+      <TextView
+          android:id="@+id/alarm_ring_time"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-light"
+          android:gravity="center"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:textColor="@color/alarm_text" />
+      <TextView
+          android:id="@+id/alarm_ring_title"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="16dp"
+          android:fontFamily="sans-serif-medium"
+          android:gravity="center"
+          android:textColor="@color/alarm_text"
+          android:textSize="26sp" />
+      <TextView
+          android:id="@+id/alarm_ring_body"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:gravity="center"
+          android:textColor="@color/alarm_text"
+          android:textSize="18sp" />
+    </LinearLayout>
+  </ScrollView>
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:paddingStart="24dp"
+      android:paddingTop="8dp"
+      android:paddingEnd="24dp"
+      android:paddingBottom="24dp">
+    <Button
+        android:id="@+id/alarm_ring_snooze"
+        style="@style/AlarmRingButton"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/alarm_ring_snooze"
+        android:textColor="@color/alarm_text" />
+    <Button
+        android:id="@+id/alarm_ring_dismiss"
+        style="@style/AlarmRingButton"
+        android:background="@drawable/alarm_ring_dismiss"
+        android:textColor="@color/alarm_night" />
+  </LinearLayout>
+</LinearLayout>

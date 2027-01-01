@@ -8,7 +8,9 @@ using Veyra.Shared.Screens;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Offline;
+using Veyra.ViewModels.Screens;
 using Veyra.ViewModels.Sessions;
+using Veyra.ViewModels.Synchronization;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -111,6 +113,51 @@ public sealed class ScreenTests : AppContext
 		var screen = Render<Alarms>();
 		screen.WaitForElement("button.vy-allow-exact");
 		Assert.Contains("Notification only", screen.Markup, StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// Verifies that the warning of an open screen goes away after the permission was given in the system settings.
+	/// </summary>
+	/// <param name="isToday">Whether the Today screen is open, which warns too.</param>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task AlarmWarning_PermissionGivenOutsideTheApp_Disappears(bool isToday)
+	{
+		UseFakes();
+		Phone.Permissions = new(false, true, true);
+		var ring = DateTimeOffset.UtcNow.AddDays(1);
+		Api.Answers[typeof(AlarmSchedule)] = new AlarmSchedule(1, [new AlarmView(Guid.NewGuid(), Date, new TimeOnly(6, 30), "Europe/Brussels", ring, ClockChange.None)]);
+		IRenderedComponent<Microsoft.AspNetCore.Components.IComponent> screen = isToday ? Render<Today>() : Render<Alarms>();
+		await screen.WaitForElementAsync(".vy-alarm-warning");
+		Phone.Permissions = new(true, true, true);
+
+		await Services.GetRequiredService<IDeviceSynchronizer>().SynchronizeAsync(CancellationToken.None);
+
+		await screen.WaitForAssertionAsync(() => Assert.Empty(screen.FindAll(".vy-alarm-warning")));
+	}
+
+	/// <summary>
+	/// Verifies that switching a reminder or saving the quiet hours keeps the choices of every other kind.
+	/// </summary>
+	/// <param name="isSwitch">Whether a kind is switched, or the quiet hours are saved.</param>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task Settings_ReminderChange_SendsEveryCategory(bool isSwitch)
+	{
+		UseFakes();
+		Api.Answers[typeof(NotificationSettingsView)] = new NotificationSettingsView(
+			null, null, 5, [new(ReminderCategory.Meal, false, true), new(ReminderCategory.Water, true, false)], 1);
+		var model = Services.GetRequiredService<SettingsViewModel>();
+		await model.LoadAsync(CancellationToken.None);
+
+		await (isSwitch ? model.SetCategoryAsync(ReminderCategory.Water, false, CancellationToken.None) : model.SaveNotificationsAsync(CancellationToken.None));
+
+		var saved = Assert.Single(Api.Bodies.OfType<SaveNotificationSettingsRequest>());
+		Assert.Equal([new(ReminderCategory.Meal, false, true), new(ReminderCategory.Water, !isSwitch, false)], saved.Categories);
 	}
 
 	/// <summary>

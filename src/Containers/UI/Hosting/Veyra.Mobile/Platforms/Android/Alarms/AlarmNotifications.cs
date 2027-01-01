@@ -14,6 +14,13 @@ using Veyra.ViewModels.Device;
 /// </summary>
 public static class AlarmNotifications
 {
+	#region Constants
+	/// <summary>
+	/// The tag of the notice that alarms may not wake the person.
+	/// </summary>
+	private const string ExactTag = "exact";
+	#endregion
+
 	#region Static Instances
 	/// <summary>
 	/// How long after its time limit a fallback notification removes itself.
@@ -32,14 +39,15 @@ public static class AlarmNotifications
 	{
 		ArgumentNullException.ThrowIfNull(alarm);
 		var texts = HostServices.Texts();
-		var screen = AlarmIntents.For(context, typeof(AlarmRingActivity), AlarmIntents.Ring, alarm.RequestCode, alarm.StableId);
-		screen.AddFlags(ActivityFlags.NewTask | ActivityFlags.NoUserAction);
-		var open = PendingIntent.GetActivity(context, alarm.RequestCode, screen, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
+		var open = PendingIntent.GetActivity(context, alarm.RequestCode, Screen(context, alarm), PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 		var builder = Build(context, NotificationCenter.AlarmChannel, alarm);
 		builder.SetOngoing(true);
 		builder.SetContentIntent(open);
 		builder.SetFullScreenIntent(open, true);
 		builder.SetForegroundServiceBehavior(NotificationCompat.ForegroundServiceImmediate);
+
+		// Android fills the notification with the colour only for a foreground service, as this one is.
+		builder.SetColorized(true);
 		if (alarm.Snoozes < AlarmBook.MaximumSnoozes)
 		{
 			builder.AddAction(0, texts.Snooze, ToService(context, AlarmIntents.Snooze, alarm));
@@ -47,6 +55,20 @@ public static class AlarmNotifications
 
 		builder.AddAction(0, texts.Dismiss, ToService(context, AlarmIntents.Dismiss, alarm));
 		return builder.Build()!; // The builder always builds.
+	}
+
+	/// <summary>
+	/// Makes the start of the ringing screen.
+	/// </summary>
+	/// <param name="context">The context.</param>
+	/// <param name="alarm">The alarm that sounds.</param>
+	/// <returns>An intent that opens <see cref="AlarmRingActivity"/> for the alarm in its own task.</returns>
+	public static Intent Screen(Context context, ArmedAlarm alarm)
+	{
+		ArgumentNullException.ThrowIfNull(alarm);
+		var screen = AlarmIntents.For(context, typeof(AlarmRingActivity), AlarmIntents.Ring, alarm.RequestCode, alarm.StableId);
+		screen.AddFlags(ActivityFlags.NewTask | ActivityFlags.NoUserAction);
+		return screen;
 	}
 
 	/// <summary>
@@ -157,7 +179,19 @@ public static class AlarmNotifications
 		builder.SetContentText(texts.ExactAlarmsOff);
 		builder.SetContentIntent(NotificationCenter.OpenApp(context));
 		builder.SetAutoCancel(true);
-		NotificationCenter.Post(context, AlarmIntents.TestCode, "exact", builder);
+		NotificationCenter.Post(context, AlarmIntents.TestCode, ExactTag, builder);
+	}
+
+	/// <summary>
+	/// Takes back the warning of <see cref="ExactAlarmsOff"/> once Android lets the alarms wake the person again.
+	/// </summary>
+	/// <param name="context">The context.</param>
+	public static void ClearExactAlarmsOff(Context context)
+	{
+		if (AndroidDevicePermissions.CanScheduleExactAlarms(context))
+		{
+			NotificationCenter.Cancel(context, AlarmIntents.TestCode, ExactTag);
+		}
 	}
 
 	/// <summary>
@@ -189,6 +223,7 @@ public static class AlarmNotifications
 		builder.SetCategory(NotificationCompat.CategoryAlarm);
 		builder.SetPriority(NotificationCompat.PriorityMax);
 		builder.SetVisibility(NotificationCompat.VisibilityPublic);
+		builder.SetColor(AndroidX.Core.Content.ContextCompat.GetColor(context, Resource.Color.colorPrimary));
 		return builder;
 	}
 

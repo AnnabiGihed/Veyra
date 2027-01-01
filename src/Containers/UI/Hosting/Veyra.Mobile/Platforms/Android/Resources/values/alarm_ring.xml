@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The ringing screen has the colours of the app icon: night at the top, dawn at the bottom. -->
+  <color name="alarm_night">#17143D</color>
+  <color name="alarm_dusk">#3F37B8</color>
+  <color name="alarm_dawn">#E06A9A</color>
+  <color name="alarm_sun">#FFE08A</color>
+  <color name="alarm_sun_edge">#FFAB5E</color>
+  <color name="alarm_glow">#66FFB27A</color>
+  <color name="alarm_glow_end">#00FFB27A</color>
+  <color name="alarm_text">#FFFFFF</color>
+  <!-- Dark enough under white text on the pink of the dawn. -->
+  <color name="alarm_snooze">#9917143D</color>
+  <color name="alarm_snooze_line">#B3FFFFFF</color>
+  <color name="alarm_press">#33FFFFFF</color>
+  <color name="alarm_press_dark">#3317143D</color>
+
+  <style name="AlarmRing" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@drawable/alarm_ring_background</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
+
+  <style name="AlarmRingButton">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:minHeight">68dp</item>
+    <item name="android:paddingStart">24dp</item>
+    <item name="android:paddingEnd">24dp</item>
+    <item name="android:paddingTop">12dp</item>
+    <item name="android:paddingBottom">12dp</item>
+    <item name="android:fontFamily">sans-serif-medium</item>
+    <item name="android:textSize">20sp</item>
+    <item name="android:textAllCaps">false</item>
+    <item name="android:stateListAnimator">@null</item>
+  </style>
+</resources>

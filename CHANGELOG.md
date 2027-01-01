@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The ringing alarm has a new screen with a large clock and large buttons. It
+  also opens when you are using the app.
+
+### Fixed
+
+- The warning that an alarm may not wake you disappears as soon as you allow
+  what it asks for. You no longer have to restart the app.
+- Switching the weigh-in reminder or another reminder on or off works again.
+  It was refused with a validation error.
+- Saving the quiet hours keeps your choice for each kind of reminder.
+
 ## [1.0.0] - 2027-01-01
 
 The first release. The builds of this version are numbered from 1.0.1.

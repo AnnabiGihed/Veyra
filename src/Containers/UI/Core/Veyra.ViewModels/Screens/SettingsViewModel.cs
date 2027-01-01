@@ -118,7 +118,7 @@ public sealed class SettingsViewModel(
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
 	/// <returns>A task that completes when the screen is up to date.</returns>
 	public Task SaveNotificationsAsync(CancellationToken cancellationToken) =>
-		SaveNotificationsAsync([], cancellationToken);
+		SaveNotificationsAsync(Notifications?.ToChoices() ?? [], cancellationToken);
 
 	/// <summary>
 	/// Switches a reminder category on or off.
@@ -128,7 +128,7 @@ public sealed class SettingsViewModel(
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
 	/// <returns>A task that completes when the screen is up to date.</returns>
 	public Task SetCategoryAsync(ReminderCategory category, bool isEnabled, CancellationToken cancellationToken) =>
-		SaveNotificationsAsync([new CategoryChoiceRequest(category, isEnabled, null)], cancellationToken);
+		SaveNotificationsAsync(Notifications?.ToChoicesWith(category, isEnabled) ?? [], cancellationToken);
 
 	/// <summary>
 	/// Saves a copy of the account data where the person chooses.
@@ -258,7 +258,7 @@ public sealed class SettingsViewModel(
 	/// <summary>
 	/// Saves which reminders are sent and applies them to the phone.
 	/// </summary>
-	/// <param name="categories">Every category that changes.</param>
+	/// <param name="categories">The choices of every category; one that is left out goes back to its default.</param>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
 	/// <returns>A task that completes when the categories are saved and the reminders follow them.</returns>
 	private async Task SaveNotificationsAsync(IReadOnlyList<CategoryChoiceRequest> categories, CancellationToken cancellationToken)
