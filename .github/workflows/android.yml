@@ -1,0 +1,225 @@
+name: Android APK
+
+# Builds the .NET MAUI app and publishes it on the Releases page.
+#   build    the Release APK. Runs of main sign it with the release key; every other run uses the debug key, because it can
+#            execute changed build code and must not touch the release key. Guards stop an APK that phones would refuse: a
+#            version code that is not higher, or another signing certificate, than the latest release.
+#   release  only on a push to main, and only after the server runs the same commit, so that a new app never meets an old
+#            server. When the deploy was refused, re-run the deploy job of backend.yml first, then the release job.
+# The repository variable VEYRA_RELEASE_CHANNEL chooses the channel (ADR-0019): anything but `public` creates a draft
+# release, which only maintainers see; `public` publishes, and only after the job "Public release checks" of
+# backend.yml succeeded for the same commit.
+# Anyone signed in to GitHub can download the artifacts of a public repository, so the APK with the release key travels
+# between the two jobs encrypted with the secret APK_ARTIFACT_PASSPHRASE.
+# The version code is the run number. Keep the name of this file: a renamed workflow counts from 1 again.
+on:
+  push:
+    branches: [main]
+    # backend.yml skips the same paths; a run without a backend twin would wait for a deploy that never comes.
+    paths-ignore: ["**/*.md", "docs/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+# A run on main may publish a release, so it is never cancelled.
+concurrency:
+  group: android-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  APP_PROJECT: src/Containers/UI/Hosting/Veyra.Mobile/Veyra.Mobile.csproj
+
+jobs:
+  build:
+    name: Build the APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      SIGN_RELEASE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the .NET SDK from global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install the MAUI Android workload
+        run: dotnet workload install maui-android
+
+      # A Release restore also fetches the runtime packs that the no-restore publish needs.
+      - name: Restore Release packages
+        env:
+          NuGetPackageSourceCredentials_pivot: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
+        run: dotnet restore "$APP_PROJECT" -p:Configuration=Release
+
+      - name: Install the Android SDK packages the build needs
+        run: >
+          dotnet build "$APP_PROJECT" -f net11.0-android -c Release -t:InstallAndroidDependencies --no-restore
+          -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True
+
+      - name: Restore the release signing key
+        if: env.SIGN_RELEASE == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APK_ARTIFACT_PASSPHRASE: ${{ secrets.APK_ARTIFACT_PASSPHRASE }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD \
+            APK_ARTIFACT_PASSPHRASE GOOGLE_WEB_CLIENT_ID; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::$name is missing; see docs/how-to/deploy-and-recover.md."
+              exit 1
+            fi
+          done
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      # MSBuild reads environment variables as properties, so the passwords never appear on a command line or in the log.
+      - name: Publish the APK (release key)
+        if: env.SIGN_RELEASE == 'true'
+        env:
+          AndroidKeyStore: "true"
+          AndroidSigningKeyStore: ${{ env.ANDROID_KEYSTORE_PATH }}
+          AndroidSigningStorePass: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AndroidSigningKeyAlias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          AndroidSigningKeyPass: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+        run: >
+          dotnet publish "$APP_PROJECT" -f net11.0-android -c Release --no-restore
+          -p:ApplicationVersion="$VERSION_CODE" -p:ApplicationDisplayVersion="1.0.$VERSION_CODE"
+          -p:GoogleWebClientId="$GOOGLE_WEB_CLIENT_ID" -o "$RUNNER_TEMP/publish"
+
+      # Google matches an Android client by signing key, and the debug key belongs to the development project.
+      - name: Publish the APK (debug key)
+        if: env.SIGN_RELEASE != 'true'
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_DEVELOPMENT_WEB_CLIENT_ID }}
+        run: >
+          dotnet publish "$APP_PROJECT" -f net11.0-android -c Release --no-restore
+          -p:ApplicationVersion="$VERSION_CODE" -p:ApplicationDisplayVersion="1.0.$VERSION_CODE"
+          -p:GoogleWebClientId="$GOOGLE_WEB_CLIENT_ID" -o "$RUNNER_TEMP/publish"
+
+      - name: Remove the release signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Keep the APK
+        run: bash tools/ci/collect-apk.sh "$RUNNER_TEMP/publish" "$RUNNER_TEMP/apk/Veyra.apk"
+
+      - name: Test the release guards
+        run: python3 -m unittest discover -s tools/ci/tests -v
+
+      - name: Guard the version (higher than the latest release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash tools/ci/version-guard.sh "$RUNNER_TEMP/apk/Veyra.apk"
+
+      - name: Guard the signing certificate (same as the latest release)
+        if: env.SIGN_RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: bash tools/ci/certificate-guard.sh "$RUNNER_TEMP/apk/Veyra.apk"
+
+      - name: Encrypt the APK signed with the release key
+        if: env.SIGN_RELEASE == 'true'
+        env:
+          APK_ARTIFACT_PASSPHRASE: ${{ secrets.APK_ARTIFACT_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:APK_ARTIFACT_PASSPHRASE \
+            -in "$RUNNER_TEMP/apk/Veyra.apk" -out "$RUNNER_TEMP/apk/Veyra.apk.enc"
+          rm "$RUNNER_TEMP/apk/Veyra.apk"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk
+          path: ${{ runner.temp }}/apk/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish the release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the gate script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ci
+
+      - name: Download the APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk
+          path: apk
+
+      - name: Decrypt the APK
+        env:
+          APK_ARTIFACT_PASSPHRASE: ${{ secrets.APK_ARTIFACT_PASSPHRASE }}
+        run: >
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:APK_ARTIFACT_PASSPHRASE
+          -in apk/Veyra.apk.enc -out apk/Veyra.apk
+
+      - name: Wait for the server deploy of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          COMMIT: ${{ github.sha }}
+          RELEASE_CHANNEL: ${{ vars.VEYRA_RELEASE_CHANNEL }}
+        run: bash tools/ci/backend-deploy-gate.sh
+
+      - name: Publish as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          COMMIT: ${{ github.sha }}
+          RELEASE_CHANNEL: ${{ vars.VEYRA_RELEASE_CHANNEL }}
+        run: |
+          set -euo pipefail
+          tag="v1.0.${RUN_NUMBER}"
+          {
+            echo "Open this page on your Android phone, tap **Veyra.apk** and install it."
+            echo "Installed over an earlier version, it keeps your data."
+            echo
+            echo "Commit: ${COMMIT}"
+          } > notes.md
+          if [ "$RELEASE_CHANNEL" = "public" ]; then
+            visibility=--latest
+          else
+            visibility=--draft
+          fi
+          gh release create "$tag" apk/Veyra.apk \
+            --target "$COMMIT" --title "Veyra $tag" --notes-file notes.md "$visibility"
