@@ -1,6 +1,6 @@
 # ADR-0022: Release labelled health estimates and open data
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2027-01-01
 - Deciders: @AnnabiGihed
 - Supersedes: ADR-0009 (in part: specialist review before calculated targets
