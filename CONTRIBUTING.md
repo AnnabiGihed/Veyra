@@ -20,23 +20,28 @@ guidance.
 
 - Install the .NET SDK pinned in [global.json](global.json). Install a
   compatible Android workload and Android SDK for the MAUI project.
+- Install Docker and keep it running. Aspire and the API and Jobs tests
+  start PostgreSQL in a container.
 - For a fresh restore of Pivot libraries, set
   `NuGetPackageSourceCredentials_pivot` in your environment using NuGet's
   `Username=<GitHub username>;Password=<package-read token>` format.
   Keep the token outside source control.
 - Run `dotnet build Veyra.slnx` from the repository root to build the
-  full solution. To build just the server hosts, target
+  full solution. To build only the server hosts, target
   `src/Containers/Aspire/Hosting/Veyra.AppHost`.
 - Use `dotnet workload restore Veyra.slnx` if the Android workload is
-  missing. This command installs workloads for the selected SDK.
+  missing. This command installs workloads for the selected SDK. The build can
+  also report the workload as missing (`NETSDK1147`) when Visual Studio
+  installed an older version of it. Update Visual Studio, or run the same
+  command.
 - Use the repository root as the Docker build context. Pass
   `--secret id=pivot_credentials,env=NuGetPackageSourceCredentials_pivot`
   when building the API or jobs image that restores Pivot packages.
 
 Read the [approved scope](docs/reference/release-scope.md) and
-[architecture decision records](docs/adr/README.md) before scaffolding.
-Use the [development and verification guide](docs/how-to/develop-and-verify.md)
-to plan the first implementation slices and their acceptance evidence.
+[architecture decision records](docs/adr/README.md) before you start a feature.
+The [development and verification guide](docs/how-to/develop-and-verify.md)
+lists the steps and the evidence that a release needs.
 
 ## Commits and pull requests
 

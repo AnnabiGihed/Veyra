@@ -1,13 +1,19 @@
 # Veyra
 
-Veyra is a planned health-routine planner for Belgium with an ASP.NET Core
+Veyra is a health-routine planner for Belgium with an ASP.NET Core
 API, an Android MAUI app, and a Blazor admin app. It uses Pivot.Framework
 and Radzen.
 
 Status: Experimental. Owner: [@AnnabiGihed](https://github.com/AnnabiGihed).
-The [solution](Veyra.slnx) contains the project skeletons. Start the server
-hosts through Aspire from the repository root after setting up the SDK and
-package access described in the [contributor guide](CONTRIBUTING.md).
+The API, the worker, the admin app and the Android app are built. Nothing is
+released yet; see the [checks on a real phone](docs/how-to/test-on-a-phone.md)
+and the [first deployment](docs/how-to/deploy-and-recover.md).
+
+Start the server hosts through Aspire from the repository root after setting up
+the SDK and package access described in the
+[contributor guide](CONTRIBUTING.md). Docker
+must run, because Aspire starts PostgreSQL in a container and keeps its data
+in a volume. In Development, the API creates the tables.
 
 ```powershell
 $appHost = "src/Containers/Aspire/Hosting/Veyra.AppHost"
@@ -22,9 +28,16 @@ also available at `http://localhost:17111/scalar` in Development.
 
 Start with the [system documentation](docs/index.md),
 [approved release scope](docs/reference/release-scope.md), or
-[architecture decision records](docs/adr/README.md).
+[architecture decision records](docs/adr/README.md). The
+[changelog](CHANGELOG.md) lists what changed. Data sources and their licences
+are in the [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ## Tooling deviations
 
-The [SA1514 waiver](docs/adr/0014-preserve-pivot-region-spacing.md) preserves
-Pivot region spacing in specific bootstrap files until March 14, 2027.
+[ADR-0015](docs/adr/0015-extend-the-region-spacing-waiver.md) sets two
+deviations in `.editorconfig` until March 14, 2027:
+
+- SA1514 is off for all C# source, because it conflicts with the Pivot region
+  spacing. This extends [ADR-0014](docs/adr/0014-preserve-pivot-region-spacing.md).
+- CA1716 no longer checks namespaces, because the `Shared` folders produce a
+  name that it rejects.

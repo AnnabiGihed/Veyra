@@ -7,6 +7,7 @@ flowchart LR
   messaging[Firebase Cloud Messaging]
   prices[Approved retail feeds and Open Prices]
   weather[Weather provider]
+  foods[Open Food Facts]
   resident -->|Uses Android app| veyra
   operator -->|Curates reference data| veyra
   veyra -->|Authenticates users| google
@@ -14,10 +15,11 @@ flowchart LR
   veyra -->|Sends sync hints| messaging
   veyra -->|Imports observations| prices
   veyra -->|Reads forecasts| weather
+  veyra -->|Looks up barcodes when enabled| foods
   classDef person fill:#fce5cd,stroke:#b45f06,stroke-width:1px,color:#000
   classDef system fill:#cfe2f3,stroke:#2c5aa0,stroke-width:2px,color:#000
   classDef internal fill:#cfe2f3,stroke:#2c5aa0,stroke-width:1px,color:#000
   classDef external fill:#e8e8e8,stroke:#666,stroke-width:1px,color:#000
   class resident,operator person
   class veyra system
-  class google,health,messaging,prices,weather external
+  class google,health,messaging,prices,weather,foods external

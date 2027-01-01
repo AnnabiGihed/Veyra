@@ -1,8 +1,21 @@
 # Data ownership and lifecycle
 
 These are logical records and ownership rules for the accepted architecture.
-Choose physical schemas and column sizes with the first migrations. Do not
-store data that a released feature does not use.
+Do not store data that a released feature does not use.
+
+## Database schemas
+
+Each group of records has its own PostgreSQL schema:
+
+- `accounts` holds accounts, sessions, consents and feature choices.
+- `operations` holds operation receipts, the audit log and erasure records.
+- `planning` holds sleep, routines, schedules and alarms.
+- `health` holds the profile, weights, targets and professional guidance.
+- `tracking` holds food, water, activity and supplement records.
+- `catalog` and `meals` hold recipes, foods and meal plans.
+- `pantry`, `retail` and `shopping` hold stock, prices and shopping lists.
+- `notifications` holds reminder settings, push tokens and push attempts.
+- `hangfire` belongs to the jobs worker and holds no account data.
 
 ## Record owners
 
@@ -26,7 +39,10 @@ store data that a released feature does not use.
 - **Retail and pantry.** Chain, store, price zone, product, barcode and pack,
   ingredient mapping, source grant and price observation. Pantry stock,
   quantity, unit and expiry, shopping list revision, item occurrence, trip,
-  substitution and actual spending.
+  substitution and actual spending. A list line records the replaced
+  ingredient, which values the user edited and how much of the need the user
+  gave up by lowering the amount. A list also records the needs that the user
+  removed.
 - **Operations.** Durable work intent, import attempt, operation receipt and
   minimum necessary audit event. Track failures with stable codes and
   redacted diagnostics.
