@@ -14,7 +14,6 @@
   <data name="KeptTitle" xml:space="preserve"><value>Wat overblijft na een verwijdering</value></data>
   <data name="KeptRecord" xml:space="preserve"><value>Veyra registreert de verwijdering met een intern accountnummer en het tijdstip. Daarmee wordt het account opnieuw verwijderd wanneer een back-up wordt teruggezet.</value></data>
   <data name="KeptServer" xml:space="preserve"><value>Back-ups op de server van vóór de verwijdering kunnen uw gegevens nog bevatten. Ze worden tot 30 dagen bewaard; de nieuwste blijft langer staan wanneer er geen nieuwere back-up kan worden gemaakt.</value></data>
-  <data name="KeptElsewhere" xml:space="preserve"><value>Versleutelde back-upkopieën bij een andere aanbieder kunnen uw gegevens nog bevatten tot ze vervallen.</value></data>
   <data name="ProblemCancelled" xml:space="preserve"><value>U hebt geannuleerd. Er is niets verwijderd. Meld u op een gedeelde computer nu af bij Google.</value></data>
   <data name="ProblemSignIn" xml:space="preserve"><value>Het aanmelden bij Google is niet voltooid. Er is niets verwijderd. U kunt het opnieuw proberen.</value></data>
   <data name="ProblemExpired" xml:space="preserve"><value>Die bevestiging kan niet meer worden gebruikt. Ze is na vijf minuten verlopen of al gebruikt. Weet u niet zeker of het account is verwijderd, begin dan opnieuw: twee keer verwijderen kan geen kwaad.</value></data>

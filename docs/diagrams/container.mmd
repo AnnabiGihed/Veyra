@@ -1,7 +1,7 @@
 flowchart LR
   mobile[Android app<br/>MAUI Hybrid and Radzen]
   staff([👤 Staff])
-  storage[(Encrypted backups<br/>with another provider)]
+  storage[(Optional encrypted backups<br/>with another provider)]
   proxy[Shared Caddy reverse proxy]
   subgraph eu[Veyra on the shared EU OVH VPS]
     web[Admin web and public deletion page]
@@ -16,7 +16,7 @@ flowchart LR
   web -->|Authorized application operations| api
   api -->|Reads and writes| database
   jobs -->|Processes durable work| database
-  database -->|Encrypted database copies| storage
+  database -->|Encrypted copies, when set up| storage
   classDef person fill:#fce5cd,stroke:#b45f06,stroke-width:1px,color:#000
   classDef system fill:#cfe2f3,stroke:#2c5aa0,stroke-width:2px,color:#000
   classDef internal fill:#cfe2f3,stroke:#2c5aa0,stroke-width:1px,color:#000

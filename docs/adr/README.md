@@ -27,6 +27,7 @@ The implementation checks in the design documentation still apply.
 | [0018][adr-0018] | Resolve clock changes for wake times | Proposed |
 | [0019][adr-0019] | Publish on the shared server through GitHub Actions | Proposed |
 | [0020][adr-0020] | Delete accounts from the web with a single-purpose Google check | Proposed |
+| [0021][adr-0021] | Release publicly without off-server backups | Proposed |
 
 [adr-0001]: 0001-modular-monolith-and-pivot.md
 [adr-0002]: 0002-postgresql-and-relational-read-models.md
@@ -48,3 +49,4 @@ The implementation checks in the design documentation still apply.
 [adr-0018]: 0018-resolve-clock-changes-for-wake-times.md
 [adr-0019]: 0019-publish-on-the-shared-server-through-github-actions.md
 [adr-0020]: 0020-delete-accounts-from-the-web.md
+[adr-0021]: 0021-release-publicly-without-off-server-backups.md

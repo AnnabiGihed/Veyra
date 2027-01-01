@@ -54,7 +54,9 @@ options, consequences and remaining verification for each decision.
 - One scheduled worker performs durable imports and processes pending work.
   PostgreSQL stores authoritative state and transactional work metadata.
 - Deploy to an EU OVH VPS. Publish the proxy, keep internal host and storage
-  boundaries private, and store encrypted backups off the VPS.
+  boundaries private, and dump the database on the server. Encrypted copies
+  off the VPS are optional
+  ([ADR-0021](../adr/0021-release-publicly-without-off-server-backups.md)).
 
 See the [container diagram](../diagrams/container.mmd) and the
 [operations guide](../how-to/deploy-and-recover.md).
@@ -100,7 +102,7 @@ permissions, native alarms, caches and offline synchronization.
 
 ## Infrastructure footprint and platform dependencies
 
-Confirm OVH region and size, DNS and TLS, encrypted off-VPS backups, Google
+Confirm OVH region and size, DNS and TLS, optional off-VPS backups, Google
 Android and web clients and signed app identities, FCM, and Android signing.
 Prove Health Connect and Radzen Hybrid compatibility, exact alarm behavior,
 and package licensing and restore before adoption. Verify the approved feed

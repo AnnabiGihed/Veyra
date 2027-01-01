@@ -15,7 +15,8 @@
 #                                      and runs the release's sql/restore-checks.sql and sql/recovery-reapply.sql
 #                                      (rolled back) on it
 #   veyra-backup drill-passed <object> records that the owner restored that off-server object with the private key
-#   veyra-backup public-ready          exit 0 when a public release is allowed, 5 with the reasons when it is not
+#   veyra-backup public-ready          exit 0 when the off-server copies and the drill are recent, 5 with the reasons when
+#                                      they are not; it blocks no release (ADR-0021)
 #   veyra-backup status                prints the age of each copy and `public-ready: yes` or `no` with the reasons
 # The settings are files in secrets/backup/: age_recipient (public key; the private key is never on this server),
 # s3_url (https://<endpoint>/<bucket>), s3_region, s3_access_key_id and s3_secret_access_key. While they are empty the
@@ -313,7 +314,7 @@ public_findings() {
 	age_finding "the last off-server restore drill" drill_passed_at "$MAX_DRILL_AGE_SECONDS"
 }
 
-# The answer the release pipeline relies on: the exit code, never a line of text.
+# The answer is the exit code, never a line of text.
 public_ready() {
 	local findings
 	findings=$(public_findings) || fail "the findings cannot be computed"

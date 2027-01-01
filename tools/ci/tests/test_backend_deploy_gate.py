@@ -23,10 +23,7 @@ FAKE_GH = """#!/usr/bin/env bash
 if [[ "$1" == "release" ]]; then cat "$FAKE_DIR/tags"; exit 0; fi
 left="$(cat "$FAKE_DIR/failures" 2>/dev/null || echo 0)"
 if [[ "$left" -gt 0 ]]; then echo $((left - 1)) > "$FAKE_DIR/failures"; exit 1; fi
-if [[ "$2" == *"/jobs"* ]]; then
-  if [[ "$*" == *"Public release checks"* ]]; then cat "$FAKE_DIR/public"; else cat "$FAKE_DIR/job"; fi
-  exit 0
-fi
+if [[ "$2" == *"/jobs"* ]]; then cat "$FAKE_DIR/job"; exit 0; fi
 n="$(cat "$FAKE_DIR/calls" 2>/dev/null || echo 0)"
 total="$(wc -l < "$FAKE_DIR/runs")"
 n=$((n + 1)); echo "$n" > "$FAKE_DIR/calls"
@@ -52,12 +49,10 @@ class BackendDeployGateTests(unittest.TestCase):
 
     def run_gate(
         self, runs: list[str], job: str = "success", tags: str = "v1.0.5\n", failures: int = 0,
-        channel: str = "", public: str = "none",
     ) -> subprocess.CompletedProcess[str]:
         """Runs the gate with the given sequence of run lines, deploy conclusion and existing release tags."""
         (self.dir / "runs").write_text("".join(f"{line}\n" for line in runs), newline="\n")
         (self.dir / "job").write_text(f"{job}\n", newline="\n")
-        (self.dir / "public").write_text(f"{public}\n", newline="\n")
         (self.dir / "tags").write_text(tags, newline="\n")
         (self.dir / "failures").write_text(f"{failures}\n", newline="\n")
         env = dict(
@@ -72,7 +67,6 @@ class BackendDeployGateTests(unittest.TestCase):
             BUDGET_SECONDS="3",
             POLL_SECONDS="0",
             RETRY_SECONDS="0",
-            RELEASE_CHANNEL=channel,
         )
         return subprocess.run([BASH, SCRIPT.as_posix()], capture_output=True, text=True, check=False, env=env)
 
@@ -137,15 +131,6 @@ class BackendDeployGateTests(unittest.TestCase):
         """A tag number with a leading zero is not read as octal."""
         result = self.run_gate(["7 completed success"], tags="v1.0.08\n")
         self.assertEqual(result.returncode, 0, result.stderr)
-
-    def test_the_public_channel_needs_the_public_release_checks(self) -> None:
-        """A public release needs both jobs; the private test channel needs only the deploy."""
-        for channel, public, passes in (("public", "success", True), ("public", "skipped", False),
-                                        ("public", "failure", False), ("preview", "none", True), ("private-test", "none", True)):
-            with self.subTest(channel=channel, public=public):
-                (self.dir / "calls").unlink(missing_ok=True)
-                result = self.run_gate(["7 completed success"], channel=channel, public=public)
-                self.assertEqual(result.returncode == 0, passes, result.stderr)
 
     def test_refuses_when_a_newer_release_exists(self) -> None:
         """An older run never replaces a newer release."""

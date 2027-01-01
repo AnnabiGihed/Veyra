@@ -71,7 +71,8 @@ The first release. The builds of this version are numbered from 1.0.1.
   after the server runs the same commit. `VEYRA_RELEASE_CHANNEL` decides
   whether the release is a draft, a visible pre-release (`preview`) or the
   latest release (`public`).
-- Back up the database, encrypted, to storage outside the server.
+- Dump the database on the server twice a day. Encrypted copies to storage
+  outside the server are optional, and a public release does not need them.
 - Publish the generated API contract at `docs/api/openapi.json`. A test fails
   when it differs from the served contract.
 - Manage the catalogue, stores, prices, imports and the audit log in the admin

@@ -7,8 +7,8 @@ name: Android APK
 #   release  only on a push to main, and only after the server runs the same commit, so that a new app never meets an old
 #            server. When the deploy was refused, re-run the deploy job of backend.yml first, then the release job.
 # The repository variable VEYRA_RELEASE_CHANNEL chooses the channel (ADR-0019): `preview` publishes a pre-release, which
-# everyone can download; `public` publishes the latest release, and only after the job "Public release checks" of
-# backend.yml succeeded for the same commit; anything else creates a draft release, which only maintainers see.
+# everyone can download; `public` publishes the latest release; anything else creates a draft release, which only
+# maintainers see.
 # Anyone signed in to GitHub can download the artifacts of a public repository, so the APK with the release key travels
 # between the two jobs encrypted with the secret APK_ARTIFACT_PASSPHRASE.
 # The version code is the run number. Keep the name of this file: a renamed workflow counts from 1 again.
@@ -197,7 +197,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN_NUMBER: ${{ github.run_number }}
           COMMIT: ${{ github.sha }}
-          RELEASE_CHANNEL: ${{ vars.VEYRA_RELEASE_CHANNEL }}
         run: bash tools/ci/backend-deploy-gate.sh
 
       - name: Publish as a GitHub Release

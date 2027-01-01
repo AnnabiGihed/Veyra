@@ -1,4 +1,4 @@
-"""Tests of tools/ci/server-command.sh and public-ready.sh with a fake ssh.
+"""Tests of tools/ci/server-command.sh with a fake ssh.
 
 Run: python -m unittest discover -s tools/ci/tests -v
 Needs bash (the CI runner has it; on Windows, Git Bash).
@@ -58,20 +58,11 @@ class ServerCommandTests(unittest.TestCase):
         self.assertNotIn("private-key-text", arguments)
 
     def test_refuses_another_command_or_a_missing_key_without_connecting(self) -> None:
-        for arguments, key in ((("rollback",), "k"), (("status; id",), "k"), (("deploy", "main"), "k"), (("status",), "")):
+        for arguments, key in ((("rollback",), "k"), (("public-ready",), "k"), (("status; id",), "k"), (("deploy", "main"), "k"), (("status",), "")):
             with self.subTest(arguments=arguments):
                 result = self.run_script("server-command.sh", *arguments, key=key)
                 self.assertEqual(result.returncode, 64)
                 self.assertFalse((self.folder / "arguments").exists())
-
-    def test_public_ready_is_decided_by_the_exit_code_not_by_text(self) -> None:
-        for answer, code, expected in (("public-ready: yes\n", 0, 0), ("public-ready: no\n", 5, 1),
-                                       ("jobs: x\npublic-ready: yes\n", 5, 1), ("public-ready: yes\n", 2, 1),
-                                       ("public-ready: yes\n", 1, 1)):
-            with self.subTest(answer=answer, code=code):
-                result = self.run_script("public-ready.sh", answer=answer, code=code)
-                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
-        self.assertIn("veyra-deploy@server.invalid public-ready", (self.folder / "arguments").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

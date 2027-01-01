@@ -7,10 +7,7 @@
 #      none exists, polls while it is queued, in progress or waiting, then passes only when its job "Deploy to the server"
 #      concluded success. A skipped, cancelled or failed deploy, a missing run and a timeout all fail.
 #
-# With RELEASE_CHANNEL=public, the job "Public release checks" of the same run must have succeeded too.
-#
 # Usage: backend-deploy-gate.sh
-#   optional RELEASE_CHANNEL (only `public` needs the public release checks)
 #   needs GH_TOKEN, GH_REPO, COMMIT and RUN_NUMBER; the GitHub CLI; the token needs actions: read
 #   optional GRACE_SECONDS (300), BUDGET_SECONDS (2400), POLL_SECONDS (30) and RETRY_SECONDS (5); the time the gh calls
 #   take counts in the two budgets
@@ -23,7 +20,6 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/common.sh"
 
 DEPLOY_JOB="Deploy to the server"
-PUBLIC_JOB="Public release checks"
 RETRY_HINT="When the server refused the deploy because its nightly jobs run, re-run the backend deploy job afterwards, then this job."
 
 [[ -n "${GH_TOKEN:-}" ]] || fail "GH_TOKEN must be set." 2
@@ -115,11 +111,5 @@ if [[ "$deploy" == "cancelled" || "$run_conclusion" == "cancelled" ]]; then
 fi
 if [[ "$deploy" != "success" ]]; then
   fail "The job '${DEPLOY_JOB}' of backend run $run_id ended '${deploy}' (run conclusion '${run_conclusion}'), so the server does not run ${COMMIT}. $RETRY_HINT"
-fi
-if [[ "${RELEASE_CHANNEL:-}" == "public" ]]; then
-  checks="$(job_conclusion "$run_id" "$PUBLIC_JOB")"
-  if [[ "$checks" != "success" ]]; then
-    fail "The job '${PUBLIC_JOB}' of backend run $run_id ended '${checks}', so this commit may not be released publicly. Make the server report public-ready: yes, then re-run that job and this one."
-  fi
 fi
 echo "The server runs ${COMMIT} (backend run $run_id); the release may proceed."

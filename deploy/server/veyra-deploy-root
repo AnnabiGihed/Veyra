@@ -8,7 +8,7 @@
 #   veyra-deploy-root start             starts the hosts of the current release, with the same checks and lock; for root
 #                                       on the server only, the forced SSH command does not accept it
 #   veyra-deploy-root status
-#   veyra-deploy-root public-ready      exit 0 when the off-server copies allow a public release, 5 when they do not
+#   veyra-deploy-root public-ready      exit 0 when the off-server copies and the drill are recent, 5 when not
 #
 # A deployment, under a lock so that two never overlap:
 #   1. refuses between 02:00 and 05:30 Brussels time unless `force` (the jobs of Veyra and of the server run then);
