@@ -1,0 +1,22 @@
+@page "/sleep/log"
+@inherits ScreenBase<SleepLogViewModel>
+
+<ScreenFrame Model="Model" Title="@T("SleepLog.Title")" EmptyText="@T("SleepLog.Empty")" AlwaysShowContent="true">
+	@if (Model.Week is { } comparison)
+	{
+		<p>@F("SleepLog.ThisWeek", comparison.Week.NightsLogged, Minutes(comparison.Week.AverageActualMinutes), Minutes(comparison.Week.AveragePlannedMinutes))</p>
+		<p>@F("SleepLog.LastWeek", comparison.PreviousWeek.NightsLogged, Minutes(comparison.PreviousWeek.AverageActualMinutes), Minutes(comparison.PreviousWeek.AveragePlannedMinutes))</p>
+	}
+	@foreach (var log in Model.Logs)
+	{
+		<div class="vy-row" @key="log.Id">
+			<span>@Day(log.Date): @F("Common.Minutes", log.DurationMinutes), @N(log.Source)</span>
+			<RadzenButton Text="@T("Common.Remove")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(log.Id, Cancel)" />
+		</div>
+	}
+	<label class="vy-field">@T("SleepLog.WakeDate")<input type="date" @bind="Model.WakeDate" /></label>
+	<label class="vy-field">@T("SleepLog.Bedtime")<input type="time" @bind="Model.BedTime" /></label>
+	<label class="vy-field">@T("SleepLog.WakeTime")<input type="time" @bind="Model.WakeTime" /></label>
+	<label class="vy-field">@T("SleepLog.Quality")<input type="number" min="1" max="5" @bind="Model.Quality" /></label>
+	<RadzenButton class="vy-add" Text="@T("Common.Add")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.AddAsync(Cancel)" />
+</ScreenFrame>

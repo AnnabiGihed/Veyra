@@ -1,0 +1,48 @@
+<section class="vy-screen" aria-busy="@(Model.State == ScreenState.Loading)">
+	<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H1">@Title</RadzenText>
+	@if (Model.IsDemo)
+	{
+		<RadzenAlert AlertStyle="AlertStyle.Info" Shade="Shade.Lighter" AllowClose="false">@Words["Demo.Banner"]</RadzenAlert>
+	}
+	@if (Model.IsStale)
+	{
+		<RadzenAlert AlertStyle="AlertStyle.Warning" Shade="Shade.Lighter" AllowClose="false">@Words["Common.Stale"]</RadzenAlert>
+	}
+	@if (Model.Message is not null && Model.State != ScreenState.Failed)
+	{
+		<div role="@(Model.IsProblem ? "alert" : "status")">
+			<RadzenAlert AlertStyle="@(Model.IsProblem ? AlertStyle.Danger : AlertStyle.Success)" Shade="Shade.Lighter" AllowClose="false">@Model.Message</RadzenAlert>
+		</div>
+	}
+	@switch (Model.State)
+	{
+		case ScreenState.Loading:
+			<p role="status">@Words["Common.Loading"]</p>
+			break;
+		case ScreenState.FeatureOff:
+			<p>@Words["Common.FeatureOff"]</p>
+			<RadzenLink Path="settings" Text="@Words["Nav.Settings"]" />
+			break;
+		case ScreenState.Failed:
+			<div role="alert">
+				<RadzenAlert AlertStyle="AlertStyle.Danger" Shade="Shade.Lighter" AllowClose="false">@Model.Message</RadzenAlert>
+			</div>
+			<RadzenButton Text="@Words["Common.Retry"]" Click="ReloadAsync" />
+			@if (ShowsContentOnFailure)
+			{
+				@ChildContent
+			}
+			break;
+		default:
+			@if (Model.State == ScreenState.Empty)
+			{
+				<p class="vy-empty">@EmptyText</p>
+				@Empty
+			}
+			@if (Model.State == ScreenState.Ready || AlwaysShowContent)
+			{
+				@ChildContent
+			}
+			break;
+	}
+</section>

@@ -1,0 +1,16 @@
+@inherits ScreenBase<SignInViewModel>
+
+@if (isSigningIn)
+{
+	<SignIn />
+}
+else
+{
+	<section class="vy-screen">
+		<RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1">Veyra</RadzenText>
+		<p>@T("Welcome.Intro")</p>
+		<RadzenButton class="vy-sign-in" Text="@T("Welcome.SignIn")" Click="() => isSigningIn = true" />
+		<RadzenButton class="vy-demo" Text="@T("Welcome.Demo")" ButtonStyle="ButtonStyle.Light" Click="Model.StartDemo" />
+		<p>@T("Welcome.DemoNote")</p>
+	</section>
+}

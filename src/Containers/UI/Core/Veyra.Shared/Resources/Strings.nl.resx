@@ -1,0 +1,772 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav.Label" xml:space="preserve"><value>Hoofdnavigatie</value></data>
+  <data name="Nav.Today" xml:space="preserve"><value>Vandaag</value></data>
+  <data name="Nav.Bar.Sleep" xml:space="preserve"><value>Slaap</value></data>
+  <data name="Nav.More" xml:space="preserve"><value>Meer</value></data>
+  <data name="Today.Completed" xml:space="preserve"><value>Voltooid</value></data>
+  <data name="Shopping.BoughtAnyway" xml:space="preserve"><value>Toch gekocht: {0}</value></data>
+  <data name="Health.LastWeight" xml:space="preserve"><value>Laatst gemeten: {0} kg op {1}.</value></data>
+  <data name="Nav.Sleep" xml:space="preserve"><value>Slaap en routines</value></data>
+  <data name="Nav.Alarms" xml:space="preserve"><value>Wekkers</value></data>
+  <data name="Nav.Water" xml:space="preserve"><value>Water</value></data>
+  <data name="Nav.Meals" xml:space="preserve"><value>Maaltijden</value></data>
+  <data name="Nav.Food" xml:space="preserve"><value>Voedingsdagboek</value></data>
+  <data name="Nav.Shopping" xml:space="preserve"><value>Boodschappen</value></data>
+  <data name="Nav.Pantry" xml:space="preserve"><value>Voorraad</value></data>
+  <data name="Nav.Health" xml:space="preserve"><value>Gezondheid</value></data>
+  <data name="Nav.Activity" xml:space="preserve"><value>Beweging</value></data>
+  <data name="Nav.Supplements" xml:space="preserve"><value>Supplementen en medicijnen</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Instellingen</value></data>
+  <data name="Common.Loading" xml:space="preserve"><value>Laden</value></data>
+  <data name="Common.Retry" xml:space="preserve"><value>Opnieuw proberen</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Vernieuwen</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Opslaan</value></data>
+  <data name="Common.Confirm" xml:space="preserve"><value>Bevestigen</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="Common.Add" xml:space="preserve"><value>Toevoegen</value></data>
+  <data name="Common.Remove" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="Common.Name" xml:space="preserve"><value>Naam</value></data>
+  <data name="Common.NameMissing" xml:space="preserve"><value>Vul een naam in.</value></data>
+  <data name="Common.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Common.Pending" xml:space="preserve"><value>In wachtrij</value></data>
+  <data name="Common.Stale" xml:space="preserve"><value>U ziet een bewaarde kopie. De server antwoordde niet.</value></data>
+  <data name="Common.FeatureOff" xml:space="preserve"><value>Deze functie staat uit.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Plan slaap, routines, maaltijden en boodschappen op één plek.</value></data>
+  <data name="Welcome.SignIn" xml:space="preserve"><value>Aanmelden</value></data>
+  <data name="Welcome.Demo" xml:space="preserve"><value>De demo bekijken</value></data>
+  <data name="Welcome.DemoNote" xml:space="preserve"><value>De demo gebruikt verzonnen gegevens, werkt offline en vraagt geen toestemmingen.</value></data>
+  <data name="SignIn.Title" xml:space="preserve"><value>Aanmelden</value></data>
+  <data name="SignIn.Google" xml:space="preserve"><value>Aanmelden met Google</value></data>
+  <data name="SignIn.Ended" xml:space="preserve"><value>Uw sessie is verlopen. Meld u opnieuw aan met hetzelfde account om te verzenden wat nog wacht.</value></data>
+  <data name="SignIn.NotConfigured" xml:space="preserve"><value>Aanmelden is niet ingesteld in deze versie van de app.</value></data>
+  <data name="SignIn.Cancelled" xml:space="preserve"><value>Aanmelden geannuleerd.</value></data>
+  <data name="SignIn.Failed" xml:space="preserve"><value>Aanmelden is mislukt. Controleer de verbinding en probeer opnieuw.</value></data>
+  <data name="Onboarding.Title" xml:space="preserve"><value>Kies wat u wilt</value></data>
+  <data name="Onboarding.Intro" xml:space="preserve"><value>Alles staat uit tot u het kiest. U kunt dit overslaan en later in de instellingen aanpassen.</value></data>
+  <data name="Onboarding.Done" xml:space="preserve"><value>Doorgaan</value></data>
+  <data name="Privacy.Draft" xml:space="preserve"><value>Conceptteksten, nog niet juridisch nagekeken. Versie</value></data>
+  <data name="Privacy.Accept" xml:space="preserve"><value>Ik ga akkoord</value></data>
+  <data name="Privacy.Withdraw" xml:space="preserve"><value>Toestemming intrekken</value></data>
+  <data name="Privacy.UpdateApp" xml:space="preserve"><value>Werk de app bij om de huidige tekst te lezen voor u akkoord gaat.</value></data>
+  <data name="Privacy.NeedsConsent" xml:space="preserve"><value>toestemming nodig</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>Demo met verzonnen gegevens. Er kan niets worden gewijzigd.</value></data>
+  <data name="Demo.Leave" xml:space="preserve"><value>Demo verlaten</value></data>
+  <data name="Demo.Task.Stretch" xml:space="preserve"><value>Rekoefeningen</value></data>
+  <data name="Demo.Task.Lunchbox" xml:space="preserve"><value>Brooddoos klaarmaken</value></data>
+  <data name="Demo.Meal.Porridge" xml:space="preserve"><value>Havermoutpap met fruit</value></data>
+  <data name="Demo.Meal.Soup" xml:space="preserve"><value>Groentesoep met brood</value></data>
+  <data name="Demo.Meal.Stew" xml:space="preserve"><value>Stoofpot van kikkererwten</value></data>
+  <data name="Demo.Item.Oats" xml:space="preserve"><value>Havervlokken</value></data>
+  <data name="Demo.Item.Carrots" xml:space="preserve"><value>Wortelen</value></data>
+  <data name="Demo.Item.Milk" xml:space="preserve"><value>Melk</value></data>
+  <data name="Today.Empty" xml:space="preserve"><value>Er staat nog niets aan.</value></data>
+  <data name="Today.ChooseFeatures" xml:space="preserve"><value>Functies kiezen</value></data>
+  <data name="Today.NextReminder" xml:space="preserve"><value>Volgende herinnering: {0} om {1}</value></data>
+  <data name="Today.NextAlarm" xml:space="preserve"><value>Volgende wekker</value></data>
+  <data name="Today.NoAlarm" xml:space="preserve"><value>Geen wekker</value></data>
+  <data name="Today.Routines" xml:space="preserve"><value>Routines</value></data>
+  <data name="Today.NothingPlanned" xml:space="preserve"><value>Niets gepland.</value></data>
+  <data name="Today.Done" xml:space="preserve"><value>Gedaan</value></data>
+  <data name="Today.Undo" xml:space="preserve"><value>Ongedaan maken</value></data>
+  <data name="Today.OpenLines" xml:space="preserve"><value>nog {0} artikelen te kopen</value></data>
+  <data name="Sleep.Review" xml:space="preserve"><value>Bekijk het voorstel</value></data>
+  <data name="Sleep.Propose" xml:space="preserve"><value>Plan voorstellen</value></data>
+  <data name="Sleep.Wake" xml:space="preserve"><value>opstaan om {0}</value></data>
+  <data name="Sleep.AcceptConflicts" xml:space="preserve"><value>Ik aanvaard de getoonde conflicten</value></data>
+  <data name="Sleep.Confirmed" xml:space="preserve"><value>Het plan is bevestigd.</value></data>
+  <data name="Sleep.PlanRange" xml:space="preserve"><value>Van {0} tot {1}</value></data>
+  <data name="Sleep.Tasks" xml:space="preserve"><value>Routinetaken</value></data>
+  <data name="Sleep.Duration" xml:space="preserve"><value>Duur in minuten</value></data>
+  <data name="Sleep.Required" xml:space="preserve"><value>Verplicht</value></data>
+  <data name="Sleep.AddTask" xml:space="preserve"><value>Taak toevoegen</value></data>
+  <data name="Sleep.TaskNameMissing" xml:space="preserve"><value>Vul de naam van de taak in.</value></data>
+  <data name="Sleep.Profile" xml:space="preserve"><value>Werk en slaap</value></data>
+  <data name="Sleep.WorkStart" xml:space="preserve"><value>Begin van het werk</value></data>
+  <data name="Sleep.WorkEnd" xml:space="preserve"><value>Einde van het werk</value></data>
+  <data name="Sleep.CommuteMode" xml:space="preserve"><value>Woon-werkverkeer</value></data>
+  <data name="Sleep.Commute" xml:space="preserve"><value>Reistijd in minuten</value></data>
+  <data name="Sleep.ArrivalBuffer" xml:space="preserve"><value>Te vroeg aankomen (min)</value></data>
+  <data name="Sleep.Variability" xml:space="preserve"><value>Marge voor verkeer (min)</value></data>
+  <data name="Sleep.Need" xml:space="preserve"><value>Benodigde slaap (min)</value></data>
+  <data name="Sleep.Onset" xml:space="preserve"><value>Inslaaptijd (min)</value></data>
+  <data name="Sleep.WindDown" xml:space="preserve"><value>Afbouwtijd (min)</value></data>
+  <data name="Sleep.GetUp" xml:space="preserve"><value>Tijd om op te staan (min)</value></data>
+  <data name="Sleep.MorningBuffer" xml:space="preserve"><value>Ochtendmarge (min)</value></data>
+  <data name="Sleep.FreeDayWake" xml:space="preserve"><value>Opstaan op vrije dagen</value></data>
+  <data name="Sleep.EarliestWake" xml:space="preserve"><value>Vroegste opstaantijd</value></data>
+  <data name="Sleep.LatestBedtime" xml:space="preserve"><value>Laatste bedtijd</value></data>
+  <data name="Alarms.Empty" xml:space="preserve"><value>Geen wekker in de komende 14 dagen.</value></data>
+  <data name="Alarms.Off" xml:space="preserve"><value>Slaapplanning staat uit; er is geen wekker ingesteld.</value></data>
+  <data name="Alarms.NotificationsOff" xml:space="preserve"><value>Meldingen staan uit. Geen wekker kan u bereiken.</value></data>
+  <data name="Alarms.AllowNotifications" xml:space="preserve"><value>Meldingen toestaan</value></data>
+  <data name="Alarms.ExactOff" xml:space="preserve"><value>Exacte wekkers zijn niet toegestaan. U krijgt alleen een melding die te laat kan komen.</value></data>
+  <data name="Alarms.AllowExact" xml:space="preserve"><value>Exacte wekkers toestaan</value></data>
+  <data name="Alarms.AllowFullScreen" xml:space="preserve"><value>Wekker op vergrendelscherm toestaan</value></data>
+  <data name="Alarms.Test" xml:space="preserve"><value>Wekker testen over 10 seconden</value></data>
+  <data name="Alarms.TestScheduled" xml:space="preserve"><value>De testwekker gaat over 10 seconden.</value></data>
+  <data name="Alarms.TestRefused" xml:space="preserve"><value>Android heeft de testwekker niet toegestaan.</value></data>
+  <data name="Water.Empty" xml:space="preserve"><value>Nog geen informatie over water.</value></data>
+  <data name="Water.Progress" xml:space="preserve"><value>{0} van {1} ml</value></data>
+  <data name="Water.Amount" xml:space="preserve"><value>{0} ml</value></data>
+  <data name="Water.Custom" xml:space="preserve"><value>Andere hoeveelheid (ml)</value></data>
+  <data name="Water.Add" xml:space="preserve"><value>Water toevoegen</value></data>
+  <data name="Water.Week" xml:space="preserve"><value>Deze week</value></data>
+  <data name="Meals.Empty" xml:space="preserve"><value>Geen maaltijden voor deze week.</value></data>
+  <data name="Meals.Propose" xml:space="preserve"><value>Maaltijden voorstellen</value></data>
+  <data name="Meals.Recipe" xml:space="preserve"><value>Recept</value></data>
+  <data name="Meals.Swap" xml:space="preserve"><value>Wisselen</value></data>
+  <data name="Meals.SwapFor" xml:space="preserve"><value>{0} vervangen</value></data>
+  <data name="Meals.Lock" xml:space="preserve"><value>Vastzetten</value></data>
+  <data name="Meals.Unlock" xml:space="preserve"><value>Losmaken</value></data>
+  <data name="Food.Empty" xml:space="preserve"><value>Vandaag niets genoteerd.</value></data>
+  <data name="Food.Total" xml:space="preserve"><value>{0} kcal gegeten</value></data>
+  <data name="Food.Target" xml:space="preserve"><value>Doel: {0} kcal</value></data>
+  <data name="Food.Search" xml:space="preserve"><value>Voeding zoeken</value></data>
+  <data name="Food.Quantity" xml:space="preserve"><value>Hoeveelheid</value></data>
+  <data name="Shopping.Empty" xml:space="preserve"><value>Er staat geen boodschappenlijst open.</value></data>
+  <data name="Shopping.Create" xml:space="preserve"><value>Lijst voor deze week maken</value></data>
+  <data name="Shopping.Compare" xml:space="preserve"><value>Winkels vergelijken</value></data>
+  <data name="Shopping.NoCompleteBasket" xml:space="preserve"><value>Geen winkel heeft volledige, actuele prijzen voor het hele mandje.</value></data>
+  <data name="Shopping.Missing" xml:space="preserve"><value>({0} artikelen zonder prijs)</value></data>
+  <data name="Shopping.Paid" xml:space="preserve"><value>Betaald bedrag (EUR)</value></data>
+  <data name="Shopping.ToPantry" xml:space="preserve"><value>Aankopen aan de voorraad toevoegen</value></data>
+  <data name="Shopping.Complete" xml:space="preserve"><value>Boodschappen gedaan</value></data>
+  <data name="Shopping.Skip" xml:space="preserve"><value>Deze keer overslaan</value></data>
+  <data name="Pantry.Empty" xml:space="preserve"><value>Nog niets in de voorraad.</value></data>
+  <data name="Pantry.Expires" xml:space="preserve"><value>vervalt {0}</value></data>
+  <data name="Pantry.ExpiryDate" xml:space="preserve"><value>Houdbaarheidsdatum</value></data>
+  <data name="Pantry.Less" xml:space="preserve"><value>Eén minder</value></data>
+  <data name="Pantry.More" xml:space="preserve"><value>Eén meer</value></data>
+  <data name="Health.NoAdvice" xml:space="preserve"><value>Veyra geeft geen medisch advies. Raadpleeg een arts of diëtist.</value></data>
+  <data name="Health.NotReviewed" xml:space="preserve"><value>Niet nagekeken door een deskundige.</value></data>
+  <data name="Health.Targets" xml:space="preserve"><value>Dagdoelen</value></data>
+  <data name="Health.TargetValues" xml:space="preserve"><value>{0} kcal, {1} g eiwit, {2} ml water</value></data>
+  <data name="Health.NoTarget" xml:space="preserve"><value>Nog geen doel.</value></data>
+  <data name="Health.Propose" xml:space="preserve"><value>Doelen voorstellen</value></data>
+  <data name="Health.Bmi" xml:space="preserve"><value>Body-mass-index {0}: {1}</value></data>
+  <data name="Health.Profile" xml:space="preserve"><value>Uw gegevens</value></data>
+  <data name="Health.BirthDate" xml:space="preserve"><value>Geboortedatum</value></data>
+  <data name="Health.Formula" xml:space="preserve"><value>Referentie voor de formule</value></data>
+  <data name="Health.Height" xml:space="preserve"><value>Lengte (cm)</value></data>
+  <data name="Health.Activity" xml:space="preserve"><value>Activiteitsniveau</value></data>
+  <data name="Health.Concerns" xml:space="preserve"><value>Aandoeningen</value></data>
+  <data name="Health.Weight" xml:space="preserve"><value>Gewicht</value></data>
+  <data name="Health.WeightKg" xml:space="preserve"><value>Gewicht (kg)</value></data>
+  <data name="Health.LogWeight" xml:space="preserve"><value>Gewicht van vandaag noteren</value></data>
+  <data name="Health.Goal" xml:space="preserve"><value>Doel</value></data>
+  <data name="Health.GoalWeight" xml:space="preserve"><value>Streefgewicht (kg)</value></data>
+  <data name="Health.GoalDate" xml:space="preserve"><value>Streefdatum</value></data>
+  <data name="Activity.Empty" xml:space="preserve"><value>Vandaag geen beweging.</value></data>
+  <data name="Activity.Paused" xml:space="preserve"><value>Gepauzeerd: {0}</value></data>
+  <data name="Activity.Log" xml:space="preserve"><value>Noteren wat ik net deed</value></data>
+  <data name="Activity.Plan" xml:space="preserve"><value>Wekelijks inplannen</value></data>
+  <data name="Activity.Weekday" xml:space="preserve"><value>Weekdag</value></data>
+  <data name="Activity.Time" xml:space="preserve"><value>Tijdstip</value></data>
+  <data name="Supplements.Empty" xml:space="preserve"><value>Nog niets toegevoegd.</value></data>
+  <data name="Supplements.Dose" xml:space="preserve"><value>Dosis, zoals u is verteld</value></data>
+  <data name="Settings.Consents" xml:space="preserve"><value>Toestemmingen</value></data>
+  <data name="Settings.Features" xml:space="preserve"><value>Functies</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Taal</value></data>
+  <data name="Settings.Zone" xml:space="preserve"><value>Vaste tijdzone</value></data>
+  <data name="Settings.Notifications" xml:space="preserve"><value>Meldingen</value></data>
+  <data name="Settings.QuietFrom" xml:space="preserve"><value>Stil vanaf</value></data>
+  <data name="Settings.QuietTo" xml:space="preserve"><value>Stil tot</value></data>
+  <data name="Settings.Budget" xml:space="preserve"><value>Maximaal aantal herinneringen per dag</value></data>
+  <data name="Settings.AlarmsAndPermissions" xml:space="preserve"><value>Wekkers en toestemmingen</value></data>
+  <data name="Settings.Export" xml:space="preserve"><value>Mijn gegevens exporteren</value></data>
+  <data name="Settings.Exported" xml:space="preserve"><value>Uw gegevens zijn opgeslagen.</value></data>
+  <data name="Settings.SignOut" xml:space="preserve"><value>Afmelden</value></data>
+  <data name="Settings.Delete" xml:space="preserve"><value>Mijn account verwijderen</value></data>
+  <data name="Settings.SignOutQuestion" xml:space="preserve"><value>Afmelden op deze telefoon? Wekkers en herinneringen worden verwijderd.</value></data>
+  <data name="Settings.DeleteQuestion" xml:space="preserve"><value>Het account en alle gegevens verwijderen? Dit kan niet ongedaan worden gemaakt.</value></data>
+  <data name="Settings.Unsent" xml:space="preserve"><value>{0} acties zijn niet verzonden en gaan verloren.</value></data>
+  <data name="Settings.DeleteFailed" xml:space="preserve"><value>Het account is niet verwijderd. Controleer de verbinding en probeer opnieuw.</value></data>
+  <data name="Status.Offline" xml:space="preserve"><value>U bent offline.</value></data>
+  <data name="Status.Pending" xml:space="preserve"><value>{0} acties wachten op verzending</value></data>
+  <data name="Status.Send" xml:space="preserve"><value>Nu verzenden</value></data>
+  <data name="Status.Expiring" xml:space="preserve"><value>{0} acties vervallen binnen een dag</value></data>
+  <data name="Status.Damaged" xml:space="preserve"><value>De bewaarde acties waren onleesbaar en zijn verwijderd.</value></data>
+  <data name="Status.Discard" xml:space="preserve"><value>Weggooien</value></data>
+  <data name="Status.Refused" xml:space="preserve"><value>geweigerd ({0})</value></data>
+  <data name="Outbox.NearCapacity" xml:space="preserve"><value>Veel acties wachten. Maak snel verbinding; na 200 wordt niets meer aanvaard.</value></data>
+  <data name="Outbox.Full" xml:space="preserve"><value>Er wachten al 200 acties. Maak verbinding voor u meer toevoegt.</value></data>
+  <data name="Outbox.NotSignedIn" xml:space="preserve"><value>Meld u aan om dit te noteren.</value></data>
+  <data name="Outbox.NotStored" xml:space="preserve"><value>De telefoon kon dit niet opslaan. Maak ruimte vrij.</value></data>
+  <data name="Food.Quick" xml:space="preserve"><value>Snel invoeren</value></data>
+  <data name="Food.Kcal" xml:space="preserve"><value>Energie (kcal)</value></data>
+  <data name="Food.QuickMissing" xml:space="preserve"><value>Vul een naam en de energie in.</value></data>
+  <data name="Sleep.Suggestion" xml:space="preserve"><value>Mogelijk: {0} ({1} min)</value></data>
+  <data name="Settings.ImportHealth" xml:space="preserve"><value>Importeren uit Health Connect</value></data>
+  <data name="Settings.HealthDenied" xml:space="preserve"><value>Toegang tot Health Connect is niet verleend.</value></data>
+  <data name="Settings.HealthUnreadable" xml:space="preserve"><value>Health Connect kon niet worden gelezen, dus er is niets geïmporteerd. Dat betekent niet dat er geen gegevens zijn. Probeer later opnieuw.</value></data>
+  <data name="Common.ResetPhone" xml:space="preserve"><value>Veyra op deze telefoon wissen</value></data>
+  <data name="Common.ResetConfirm" xml:space="preserve"><value>Nog niet verzonden acties gaan verloren. Wekkers en herinneringen op deze telefoon worden verwijderd. Uw gegevens op de server blijven. U moet opnieuw aanmelden.</value></data>
+  <data name="Common.ResetFailed" xml:space="preserve"><value>Het wissen is niet voltooid. U kunt het veilig opnieuw proberen.</value></data>
+  <data name="Common.FillIn" xml:space="preserve"><value>Vul eerst de lege velden in. Er is niets opgeslagen.</value></data>
+  <data name="Common.NotANumber" xml:space="preserve"><value>Dit is geen getal dat hier gebruikt kan worden. Het wordt niet opgeslagen.</value></data>
+  <data name="Common.ResetNow" xml:space="preserve"><value>Ja, deze telefoon wissen</value></data>
+  <data name="Common.StorageUnreadable" xml:space="preserve"><value>De beveiligde opslag van deze telefoon kan nu niet worden gelezen. U bent niet afgemeld en er wordt niets verwijderd.</value></data>
+  <data name="Settings.HealthImported" xml:space="preserve"><value>De gegevens zijn verzonden.</value></data>
+  <data name="Settings.ImportedCount" xml:space="preserve"><value>{0} nieuwe gegevens</value></data>
+  <data name="Common.Edit" xml:space="preserve"><value>Wijzigen</value></data>
+  <data name="Common.None" xml:space="preserve"><value>Geen</value></data>
+  <data name="Routines.Empty" xml:space="preserve"><value>Nog geen taken.</value></data>
+  <data name="Routines.Optional" xml:space="preserve"><value>Optioneel</value></data>
+  <data name="Routines.MoveUp" xml:space="preserve"><value>Eerder plaatsen</value></data>
+  <data name="Routines.MoveDown" xml:space="preserve"><value>Later plaatsen</value></data>
+  <data name="Routines.EditTask" xml:space="preserve"><value>Taak wijzigen</value></data>
+  <data name="Routines.Category" xml:space="preserve"><value>Categorie</value></data>
+  <data name="Routines.Placement" xml:space="preserve"><value>Dagdeel</value></data>
+  <data name="Routines.Days" xml:space="preserve"><value>Weekdagen</value></data>
+  <data name="Routines.After" xml:space="preserve"><value>Na de taak</value></data>
+  <data name="Routines.DaysMissing" xml:space="preserve"><value>Kies minstens één dag.</value></data>
+  <data name="Checklist.Title" xml:space="preserve"><value>Checklist van vandaag</value></data>
+  <data name="Checklist.Empty" xml:space="preserve"><value>Vandaag geen routine gepland.</value></data>
+  <data name="Checklist.MinutesLate" xml:space="preserve"><value>Minuten te laat</value></data>
+  <data name="Checklist.RunningLate" xml:space="preserve"><value>Ik loop achter</value></data>
+  <data name="Checklist.OnTime" xml:space="preserve"><value>U kunt nog op tijd komen.</value></data>
+  <data name="Checklist.NotOnTime" xml:space="preserve"><value>U komt waarschijnlijk te laat.</value></data>
+  <data name="Checklist.Arrival" xml:space="preserve"><value>Verwachte aankomst: {0}</value></data>
+  <data name="Checklist.Skip" xml:space="preserve"><value>Overslaan: {0}</value></data>
+  <data name="Checklist.LateNight" xml:space="preserve"><value>Ik ga laat slapen</value></data>
+  <data name="Checklist.NightResult" xml:space="preserve"><value>Wekker om {0}: {1} min slaap, {2} min minder dan gepland.</value></data>
+  <data name="SleepLog.Title" xml:space="preserve"><value>Slaaplogboek</value></data>
+  <data name="SleepLog.Empty" xml:space="preserve"><value>Nog geen nachten geregistreerd.</value></data>
+  <data name="SleepLog.ThisWeek" xml:space="preserve"><value>Deze week: {0} nachten, gemiddeld {1}, gepland {2}</value></data>
+  <data name="SleepLog.LastWeek" xml:space="preserve"><value>Vorige week: {0} nachten, gemiddeld {1}, gepland {2}</value></data>
+  <data name="SleepLog.WakeDate" xml:space="preserve"><value>Ochtend van</value></data>
+  <data name="SleepLog.Bedtime" xml:space="preserve"><value>Naar bed om</value></data>
+  <data name="SleepLog.WakeTime" xml:space="preserve"><value>Wakker om</value></data>
+  <data name="SleepLog.Quality" xml:space="preserve"><value>Kwaliteit (1 tot 5)</value></data>
+  <data name="SleepLog.Future" xml:space="preserve"><value>Een nacht kan niet in de toekomst eindigen.</value></data>
+  <data name="Overrides.Title" xml:space="preserve"><value>Afwijkende dagen en feestdagen</value></data>
+  <data name="Overrides.Empty" xml:space="preserve"><value>Geen afwijkende dagen gepland.</value></data>
+  <data name="Overrides.Date" xml:space="preserve"><value>Dag</value></data>
+  <data name="Overrides.Kind" xml:space="preserve"><value>Wat is anders</value></data>
+  <data name="Overrides.ExtraCommute" xml:space="preserve"><value>Extra reisminuten</value></data>
+  <data name="Overrides.Holidays" xml:space="preserve"><value>Feestdagen</value></data>
+  <data name="Overrides.ProposeAgain" xml:space="preserve"><value>Opgeslagen. Stel een nieuw schema voor om het toe te passen.</value></data>
+  <data name="Food.Protein" xml:space="preserve"><value>Eiwit: {0} g</value></data>
+  <data name="Food.Remaining" xml:space="preserve"><value>Nog over vandaag: {0} kcal</value></data>
+  <data name="Food.LowIntake" xml:space="preserve"><value>U hebt veel minder gegeten dan uw doel. Praat met een deskundige als dit aanhoudt.</value></data>
+  <data name="Food.CopyYesterday" xml:space="preserve"><value>Gisteren kopiëren</value></data>
+  <data name="Food.Copied" xml:space="preserve"><value>Gisteren is gekopieerd.</value></data>
+  <data name="Food.CopiedPartly" xml:space="preserve"><value>Gekopieerd; sommige items zijn niet meer beschikbaar.</value></data>
+  <data name="Food.Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Food.Week" xml:space="preserve"><value>Deze week</value></data>
+  <data name="Food.DayTotal" xml:space="preserve"><value>{0} kcal, {1} g eiwit, {2} items</value></data>
+  <data name="Food.Average" xml:space="preserve"><value>Daggemiddelde: {0} kcal</value></data>
+  <data name="Food.Change" xml:space="preserve"><value>Verschil met vorige week: {0} kcal</value></data>
+  <data name="Food.PerHundred" xml:space="preserve"><value>{0} kcal per 100 {1}</value></data>
+  <data name="Foods.Title" xml:space="preserve"><value>Mijn voedingsmiddelen</value></data>
+  <data name="Foods.Empty" xml:space="preserve"><value>U hebt nog geen eigen voedingsmiddelen.</value></data>
+  <data name="Foods.Add" xml:space="preserve"><value>Nieuw voedingsmiddel</value></data>
+  <data name="Foods.Change" xml:space="preserve"><value>Voedingsmiddel wijzigen</value></data>
+  <data name="Foods.Brand" xml:space="preserve"><value>Merk</value></data>
+  <data name="Foods.Barcode" xml:space="preserve"><value>Barcode</value></data>
+  <data name="Foods.Prefill" xml:space="preserve"><value>Invullen via barcode</value></data>
+  <data name="Foods.Unit" xml:space="preserve"><value>Gemeten in</value></data>
+  <data name="Foods.Serving" xml:space="preserve"><value>Eén portie</value></data>
+  <data name="Foods.Protein" xml:space="preserve"><value>Eiwit per 100</value></data>
+  <data name="Foods.Carbohydrate" xml:space="preserve"><value>Koolhydraten per 100</value></data>
+  <data name="Foods.Fat" xml:space="preserve"><value>Vet per 100</value></data>
+  <data name="Foods.Allergens" xml:space="preserve"><value>Allergenen</value></data>
+  <data name="Recipes.Title" xml:space="preserve"><value>Mijn recepten</value></data>
+  <data name="Recipes.Empty" xml:space="preserve"><value>U hebt nog geen eigen recepten.</value></data>
+  <data name="Recipes.Meal" xml:space="preserve"><value>Maaltijd</value></data>
+  <data name="Recipes.Log" xml:space="preserve"><value>Een portie noteren</value></data>
+  <data name="Recipes.Logged" xml:space="preserve"><value>De portie is genoteerd.</value></data>
+  <data name="Recipes.Add" xml:space="preserve"><value>Nieuw recept</value></data>
+  <data name="Recipes.Change" xml:space="preserve"><value>Recept wijzigen</value></data>
+  <data name="Recipes.Cuisine" xml:space="preserve"><value>Keuken</value></data>
+  <data name="Recipes.Servings" xml:space="preserve"><value>Porties</value></data>
+  <data name="Recipes.MealKinds" xml:space="preserve"><value>Past bij</value></data>
+  <data name="Recipes.Ingredient" xml:space="preserve"><value>Ingrediënt</value></data>
+  <data name="Recipes.NoIngredient" xml:space="preserve"><value>Voeg minstens één ingrediënt toe.</value></data>
+  <data name="Recipes.Steps" xml:space="preserve"><value>Stappen, één per regel</value></data>
+  <data name="Recipes.Prep" xml:space="preserve"><value>Voorbereiding in minuten</value></data>
+  <data name="Recipes.Active" xml:space="preserve"><value>Actieve kooktijd in minuten</value></data>
+  <data name="Recipes.Passive" xml:space="preserve"><value>Passieve kooktijd in minuten</value></data>
+  <data name="Recipes.Cleaning" xml:space="preserve"><value>Opruimtijd in minuten</value></data>
+  <data name="Recipes.Equipment" xml:space="preserve"><value>Keukengerei</value></data>
+  <data name="Meals.Times" xml:space="preserve"><value>Voorbereiding {0}, koken {1} + {2} zonder toezicht, opruimen {3} min</value></data>
+  <data name="Meals.Allergens" xml:space="preserve"><value>Allergenen: {0}</value></data>
+  <data name="Meals.OrElse" xml:space="preserve"><value>of: {0}</value></data>
+  <data name="Meals.DoNotHave" xml:space="preserve"><value>Niet verkrijgbaar</value></data>
+  <data name="Meals.Keeps" xml:space="preserve"><value>{0}: {1} dagen houdbaar</value></data>
+  <data name="Meals.Leftover" xml:space="preserve"><value>Restjes</value></data>
+  <data name="Meals.LeftoverFrom" xml:space="preserve"><value>Restjes van {0}</value></data>
+  <data name="Meals.CookExtra" xml:space="preserve"><value>Kook {0} porties; {1} voor deze maaltijd.</value></data>
+  <data name="Meals.Substituted" xml:space="preserve"><value>{0} vervangen door {1}</value></data>
+  <data name="Meals.Omitted" xml:space="preserve"><value>Weggelaten: {0}</value></data>
+  <data name="Meals.Replace" xml:space="preserve"><value>Kies een andere maaltijd: {0}</value></data>
+  <data name="Meals.EatOut" xml:space="preserve"><value>Ik eet buiten</value></data>
+  <data name="Meals.SkipMeal" xml:space="preserve"><value>Overslaan</value></data>
+  <data name="Meals.CookAgain" xml:space="preserve"><value>Toch koken</value></data>
+  <data name="Meals.Batch" xml:space="preserve"><value>In één keer koken</value></data>
+  <data name="Meals.BatchSession" xml:space="preserve"><value>{0}: {1} recepten, {2} min actief, {3} min zonder toezicht, {4} min opruimen</value></data>
+  <data name="Meals.Unavailable" xml:space="preserve"><value>Voor u niet verkrijgbaar</value></data>
+  <data name="Meals.UnknownIngredient" xml:space="preserve"><value>Een gemarkeerd ingrediënt</value></data>
+  <data name="Meals.HaveAgain" xml:space="preserve"><value>Weer verkrijgbaar</value></data>
+  <data name="Meals.Revised" xml:space="preserve"><value>De maaltijden zijn aangepast.</value></data>
+  <data name="Activity.Resume" xml:space="preserve"><value>Hervatten</value></data>
+  <data name="Activity.Today" xml:space="preserve"><value>Vandaag gepland</value></data>
+  <data name="Activity.Estimate" xml:space="preserve"><value>ongeveer {0} kcal</value></data>
+  <data name="Activity.Steps" xml:space="preserve"><value>{0} stappen</value></data>
+  <data name="Activity.Indoors" xml:space="preserve"><value>Liever binnen: {0}</value></data>
+  <data name="Activity.Reschedule" xml:space="preserve"><value>U hebt {0} gemist. U kunt het op {1} doen.</value></data>
+  <data name="Activity.Kind" xml:space="preserve"><value>Activiteit</value></data>
+  <data name="Activity.Week" xml:space="preserve"><value>Weekschema</value></data>
+  <data name="Activity.When" xml:space="preserve"><value>Wanneer</value></data>
+  <data name="Activity.Preparation" xml:space="preserve"><value>Voorbereiding in minuten</value></data>
+  <data name="Activity.Travel" xml:space="preserve"><value>Reisminuten</value></data>
+  <data name="Activity.Outdoor" xml:space="preserve"><value>Buiten</value></data>
+  <data name="Activity.Alternative" xml:space="preserve"><value>Bij slecht weer</value></data>
+  <data name="Activity.PauseTitle" xml:space="preserve"><value>Even stoppen</value></data>
+  <data name="Activity.PauseReason" xml:space="preserve"><value>Waarom</value></data>
+  <data name="Activity.Until" xml:space="preserve"><value>Tot (optioneel)</value></data>
+  <data name="Activity.Pause" xml:space="preserve"><value>Pauzeren</value></data>
+  <data name="Activity.Weather" xml:space="preserve"><value>{0} °C, {1} % kans op regen</value></data>
+  <data name="Health.Suggestion" xml:space="preserve"><value>Voorgestelde nieuwe doelen: {0}</value></data>
+  <data name="Health.SuggestionConfirm" xml:space="preserve"><value>Er verandert niets tot u nieuwe doelen vraagt en bevestigt.</value></data>
+  <data name="Health.Trend" xml:space="preserve"><value>Gewichtstrend: {0} kg</value></data>
+  <data name="Health.WeighInReminder" xml:space="preserve"><value>Herinner mij aan wegen</value></data>
+  <data name="Health.Progress" xml:space="preserve"><value>{0}% van uw doel bereikt</value></data>
+  <data name="CheckIns.Title" xml:space="preserve"><value>Gezondheidscheck-ins</value></data>
+  <data name="CheckIns.Empty" xml:space="preserve"><value>Check-ins zijn niet ingesteld.</value></data>
+  <data name="CheckIns.Due" xml:space="preserve"><value>Een check-in is nodig.</value></data>
+  <data name="CheckIns.Planned" xml:space="preserve"><value>Bezoek gepland op {0}</value></data>
+  <data name="CheckIns.Preference" xml:space="preserve"><value>Wanneer inchecken</value></data>
+  <data name="CheckIns.Enabled" xml:space="preserve"><value>Check-ins aanbieden</value></data>
+  <data name="CheckIns.Interval" xml:space="preserve"><value>Om de hoeveel maanden</value></data>
+  <data name="CheckIns.Topics" xml:space="preserve"><value>Onderwerpen</value></data>
+  <data name="CheckIns.Answer" xml:space="preserve"><value>Een onderwerp beantwoorden</value></data>
+  <data name="CheckIns.Topic" xml:space="preserve"><value>Onderwerp</value></data>
+  <data name="CheckIns.Outcome" xml:space="preserve"><value>Uw antwoord</value></data>
+  <data name="CheckIns.Date" xml:space="preserve"><value>Geplande datum</value></data>
+  <data name="CheckIns.Notes" xml:space="preserve"><value>Voorbereidende notities, één per regel</value></data>
+  <data name="Guidance.Title" xml:space="preserve"><value>Deskundig advies</value></data>
+  <data name="Guidance.Empty" xml:space="preserve"><value>Nog geen advies genoteerd.</value></data>
+  <data name="Guidance.Suggest" xml:space="preserve"><value>Een erkende diëtist kan u adviseren. Noteer hier de praktische aanbevelingen.</value></data>
+  <data name="Guidance.Preview" xml:space="preserve"><value>Effect bekijken</value></data>
+  <data name="Guidance.Revise" xml:space="preserve"><value>Herzien</value></data>
+  <data name="Guidance.End" xml:space="preserve"><value>Beëindigen</value></data>
+  <data name="Guidance.Current" xml:space="preserve"><value>Nu: {0}</value></data>
+  <data name="Guidance.With" xml:space="preserve"><value>Met dit advies: {0}</value></data>
+  <data name="Guidance.MealsNote" xml:space="preserve"><value>Toepassen verandert ook welke maaltijden en boodschappen worden voorgesteld.</value></data>
+  <data name="Guidance.Apply" xml:space="preserve"><value>Toepassen</value></data>
+  <data name="Guidance.OutOfBounds" xml:space="preserve"><value>Deze grenzen vallen buiten wat de app veilig kan toepassen. Praat met uw deskundige.</value></data>
+  <data name="Guidance.Add" xml:space="preserve"><value>Nieuw advies</value></data>
+  <data name="Guidance.Kind" xml:space="preserve"><value>Van</value></data>
+  <data name="Guidance.ReceivedOn" xml:space="preserve"><value>Ontvangen op</value></data>
+  <data name="Guidance.MinKcal" xml:space="preserve"><value>Minimum kcal per dag</value></data>
+  <data name="Guidance.MaxKcal" xml:space="preserve"><value>Maximum kcal per dag</value></data>
+  <data name="Guidance.MinProtein" xml:space="preserve"><value>Minimum eiwit per dag (g)</value></data>
+  <data name="Guidance.MaxWater" xml:space="preserve"><value>Maximum water per dag (ml)</value></data>
+  <data name="Guidance.Avoid" xml:space="preserve"><value>Uit maaltijden laten</value></data>
+  <data name="Guidance.Note" xml:space="preserve"><value>Opmerking</value></data>
+  <data name="Shopping.Preferences" xml:space="preserve"><value>Boodschappenvoorkeuren</value></data>
+  <data name="Shopping.PreferencesSaved" xml:space="preserve"><value>De voorkeuren zijn opgeslagen.</value></data>
+  <data name="Shopping.Day" xml:space="preserve"><value>Vaste dag</value></data>
+  <data name="Shopping.Time" xml:space="preserve"><value>Vaste tijd</value></data>
+  <data name="Shopping.Stores" xml:space="preserve"><value>Winkels om te vergelijken</value></data>
+  <data name="Shopping.Channel" xml:space="preserve"><value>Hoe u winkelt</value></data>
+  <data name="Shopping.Evening" xml:space="preserve"><value>Avondoverzicht</value></data>
+  <data name="Shopping.EveningTime" xml:space="preserve"><value>Tijd van het overzicht</value></data>
+  <data name="Shopping.Nearby" xml:space="preserve"><value>Herinner mij bij de winkel</value></data>
+  <data name="Shopping.Spent" xml:space="preserve"><value>Uitgegeven: {0}</value></data>
+  <data name="Shopping.GoOn" xml:space="preserve"><value>Voorgesteld bezoek: {0} om {1}</value></data>
+  <data name="Shopping.FollowUp" xml:space="preserve"><value>Tweede kans: {0} om {1}</value></data>
+  <data name="Shopping.Packs" xml:space="preserve"><value>{0} × {1} {2}: {3}</value></data>
+  <data name="Shopping.LinePaid" xml:space="preserve"><value>Betaald (€)</value></data>
+  <data name="Shopping.RemoveLine" xml:space="preserve"><value>{0} verwijderen</value></data>
+  <data name="Shopping.PerPack" xml:space="preserve"><value>{0} per verpakking</value></data>
+  <data name="Shopping.PerUnit" xml:space="preserve"><value>{0} per {1}</value></data>
+  <data name="Shopping.Regenerate" xml:space="preserve"><value>Opnieuw opbouwen uit maaltijden en voorraad</value></data>
+  <data name="Shopping.AddLine" xml:space="preserve"><value>Zelf iets toevoegen</value></data>
+  <data name="Shopping.Fallbacks" xml:space="preserve"><value>Maaltijden die u in de plaats kunt koken</value></data>
+  <data name="Shopping.CookInstead" xml:space="preserve"><value>Kook {0} in de plaats</value></data>
+  <data name="Shopping.FallbackGone" xml:space="preserve"><value>Die maaltijd is niet meer gepland.</value></data>
+  <data name="Shopping.FallbackUsed" xml:space="preserve"><value>De maaltijd is aangepast.</value></data>
+  <data name="Pantry.Reason" xml:space="preserve"><value>Reden van de wijziging</value></data>
+  <data name="Pantry.Expired" xml:space="preserve"><value>Vervallen</value></data>
+  <data name="Pantry.ExpiresSoon" xml:space="preserve"><value>Snel gebruiken</value></data>
+  <data name="Pantry.LoadMore" xml:space="preserve"><value>Meer tonen</value></data>
+  <data name="Water.AmountsInvalid" xml:space="preserve"><value>Vul hoeveelheden in milliliter in, gescheiden door komma's.</value></data>
+  <data name="Water.Earlier" xml:space="preserve"><value>Vorige week</value></data>
+  <data name="Water.Later" xml:space="preserve"><value>Volgende week</value></data>
+  <data name="Water.Settings" xml:space="preserve"><value>Waterinstellingen</value></data>
+  <data name="Water.HotDay" xml:space="preserve"><value>Het is vandaag warm</value></data>
+  <data name="Water.OwnTarget" xml:space="preserve"><value>Mijn dagdoel (ml)</value></data>
+  <data name="Water.OwnTargetNote" xml:space="preserve"><value>Laat leeg voor het berekende doel. Alleen veilige waarden worden aanvaard.</value></data>
+  <data name="Water.QuickAmounts" xml:space="preserve"><value>Snelle hoeveelheden (ml)</value></data>
+  <data name="Water.Reminders" xml:space="preserve"><value>Waterherinneringen</value></data>
+  <data name="Water.From" xml:space="preserve"><value>Wakker vanaf</value></data>
+  <data name="Water.To" xml:space="preserve"><value>Wakker tot</value></data>
+  <data name="Water.MaxReminders" xml:space="preserve"><value>Maximum herinneringen per dag</value></data>
+  <data name="Common.UpdateApp" xml:space="preserve"><value>Werk de app bij om dit te wijzigen. Er wordt niets opgeslagen.</value></data>
+  <data name="Common.Unknown" xml:space="preserve"><value>Onbekend, werk de app bij</value></data>
+  <data name="Common.CleanupPending" xml:space="preserve"><value>Sommige gegevens van het vorige account konden nog niet worden verwijderd. Bij het starten wordt het opnieuw geprobeerd.</value></data>
+  <data name="Alarms.Missed" xml:space="preserve"><value>Gemiste wekker: {0} om {1}</value></data>
+  <data name="Notification.AlarmMissed.Title" xml:space="preserve"><value>Gemiste wekker</value></data>
+  <data name="Notification.AlarmMissed.Body" xml:space="preserve"><value>De wekker van {0} is niet afgegaan.</value></data>
+  <data name="Error.App.Api.Unreadable" xml:space="preserve"><value>De server stuurde iets dat deze versie niet kan lezen. Werk de app bij.</value></data>
+  <data name="Error.App.Session.RenewalUnavailable" xml:space="preserve"><value>Uw aanmelding kon nu niet worden vernieuwd. Probeer later opnieuw.</value></data>
+  <data name="MealPrefs.Title" xml:space="preserve"><value>Maaltijdvoorkeuren</value></data>
+  <data name="MealPrefs.Allergies" xml:space="preserve"><value>Allergieën</value></data>
+  <data name="MealPrefs.SavedAllergies" xml:space="preserve"><value>Opgeslagen allergieën: {0}</value></data>
+  <data name="MealPrefs.NotSaved" xml:space="preserve"><value>NIET OPGESLAGEN. Uw wijzigingen zijn niet bij de server aangekomen. Maaltijden worden nog altijd alleen met deze allergieën gepland: {0}. Probeer opnieuw.</value></data>
+  <data name="MealPrefs.UnknownAllergy" xml:space="preserve"><value>Een van uw opgeslagen allergieën kan deze versie niet tonen. Werk de app bij. Vertrouw niet op deze lijst en controleer tot dan elke maaltijd zelf.</value></data>
+  <data name="MealPrefs.Diets" xml:space="preserve"><value>Diëten</value></data>
+  <data name="MealPrefs.Dislikes" xml:space="preserve"><value>Ingrediënten die u niet lust</value></data>
+  <data name="MealPrefs.UnnamedIngredient" xml:space="preserve"><value>Ingrediënt niet meer in de catalogus</value></data>
+  <data name="MealPrefs.SearchIngredient" xml:space="preserve"><value>Zoek een ingrediënt</value></data>
+  <data name="MealPrefs.Budget" xml:space="preserve"><value>Weekbudget (euro, optioneel)</value></data>
+  <data name="MealPrefs.WeekdayMinutes" xml:space="preserve"><value>Bereidingstijd op weekdagen (minuten)</value></data>
+  <data name="MealPrefs.WeekendMinutes" xml:space="preserve"><value>Bereidingstijd in het weekend (minuten)</value></data>
+  <data name="MealPrefs.Equipment" xml:space="preserve"><value>Keukenapparaten</value></data>
+  <data name="MealPrefs.Servings" xml:space="preserve"><value>Porties</value></data>
+  <data name="MealPrefs.EatingOut" xml:space="preserve"><value>Maaltijden buitenshuis</value></data>
+  <data name="Common.Saved" xml:space="preserve"><value>Opgeslagen.</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>Zoeken</value></data>
+  <data name="Food.Planned" xml:space="preserve"><value>Geplande maaltijden van vandaag</value></data>
+  <data name="Food.Portions" xml:space="preserve"><value>Gegeten porties</value></data>
+  <data name="Food.Ate" xml:space="preserve"><value>Dit heb ik gegeten</value></data>
+  <data name="Food.QuantityMissing" xml:space="preserve"><value>Vul een hoeveelheid boven nul in.</value></data>
+  <data name="Supplements.Kind" xml:space="preserve"><value>Soort</value></data>
+  <data name="Supplements.Origin" xml:space="preserve"><value>Aangeraden door</value></data>
+  <data name="Supplements.TimeNumber" xml:space="preserve"><value>Tijdstip {0}</value></data>
+  <data name="Supplements.AddTime" xml:space="preserve"><value>Tijdstip toevoegen</value></data>
+  <data name="Supplements.Remind" xml:space="preserve"><value>Herinner mij</value></data>
+  <data name="Shopping.FindStores" xml:space="preserve"><value>Winkels in mijn buurt zoeken</value></data>
+  <data name="Shopping.LocationUse" xml:space="preserve"><value>Uw positie bij benadering wordt één keer voor deze zoekopdracht gebruikt en niet bewaard.</value></data>
+  <data name="Shopping.NoLocation" xml:space="preserve"><value>Uw positie is niet beschikbaar. Zoek in de plaats daarvan op naam, gemeente of postcode, of sta locatie toe. Uw gekozen winkels blijven behouden.</value></data>
+  <data name="Shopping.StoreSearch" xml:space="preserve"><value>Naam van de winkel, gemeente of postcode</value></data>
+  <data name="Shopping.SearchStores" xml:space="preserve"><value>Winkels zoeken</value></data>
+  <data name="Shopping.SearchTooShort" xml:space="preserve"><value>Typ minstens 2 tekens.</value></data>
+  <data name="Shopping.NoneMatching" xml:space="preserve"><value>Geen bekende winkel gevonden.</value></data>
+  <data name="Shopping.MoreStores" xml:space="preserve"><value>Er zijn meer winkels dan er getoond worden. Verfijn uw zoekopdracht op naam, gemeente of postcode.</value></data>
+  <data name="Shopping.NoneNearby" xml:space="preserve"><value>Geen bekende winkel binnen 10 km.</value></data>
+  <data name="Shopping.UnnamedStore" xml:space="preserve"><value>Winkel zonder naam op deze telefoon</value></data>
+  <data name="Shopping.Replace" xml:space="preserve"><value>In plaats daarvan {0} kopen</value></data>
+  <data name="Shopping.EditLine" xml:space="preserve"><value>Hoeveelheid van {0} wijzigen</value></data>
+  <data name="Shopping.NewQuantity" xml:space="preserve"><value>Hoeveelheid {0} ({1})</value></data>
+  <data name="Activity.AcceptReschedule" xml:space="preserve"><value>Verplaats naar die dag</value></data>
+  <data name="Error.Temporary" xml:space="preserve"><value>De server is nu niet bereikbaar. Probeer later opnieuw.</value></data>
+  <data name="Error.App.Session.Ended" xml:space="preserve"><value>Uw sessie is verlopen. Meld u opnieuw aan.</value></data>
+  <data name="Error.App.Demo.ReadOnly" xml:space="preserve"><value>De demo kan niet worden gewijzigd.</value></data>
+  <data name="Error.Privacy.Feature.Disabled" xml:space="preserve"><value>Deze functie staat uit.</value></data>
+  <data name="Error.Privacy.Consent.Required" xml:space="preserve"><value>Geef eerst toestemming.</value></data>
+  <data name="Error.Privacy.Consent.TextOutdated" xml:space="preserve"><value>Werk de app bij om de huidige tekst te lezen.</value></data>
+  <data name="Error.Operation.Expired" xml:space="preserve"><value>Ouder dan zeven dagen, niet verzonden.</value></data>
+  <data name="Error.Schedule.Occurrence.Replaced" xml:space="preserve"><value>Het plan is gewijzigd; deze taak is vervangen.</value></data>
+  <data name="Error.Schedule.Proposal.Expired" xml:space="preserve"><value>Het voorstel is verlopen. Vraag een nieuw aan.</value></data>
+  <data name="Error.Schedule.Proposal.InputsChanged" xml:space="preserve"><value>Uw gegevens zijn gewijzigd. Vraag een nieuw voorstel.</value></data>
+  <data name="Error.Schedule.Proposal.VersionMismatch" xml:space="preserve"><value>Het voorstel is gewijzigd. Vraag een nieuw aan.</value></data>
+  <data name="Error.Shopping.List.NotFound" xml:space="preserve"><value>De lijst bestaat niet meer.</value></data>
+  <data name="Error.Shopping.Line.NotFound" xml:space="preserve"><value>Het artikel staat niet meer op de lijst.</value></data>
+  <data name="Notification.Alarm.Title" xml:space="preserve"><value>Tijd om op te staan</value></data>
+  <data name="Notification.Alarm.Body" xml:space="preserve"><value>Wekker van {0}</value></data>
+  <data name="Notification.Test.Title" xml:space="preserve"><value>Testwekker</value></data>
+  <data name="Reminder.Water" xml:space="preserve"><value>Drink wat water</value></data>
+  <data name="Reminder.WeighIn" xml:space="preserve"><value>Noteer uw gewicht</value></data>
+  <data name="Reminder.CheckIn" xml:space="preserve"><value>Een gezondheidscheck staat klaar</value></data>
+  <data name="Reminder.ShoppingTrip" xml:space="preserve"><value>Boodschappen doen</value></data>
+  <data name="Reminder.ShoppingEveningSummary" xml:space="preserve"><value>Morgen boodschappen</value></data>
+  <data name="Reminder.RoutineTask" xml:space="preserve"><value>Routinetaak</value></data>
+  <data name="Reminder.Meal.Breakfast" xml:space="preserve"><value>Ontbijt</value></data>
+  <data name="Reminder.Meal.Lunch" xml:space="preserve"><value>Lunch</value></data>
+  <data name="Reminder.Meal.Dinner" xml:space="preserve"><value>Avondeten</value></data>
+  <data name="Reminder.Meal.Snack" xml:space="preserve"><value>Tussendoortje</value></data>
+  <data name="Reminder.Dose.Supplement" xml:space="preserve"><value>Supplement</value></data>
+  <data name="Reminder.Dose.Medicine" xml:space="preserve"><value>Medicijn</value></data>
+  <data name="Enum.PlanReason.OnSiteWork" xml:space="preserve"><value>werk op locatie</value></data>
+  <data name="Enum.PlanReason.RemoteWork" xml:space="preserve"><value>thuiswerk</value></data>
+  <data name="Enum.PlanReason.FreeDay" xml:space="preserve"><value>vrije dag</value></data>
+  <data name="Enum.PlanReason.Holiday" xml:space="preserve"><value>feestdag</value></data>
+  <data name="Enum.PlanReason.Leave" xml:space="preserve"><value>verlof</value></data>
+  <data name="Enum.PlanReason.Sick" xml:space="preserve"><value>ziek</value></data>
+  <data name="Enum.PlanReason.OffWork" xml:space="preserve"><value>geen werk</value></data>
+  <data name="Enum.PlanReason.EarlyStart" xml:space="preserve"><value>vroege start</value></data>
+  <data name="Enum.PlanReason.LateStart" xml:space="preserve"><value>late start</value></data>
+  <data name="Enum.PlanReason.Disruption" xml:space="preserve"><value>verstoring onderweg</value></data>
+  <data name="Enum.PlanReason.WorkOnHoliday" xml:space="preserve"><value>werken op een feestdag</value></data>
+  <data name="Enum.PlanReason.NoAlarm" xml:space="preserve"><value>geen wekker</value></data>
+  <data name="Enum.PlanReason.RequiredTasksNotPlanned" xml:space="preserve"><value>verplichte taken niet ingepland</value></data>
+  <data name="Enum.PlanSuggestionKind.MoveTask" xml:space="preserve"><value>een taak verplaatsen</value></data>
+  <data name="Enum.PlanSuggestionKind.DropOptionalTasks" xml:space="preserve"><value>optionele taken weglaten</value></data>
+  <data name="Enum.PlanSuggestionKind.KeepAsIs" xml:space="preserve"><value>zo houden</value></data>
+  <data name="Enum.RoutineCategory.Hygiene" xml:space="preserve"><value>Hygiëne</value></data>
+  <data name="Enum.RoutineCategory.Meal" xml:space="preserve"><value>Maaltijd</value></data>
+  <data name="Enum.RoutineCategory.Preparation" xml:space="preserve"><value>Voorbereiding</value></data>
+  <data name="Enum.RoutineCategory.Movement" xml:space="preserve"><value>Beweging</value></data>
+  <data name="Enum.RoutineCategory.Household" xml:space="preserve"><value>Huishouden</value></data>
+  <data name="Enum.RoutineCategory.Other" xml:space="preserve"><value>Overig</value></data>
+  <data name="Enum.DayOverrideKind.Leave" xml:space="preserve"><value>Verlof</value></data>
+  <data name="Enum.DayOverrideKind.Sick" xml:space="preserve"><value>Ziek</value></data>
+  <data name="Enum.DayOverrideKind.OffWork" xml:space="preserve"><value>Niet werken</value></data>
+  <data name="Enum.DayOverrideKind.RemoteWork" xml:space="preserve"><value>Thuiswerk</value></data>
+  <data name="Enum.DayOverrideKind.EarlyStart" xml:space="preserve"><value>Vroege start</value></data>
+  <data name="Enum.DayOverrideKind.LateStart" xml:space="preserve"><value>Late start</value></data>
+  <data name="Enum.DayOverrideKind.Disruption" xml:space="preserve"><value>Verstoring onderweg</value></data>
+  <data name="Enum.DayOverrideKind.WorkOnHoliday" xml:space="preserve"><value>Werken op een feestdag</value></data>
+  <data name="Enum.BelgianHoliday.NewYear" xml:space="preserve"><value>Nieuwjaar</value></data>
+  <data name="Enum.BelgianHoliday.EasterMonday" xml:space="preserve"><value>Paasmaandag</value></data>
+  <data name="Enum.BelgianHoliday.LabourDay" xml:space="preserve"><value>Dag van de Arbeid</value></data>
+  <data name="Enum.BelgianHoliday.Ascension" xml:space="preserve"><value>Hemelvaart</value></data>
+  <data name="Enum.BelgianHoliday.WhitMonday" xml:space="preserve"><value>Pinkstermaandag</value></data>
+  <data name="Enum.BelgianHoliday.NationalDay" xml:space="preserve"><value>Nationale feestdag</value></data>
+  <data name="Enum.BelgianHoliday.Assumption" xml:space="preserve"><value>Onze-Lieve-Vrouw-Hemelvaart</value></data>
+  <data name="Enum.BelgianHoliday.AllSaints" xml:space="preserve"><value>Allerheiligen</value></data>
+  <data name="Enum.BelgianHoliday.Armistice" xml:space="preserve"><value>Wapenstilstand</value></data>
+  <data name="Enum.BelgianHoliday.Christmas" xml:space="preserve"><value>Kerstmis</value></data>
+  <data name="Enum.SleepSource.Manual" xml:space="preserve"><value>Handmatig</value></data>
+  <data name="Enum.SleepSource.HealthConnect" xml:space="preserve"><value>Health Connect</value></data>
+  <data name="Enum.Allergen.Gluten" xml:space="preserve"><value>Gluten</value></data>
+  <data name="Enum.Allergen.Crustaceans" xml:space="preserve"><value>Schaaldieren</value></data>
+  <data name="Enum.Allergen.Eggs" xml:space="preserve"><value>Eieren</value></data>
+  <data name="Enum.Allergen.Fish" xml:space="preserve"><value>Vis</value></data>
+  <data name="Enum.Allergen.Peanuts" xml:space="preserve"><value>Pinda</value></data>
+  <data name="Enum.Allergen.Soybeans" xml:space="preserve"><value>Soja</value></data>
+  <data name="Enum.Allergen.Milk" xml:space="preserve"><value>Melk</value></data>
+  <data name="Enum.Allergen.Nuts" xml:space="preserve"><value>Noten</value></data>
+  <data name="Enum.Allergen.Celery" xml:space="preserve"><value>Selderij</value></data>
+  <data name="Enum.Allergen.Mustard" xml:space="preserve"><value>Mosterd</value></data>
+  <data name="Enum.Allergen.Sesame" xml:space="preserve"><value>Sesam</value></data>
+  <data name="Enum.Allergen.Sulphites" xml:space="preserve"><value>Sulfiet</value></data>
+  <data name="Enum.Allergen.Lupin" xml:space="preserve"><value>Lupine</value></data>
+  <data name="Enum.Allergen.Molluscs" xml:space="preserve"><value>Weekdieren</value></data>
+  <data name="Enum.Cuisine.Belgian" xml:space="preserve"><value>Belgisch</value></data>
+  <data name="Enum.Cuisine.French" xml:space="preserve"><value>Frans</value></data>
+  <data name="Enum.Cuisine.Italian" xml:space="preserve"><value>Italiaans</value></data>
+  <data name="Enum.Cuisine.Mediterranean" xml:space="preserve"><value>Mediterraan</value></data>
+  <data name="Enum.Cuisine.Asian" xml:space="preserve"><value>Aziatisch</value></data>
+  <data name="Enum.Cuisine.MiddleEastern" xml:space="preserve"><value>Midden-Oosters</value></data>
+  <data name="Enum.Cuisine.Indian" xml:space="preserve"><value>Indiaas</value></data>
+  <data name="Enum.Cuisine.Mexican" xml:space="preserve"><value>Mexicaans</value></data>
+  <data name="Enum.Cuisine.Other" xml:space="preserve"><value>Overig</value></data>
+  <data name="Enum.Equipment.Oven" xml:space="preserve"><value>Oven</value></data>
+  <data name="Enum.Equipment.Hob" xml:space="preserve"><value>Kookplaat</value></data>
+  <data name="Enum.Equipment.Microwave" xml:space="preserve"><value>Magnetron</value></data>
+  <data name="Enum.Equipment.Airfryer" xml:space="preserve"><value>Airfryer</value></data>
+  <data name="Enum.Equipment.Blender" xml:space="preserve"><value>Blender</value></data>
+  <data name="Enum.Equipment.SlowCooker" xml:space="preserve"><value>Slowcooker</value></data>
+  <data name="Enum.MealConstraint.NoRecipe" xml:space="preserve"><value>Geen passend recept</value></data>
+  <data name="Enum.MealConstraint.Equipment" xml:space="preserve"><value>Ontbrekend keukengerei</value></data>
+  <data name="Enum.MealConstraint.Time" xml:space="preserve"><value>Niet genoeg tijd</value></data>
+  <data name="Enum.MealConstraint.Allergen" xml:space="preserve"><value>Allergeen</value></data>
+  <data name="Enum.MealConstraint.Diet" xml:space="preserve"><value>Voedingsregel</value></data>
+  <data name="Enum.MealConstraint.Disliked" xml:space="preserve"><value>Ongeliefd ingrediënt</value></data>
+  <data name="Enum.MealConstraint.Unavailable" xml:space="preserve"><value>Ingrediënt niet verkrijgbaar</value></data>
+  <data name="Enum.MealConstraint.Guidance" xml:space="preserve"><value>Deskundig advies</value></data>
+  <data name="Enum.MealConstraint.Repetition" xml:space="preserve"><value>Te vaak herhaald</value></data>
+  <data name="Enum.MealConstraint.Withdrawn" xml:space="preserve"><value>Recept ingetrokken</value></data>
+  <data name="Enum.ActivityAnchor.AtTime" xml:space="preserve"><value>Op een tijdstip</value></data>
+  <data name="Enum.ActivityAnchor.BeforeWork" xml:space="preserve"><value>Voor het werk</value></data>
+  <data name="Enum.ActivityAnchor.AfterWork" xml:space="preserve"><value>Na het werk</value></data>
+  <data name="Enum.CheckInTopic.DietaryRestrictions" xml:space="preserve"><value>Voedingsbeperkingen</value></data>
+  <data name="Enum.CheckInTopic.BloodTest" xml:space="preserve"><value>Bloedonderzoek</value></data>
+  <data name="Enum.CheckInTopic.Medication" xml:space="preserve"><value>Medicatie</value></data>
+  <data name="Enum.CheckInTopic.Allergies" xml:space="preserve"><value>Allergieën</value></data>
+  <data name="Enum.CheckInTopic.GeneralCheckUp" xml:space="preserve"><value>Algemene controle</value></data>
+  <data name="Enum.CheckInOutcome.Discussed" xml:space="preserve"><value>Besproken</value></data>
+  <data name="Enum.CheckInOutcome.NotNow" xml:space="preserve"><value>Nu niet</value></data>
+  <data name="Enum.CheckInOutcome.Planned" xml:space="preserve"><value>Bezoek gepland</value></data>
+  <data name="Enum.GuidanceKind.Dietitian" xml:space="preserve"><value>Diëtist</value></data>
+  <data name="Enum.GuidanceKind.Doctor" xml:space="preserve"><value>Arts</value></data>
+  <data name="Enum.GuidanceKind.Other" xml:space="preserve"><value>Overig</value></data>
+  <data name="Enum.GuidanceStatus.Draft" xml:space="preserve"><value>Niet toegepast</value></data>
+  <data name="Enum.GuidanceStatus.Applied" xml:space="preserve"><value>Toegepast</value></data>
+  <data name="Enum.GuidanceStatus.Ended" xml:space="preserve"><value>Beëindigd</value></data>
+  <data name="Enum.TripReason.PreferredDay" xml:space="preserve"><value>Uw vaste dag</value></data>
+  <data name="Enum.TripReason.BeforePerishableUse" xml:space="preserve"><value>Voor verse producten nodig zijn</value></data>
+  <data name="Enum.TripReason.StoreClosed" xml:space="preserve"><value>De winkel is anders gesloten</value></data>
+  <data name="Enum.TripReason.AfterWork" xml:space="preserve"><value>Na het werk</value></data>
+  <data name="Enum.TripReason.OpeningHours" xml:space="preserve"><value>Binnen de openingsuren</value></data>
+  <data name="Enum.TripReason.BeforeWork" xml:space="preserve"><value>Voor het werk</value></data>
+  <data name="Enum.AdjustmentReason.Bought" xml:space="preserve"><value>Gekocht</value></data>
+  <data name="Enum.AdjustmentReason.Used" xml:space="preserve"><value>Gebruikt</value></data>
+  <data name="Enum.AdjustmentReason.Discarded" xml:space="preserve"><value>Weggegooid</value></data>
+  <data name="Enum.AdjustmentReason.Corrected" xml:space="preserve"><value>Correctie</value></data>
+  <data name="Enum.AdjustmentReason.Planned" xml:space="preserve"><value>Gepland</value></data>
+  <data name="Enum.DietTag.Vegetarian" xml:space="preserve"><value>Vegetarisch</value></data>
+  <data name="Enum.DietTag.Vegan" xml:space="preserve"><value>Veganistisch</value></data>
+  <data name="Enum.DietTag.Pescatarian" xml:space="preserve"><value>Pescotarisch</value></data>
+  <data name="Enum.DietTag.Halal" xml:space="preserve"><value>Halal</value></data>
+  <data name="Enum.DietTag.Kosher" xml:space="preserve"><value>Koosjer</value></data>
+  <data name="Enum.DietTag.LactoseFree" xml:space="preserve"><value>Lactosevrij</value></data>
+  <data name="Enum.DietTag.GlutenFree" xml:space="preserve"><value>Glutenvrij</value></data>
+  <data name="Enum.AppLanguage.English" xml:space="preserve"><value>English</value></data>
+  <data name="Enum.AppLanguage.French" xml:space="preserve"><value>Français</value></data>
+  <data name="Enum.AppLanguage.Dutch" xml:space="preserve"><value>Nederlands</value></data>
+  <data name="Enum.VeyraFeature.Sleep" xml:space="preserve"><value>Slaap en wekkers</value></data>
+  <data name="Enum.VeyraFeature.Routines" xml:space="preserve"><value>Routines</value></data>
+  <data name="Enum.VeyraFeature.Meals" xml:space="preserve"><value>Maaltijdplanning</value></data>
+  <data name="Enum.VeyraFeature.FoodTracking" xml:space="preserve"><value>Voedingsdagboek</value></data>
+  <data name="Enum.VeyraFeature.Hydration" xml:space="preserve"><value>Water</value></data>
+  <data name="Enum.VeyraFeature.Activity" xml:space="preserve"><value>Beweging</value></data>
+  <data name="Enum.VeyraFeature.HealthProfile" xml:space="preserve"><value>Gezondheidsprofiel en doelen</value></data>
+  <data name="Enum.VeyraFeature.ProfessionalGuidance" xml:space="preserve"><value>Advies van een deskundige</value></data>
+  <data name="Enum.VeyraFeature.Supplements" xml:space="preserve"><value>Supplementen en medicijnen</value></data>
+  <data name="Enum.VeyraFeature.Pantry" xml:space="preserve"><value>Voorraad</value></data>
+  <data name="Enum.VeyraFeature.Shopping" xml:space="preserve"><value>Boodschappen</value></data>
+  <data name="Enum.VeyraFeature.HealthConnect" xml:space="preserve"><value>Import uit Health Connect</value></data>
+  <data name="Enum.VeyraFeature.LocationReminders" xml:space="preserve"><value>Herinneringen bij een winkel</value></data>
+  <data name="Enum.ConsentPurpose.HealthData" xml:space="preserve"><value>Gezondheidsgegevens</value></data>
+  <data name="Enum.ConsentPurpose.HealthConnectImport" xml:space="preserve"><value>Health Connect-import</value></data>
+  <data name="Enum.ConsentPurpose.LocationReminders" xml:space="preserve"><value>Locatieherinneringen</value></data>
+  <data name="Enum.ReminderCategory.Routine" xml:space="preserve"><value>Routines</value></data>
+  <data name="Enum.ReminderCategory.Water" xml:space="preserve"><value>Water</value></data>
+  <data name="Enum.ReminderCategory.Meal" xml:space="preserve"><value>Maaltijden</value></data>
+  <data name="Enum.ReminderCategory.Activity" xml:space="preserve"><value>Beweging</value></data>
+  <data name="Enum.ReminderCategory.Supplement" xml:space="preserve"><value>Supplementen</value></data>
+  <data name="Enum.ReminderCategory.Shopping" xml:space="preserve"><value>Boodschappen</value></data>
+  <data name="Enum.ReminderCategory.WeighIn" xml:space="preserve"><value>Weegmoment</value></data>
+  <data name="Enum.ReminderCategory.CheckIn" xml:space="preserve"><value>Gezondheidscheck</value></data>
+  <data name="Enum.DayDifferenceKind.Added" xml:space="preserve"><value>toegevoegd</value></data>
+  <data name="Enum.DayDifferenceKind.Removed" xml:space="preserve"><value>verwijderd</value></data>
+  <data name="Enum.DayDifferenceKind.WakeMoved" xml:space="preserve"><value>opstaantijd verschoven</value></data>
+  <data name="Enum.DayDifferenceKind.Unchanged" xml:space="preserve"><value>ongewijzigd</value></data>
+  <data name="Enum.ClockChange.None" xml:space="preserve"><value>geen tijdwissel</value></data>
+  <data name="Enum.ClockChange.Skipped" xml:space="preserve"><value>verschoven door de zomertijd</value></data>
+  <data name="Enum.ClockChange.Repeated" xml:space="preserve"><value>uur herhaald door de wintertijd</value></data>
+  <data name="Enum.PlanConflict.EarliestWakeExceeded" xml:space="preserve"><value>Opstaan zou vroeger zijn dan uw grens.</value></data>
+  <data name="Enum.PlanConflict.LatestBedtimeExceeded" xml:space="preserve"><value>Bedtijd zou later zijn dan uw grens.</value></data>
+  <data name="Enum.PlanConflict.EveningOverlap" xml:space="preserve"><value>De avondtaken passen niet.</value></data>
+  <data name="Enum.RoutinePlacement.Morning" xml:space="preserve"><value>Ochtend</value></data>
+  <data name="Enum.RoutinePlacement.Evening" xml:space="preserve"><value>Avond</value></data>
+  <data name="Enum.RoutinePlacement.Either" xml:space="preserve"><value>Ochtend of avond</value></data>
+  <data name="Enum.WorkLocation.None" xml:space="preserve"><value>Geen werk</value></data>
+  <data name="Enum.WorkLocation.OnSite" xml:space="preserve"><value>Op locatie</value></data>
+  <data name="Enum.WorkLocation.Remote" xml:space="preserve"><value>Thuis</value></data>
+  <data name="Enum.CommuteMode.None" xml:space="preserve"><value>Geen</value></data>
+  <data name="Enum.CommuteMode.Walk" xml:space="preserve"><value>Te voet</value></data>
+  <data name="Enum.CommuteMode.Bike" xml:space="preserve"><value>Fiets</value></data>
+  <data name="Enum.CommuteMode.Car" xml:space="preserve"><value>Auto</value></data>
+  <data name="Enum.CommuteMode.PublicTransport" xml:space="preserve"><value>Openbaar vervoer</value></data>
+  <data name="Enum.AlarmWarning.WindowEnding" xml:space="preserve"><value>De geplande wekkers stoppen binnen drie dagen. Open de app online.</value></data>
+  <data name="Enum.AlarmWarning.SnapshotStale" xml:space="preserve"><value>De wekkers zijn al twee dagen niet gecontroleerd.</value></data>
+  <data name="Enum.AlarmWarning.NoFullScreen" xml:space="preserve"><value>De wekker kan niet boven het vergrendelscherm openen.</value></data>
+  <data name="Enum.AlarmWarning.AlarmMissed" xml:space="preserve"><value>Een geplande wekker is niet afgegaan.</value></data>
+  <data name="Enum.AlarmWarning.RestoreRequired" xml:space="preserve"><value>De wekkers moeten worden hersteld. Open de app online.</value></data>
+  <data name="Enum.AlarmWarning.UpdateRequired" xml:space="preserve"><value>Werk de app bij. Ze kan de nieuwe wekkergegevens niet lezen.</value></data>
+  <data name="Enum.AlarmWarning.SoundOff" xml:space="preserve"><value>Het wekkervolume staat uit of volledige stilte staat aan. U zou een wekker niet horen.</value></data>
+  <data name="Enum.AlarmWarning.ExactAlarmsOff" xml:space="preserve"><value>Exacte alarmen zijn niet toegestaan. Wekkers komen te laat, alleen als melding.</value></data>
+  <data name="Shopping.Substituted" xml:space="preserve"><value>{0} wordt gekocht in plaats van {1}.</value></data>
+  <data name="Shopping.UndoReplace" xml:space="preserve"><value>Terug naar {0}</value></data>
+  <data name="Activity.Moved" xml:space="preserve"><value>Eenmalig verplaatst van {0} naar {1}.</value></data>
+  <data name="Activity.NoTime" xml:space="preserve"><value>Deze training volgt uw werkuren. Werkt u niet op {0}, dan heeft ze geen tijdstip en krijgt u geen herinnering.</value></data>
+  <data name="Shopping.NotAllowed" xml:space="preserve"><value>Let op: koop {0} niet. Het is niet meer toegestaan voor u, door een allergie of voedingsregel, of het is teruggetrokken.</value></data>
+  <data name="Shopping.NotNeeded" xml:space="preserve"><value>Geen enkele maaltijd heeft {0} nog nodig. U kunt het verwijderen.</value></data>
+  <data name="Error.Shopping.List.VersionMismatch" xml:space="preserve"><value>De lijst is intussen veranderd. Ze is opnieuw gelezen en uw wijziging is niet opgeslagen. Controleer en probeer opnieuw.</value></data>
+  <data name="Error.Shopping.Line.Changed" xml:space="preserve"><value>Deze regel vraagt nu iets anders, dus uw vinkje is niet bewaard en de regel blijft te kopen. Hebt u het al gekocht, voeg het dan toe aan uw voorraad.</value></data>
+  <data name="Error.Shopping.Line.Checked" xml:space="preserve"><value>Deze regel is al afgevinkt en is dus niet gewijzigd. Vink hem eerst uit.</value></data>
+  <data name="Error.Shopping.List.Closed" xml:space="preserve"><value>Deze boodschappenlijst is afgesloten omdat de boodschappen of de periode voorbij zijn. Er is niets gewijzigd. Maak een nieuwe lijst.</value></data>
+  <data name="Error.Shopping.List.WindowOver" xml:space="preserve"><value>Deze week is voorbij. Er is niets gewijzigd. Maak een nieuwe lijst.</value></data>
+  <data name="Shopping.AlreadyBought" xml:space="preserve"><value>gekocht</value></data>
+  <data name="Error.Shopping.Line.SubstituteNotAllowed" xml:space="preserve"><value>Deze vervanging past niet bij uw allergieën, dieet of andere voedingsregels. Er is niets gewijzigd.</value></data>
+  <data name="Error.Shopping.Line.SubstituteNotOffered" xml:space="preserve"><value>Deze vervanging wordt voor deze regel niet meer aangeboden. Er is niets gewijzigd.</value></data>
+  <data name="Error.Shopping.Line.ProductNotSuitable" xml:space="preserve"><value>Dit product past niet bij deze regel. Er is niets gewijzigd.</value></data>
+  <data name="Error.Activity.Reschedule.Stale" xml:space="preserve"><value>Dat voorstel was verouderd, er is niets verplaatst. Het scherm is opnieuw gelezen.</value></data>
+  <data name="Enum.AlarmDeliveryStatus.Registered" xml:space="preserve"><value>Wekker ingesteld</value></data>
+  <data name="Enum.AlarmDeliveryStatus.FallbackNotification" xml:space="preserve"><value>Alleen een melding</value></data>
+  <data name="Enum.AlarmDeliveryStatus.Missing" xml:space="preserve"><value>Niet ingesteld</value></data>
+  <data name="Enum.MeasureUnit.Gram" xml:space="preserve"><value>g</value></data>
+  <data name="Enum.MeasureUnit.Millilitre" xml:space="preserve"><value>ml</value></data>
+  <data name="Enum.MeasureUnit.Piece" xml:space="preserve"><value>stuk</value></data>
+  <data name="Enum.QuantityUnit.Gram" xml:space="preserve"><value>g</value></data>
+  <data name="Enum.QuantityUnit.Kilogram" xml:space="preserve"><value>kg</value></data>
+  <data name="Enum.QuantityUnit.Millilitre" xml:space="preserve"><value>ml</value></data>
+  <data name="Enum.QuantityUnit.Litre" xml:space="preserve"><value>l</value></data>
+  <data name="Enum.QuantityUnit.Piece" xml:space="preserve"><value>stuk(s)</value></data>
+  <data name="Enum.MealKind.Breakfast" xml:space="preserve"><value>Ontbijt</value></data>
+  <data name="Enum.MealKind.Lunch" xml:space="preserve"><value>Lunch</value></data>
+  <data name="Enum.MealKind.Dinner" xml:space="preserve"><value>Avondeten</value></data>
+  <data name="Enum.MealKind.Snack" xml:space="preserve"><value>Tussendoortje</value></data>
+  <data name="Enum.SlotState.Planned" xml:space="preserve"><value>Gepland</value></data>
+  <data name="Enum.SlotState.EatingOut" xml:space="preserve"><value>Buitenshuis eten</value></data>
+  <data name="Enum.SlotState.Skipped" xml:space="preserve"><value>Overgeslagen</value></data>
+  <data name="Enum.SlotState.Infeasible" xml:space="preserve"><value>Geen passende maaltijd</value></data>
+  <data name="Enum.Aisle.Produce" xml:space="preserve"><value>Groenten en fruit</value></data>
+  <data name="Enum.Aisle.Dairy" xml:space="preserve"><value>Zuivel</value></data>
+  <data name="Enum.Aisle.Meat" xml:space="preserve"><value>Vlees</value></data>
+  <data name="Enum.Aisle.Fish" xml:space="preserve"><value>Vis</value></data>
+  <data name="Enum.Aisle.Bakery" xml:space="preserve"><value>Bakkerij</value></data>
+  <data name="Enum.Aisle.Pantry" xml:space="preserve"><value>Droge voeding</value></data>
+  <data name="Enum.Aisle.Frozen" xml:space="preserve"><value>Diepvries</value></data>
+  <data name="Enum.Aisle.Beverages" xml:space="preserve"><value>Dranken</value></data>
+  <data name="Enum.Aisle.Other" xml:space="preserve"><value>Overige</value></data>
+  <data name="Enum.SalesChannel.Shelf" xml:space="preserve"><value>In de winkel</value></data>
+  <data name="Enum.SalesChannel.Pickup" xml:space="preserve"><value>Afhalen</value></data>
+  <data name="Enum.SalesChannel.Delivery" xml:space="preserve"><value>Levering</value></data>
+  <data name="Enum.StorageKind.Ambient" xml:space="preserve"><value>Kast</value></data>
+  <data name="Enum.StorageKind.Refrigerated" xml:space="preserve"><value>Koelkast</value></data>
+  <data name="Enum.StorageKind.Frozen" xml:space="preserve"><value>Diepvriezer</value></data>
+  <data name="Enum.ActivityKind.Walk" xml:space="preserve"><value>Wandelen</value></data>
+  <data name="Enum.ActivityKind.Run" xml:space="preserve"><value>Lopen</value></data>
+  <data name="Enum.ActivityKind.Cycle" xml:space="preserve"><value>Fietsen</value></data>
+  <data name="Enum.ActivityKind.Strength" xml:space="preserve"><value>Krachttraining</value></data>
+  <data name="Enum.ActivityKind.Swim" xml:space="preserve"><value>Zwemmen</value></data>
+  <data name="Enum.ActivityKind.Yoga" xml:space="preserve"><value>Yoga</value></data>
+  <data name="Enum.ActivityKind.TeamSport" xml:space="preserve"><value>Ploegsport</value></data>
+  <data name="Enum.ActivityKind.Other" xml:space="preserve"><value>Overige</value></data>
+  <data name="Enum.PauseReason.Rest" xml:space="preserve"><value>rust</value></data>
+  <data name="Enum.PauseReason.Sick" xml:space="preserve"><value>ziekte</value></data>
+  <data name="Enum.PauseReason.Injury" xml:space="preserve"><value>blessure</value></data>
+  <data name="Enum.TargetOutcome.Eligible" xml:space="preserve"><value>Doelen voorgesteld</value></data>
+  <data name="Enum.TargetOutcome.Ineligible" xml:space="preserve"><value>Geen automatische doelen voor u</value></data>
+  <data name="Enum.TargetOutcome.Infeasible" xml:space="preserve"><value>Het doel is niet veilig haalbaar</value></data>
+  <data name="Enum.TargetReason.Pregnancy" xml:space="preserve"><value>Zwangerschap</value></data>
+  <data name="Enum.TargetReason.Breastfeeding" xml:space="preserve"><value>Borstvoeding</value></data>
+  <data name="Enum.TargetReason.KidneyCondition" xml:space="preserve"><value>Nieraandoening</value></data>
+  <data name="Enum.TargetReason.HeartCondition" xml:space="preserve"><value>Hartaandoening</value></data>
+  <data name="Enum.TargetReason.Diabetes" xml:space="preserve"><value>Diabetes</value></data>
+  <data name="Enum.TargetReason.EatingDisorderHistory" xml:space="preserve"><value>Eetstoornis in het verleden</value></data>
+  <data name="Enum.TargetReason.OtherCondition" xml:space="preserve"><value>Andere aandoening</value></data>
+  <data name="Enum.TargetReason.AgeOutsideRange" xml:space="preserve"><value>Leeftijd buiten het bereik</value></data>
+  <data name="Enum.TargetReason.BmiOutsideRange" xml:space="preserve"><value>BMI buiten het bereik</value></data>
+  <data name="Enum.TargetReason.BmiTooLowForLoss" xml:space="preserve"><value>Te licht om af te vallen</value></data>
+  <data name="Enum.TargetReason.GoalWeightTooLow" xml:space="preserve"><value>Streefgewicht te laag</value></data>
+  <data name="Enum.TargetReason.GoalTooFast" xml:space="preserve"><value>Doel te snel</value></data>
+  <data name="Enum.TargetReason.MinimumIntakeApplied" xml:space="preserve"><value>Minimale inname toegepast</value></data>
+  <data name="Enum.TargetReason.DeficitCapped" xml:space="preserve"><value>Tekort begrensd</value></data>
+  <data name="Enum.TargetReason.SurplusCapped" xml:space="preserve"><value>Overschot begrensd</value></data>
+  <data name="Enum.TargetReason.ProfessionalLimitApplied" xml:space="preserve"><value>Grens van de deskundige toegepast</value></data>
+  <data name="Enum.TargetReason.TrendAboveExpected" xml:space="preserve"><value>Gewicht boven de verwachte trend</value></data>
+  <data name="Enum.TargetReason.TrendBelowExpected" xml:space="preserve"><value>Gewicht onder de verwachte trend</value></data>
+  <data name="Enum.TargetReason.GuidanceOutsideBounds" xml:space="preserve"><value>Advies buiten veilige grenzen</value></data>
+  <data name="Enum.BmiClass.Underweight" xml:space="preserve"><value>ondergewicht</value></data>
+  <data name="Enum.BmiClass.Normal" xml:space="preserve"><value>normaal gewicht</value></data>
+  <data name="Enum.BmiClass.Overweight" xml:space="preserve"><value>overgewicht</value></data>
+  <data name="Enum.BmiClass.Obese" xml:space="preserve"><value>obesitas</value></data>
+  <data name="Enum.FormulaReference.Female" xml:space="preserve"><value>Vrouw</value></data>
+  <data name="Enum.FormulaReference.Male" xml:space="preserve"><value>Man</value></data>
+  <data name="Enum.FormulaReference.Unspecified" xml:space="preserve"><value>Niet opgegeven</value></data>
+  <data name="Enum.ActivityLevel.Sedentary" xml:space="preserve"><value>Zittend</value></data>
+  <data name="Enum.ActivityLevel.Light" xml:space="preserve"><value>Licht</value></data>
+  <data name="Enum.ActivityLevel.Moderate" xml:space="preserve"><value>Matig</value></data>
+  <data name="Enum.ActivityLevel.High" xml:space="preserve"><value>Hoog</value></data>
+  <data name="Enum.HealthConcern.None" xml:space="preserve"><value>Geen</value></data>
+  <data name="Enum.HealthConcern.Pregnancy" xml:space="preserve"><value>Zwangerschap</value></data>
+  <data name="Enum.HealthConcern.Breastfeeding" xml:space="preserve"><value>Borstvoeding</value></data>
+  <data name="Enum.HealthConcern.KidneyCondition" xml:space="preserve"><value>Nieraandoening</value></data>
+  <data name="Enum.HealthConcern.HeartCondition" xml:space="preserve"><value>Hartaandoening</value></data>
+  <data name="Enum.HealthConcern.Diabetes" xml:space="preserve"><value>Diabetes</value></data>
+  <data name="Enum.HealthConcern.EatingDisorderHistory" xml:space="preserve"><value>Eetstoornis in het verleden</value></data>
+  <data name="Enum.HealthConcern.OtherCondition" xml:space="preserve"><value>Andere aandoening</value></data>
+  <data name="Enum.WeightGoalKind.Lose" xml:space="preserve"><value>Afvallen</value></data>
+  <data name="Enum.WeightGoalKind.Maintain" xml:space="preserve"><value>Op gewicht blijven</value></data>
+  <data name="Enum.WeightGoalKind.Gain" xml:space="preserve"><value>Aankomen</value></data>
+  <data name="Enum.DoseStatus.Taken" xml:space="preserve"><value>Ingenomen</value></data>
+  <data name="Enum.DoseStatus.Skipped" xml:space="preserve"><value>Overgeslagen</value></data>
+  <data name="Enum.SupplementKind.Supplement" xml:space="preserve"><value>Supplement</value></data>
+  <data name="Enum.SupplementKind.Medicine" xml:space="preserve"><value>Medicijn</value></data>
+  <data name="Enum.SupplementOrigin.SelfChosen" xml:space="preserve"><value>Zelf gekozen</value></data>
+  <data name="Enum.SupplementOrigin.Professional" xml:space="preserve"><value>Van een deskundige</value></data>
+</root>

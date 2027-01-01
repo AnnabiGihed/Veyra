@@ -1,0 +1,89 @@
+@page "/sleep"
+@inherits ScreenBase<SleepViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Nav.Sleep")">
+	@if (Model.Proposal is { } proposal)
+	{
+		<RadzenCard class="vy-proposal">
+			<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Sleep.Review")</RadzenText>
+			@foreach (var difference in Model.ChangedDays())
+			{
+				<p>@Day(difference.Date): @N(difference.Kind) @(difference.Minutes == 0 ? string.Empty : F("Common.Minutes", difference.Minutes))</p>
+			}
+			@foreach (var day in proposal.Days)
+			{
+				<div @key="day.Date">
+					<strong>@Day(day.Date)</strong>: @(day.WakeLocal is { } wake ? F("Sleep.Wake", Clock(wake)) : T("Today.NoAlarm"))
+					@if (day.ClockChange != ClockChange.None)
+					{
+						<span> @N(day.ClockChange)</span>
+					}
+					@foreach (var reason in day.Reasons)
+					{
+						<span> @N(reason)</span>
+					}
+					@foreach (var conflict in day.Conflicts)
+					{
+						<p role="alert">@N(conflict)</p>
+					}
+					@foreach (var suggestion in day.Suggestions)
+					{
+						<p class="vy-suggestion">@F("Sleep.Suggestion", N(suggestion.Kind), suggestion.Minutes)</p>
+					}
+				</div>
+			}
+			@if (proposal.NeedsAcceptance)
+			{
+				<label class="vy-check-row">
+					<input type="checkbox" @bind="Model.AcceptsConflicts" />
+					<span>@T("Sleep.AcceptConflicts")</span>
+				</label>
+			}
+			<RadzenButton class="vy-confirm" Text="@T("Common.Confirm")" Disabled="Model.IsBusy || !Model.CanConfirm" Click="() => Model.ConfirmAsync(Cancel)" />
+			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.Dismiss" />
+		</RadzenCard>
+	}
+	else
+	{
+		<RadzenButton class="vy-propose" Text="@T("Sleep.Propose")" Disabled="Model.IsBusy" Click="() => Model.ProposeAsync(Cancel)" />
+	}
+	@if (Model.Plan is { } plan)
+	{
+		<p>@F("Sleep.PlanRange", Day(plan.FromDate), Day(plan.ToDate))</p>
+	}
+	<nav class="vy-row" aria-label="@T("Nav.Sleep")">
+		<RadzenLink Path="routines" Text="@T("Sleep.Tasks")" />
+		<RadzenLink Path="checklist" Text="@T("Checklist.Title")" />
+		<RadzenLink Path="sleep/log" Text="@T("SleepLog.Title")" />
+		<RadzenLink Path="schedule" Text="@T("Overrides.Title")" />
+	</nav>
+
+	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Sleep.Profile")</RadzenText>
+	@foreach (var day in Model.Form.Days)
+	{
+		<fieldset @key="day.Day">
+			<legend>@Words.Culture.DateTimeFormat.GetDayName(day.Day)</legend>
+			<RadzenDropDown Disabled="IsUnknown(day.Location)" @bind-Value="day.Location" Data="Choices<WorkLocation>()" TextProperty="Text" ValueProperty="Value" />
+			<UpdateNotice When="IsUnknown(day.Location)" />
+			@if (day.Location != WorkLocation.None)
+			{
+				<label class="vy-field">@T("Sleep.WorkStart")<input type="time" @bind="day.Start" /></label>
+				<label class="vy-field">@T("Sleep.WorkEnd")<input type="time" @bind="day.End" /></label>
+			}
+		</fieldset>
+	}
+	<label class="vy-field">@T("Sleep.CommuteMode")<RadzenDropDown Disabled="IsUnknown(Model.Form.CommuteMode)" @bind-Value="Model.Form.CommuteMode" Data="Choices<CommuteMode>()" TextProperty="Text" ValueProperty="Value" /></label>
+	<UpdateNotice When="IsUnknown(Model.Form.CommuteMode)" />
+	<NumberField Label="@T("Sleep.Commute")" @bind-Value="Model.Form.CommuteMinutes" class="vy-commute" />
+	<label class="vy-field">@T("Sleep.ArrivalBuffer")<input type="number" min="0" max="120" @bind="Model.Form.ArrivalBufferMinutes" /></label>
+	<label class="vy-field">@T("Sleep.Variability")<input type="number" min="0" max="120" @bind="Model.Form.VariabilityBufferMinutes" /></label>
+	<label class="vy-field">@T("Sleep.Need")<input type="number" min="240" max="720" @bind="Model.Form.SleepNeedMinutes" /></label>
+	<label class="vy-field">@T("Sleep.Onset")<input type="number" min="0" max="120" @bind="Model.Form.SleepOnsetMinutes" /></label>
+	<label class="vy-field">@T("Sleep.WindDown")<input type="number" min="0" max="180" @bind="Model.Form.WindDownMinutes" /></label>
+	<label class="vy-field">@T("Sleep.GetUp")<input type="number" min="0" max="120" @bind="Model.Form.GetUpMinutes" /></label>
+	<label class="vy-field">@T("Sleep.MorningBuffer")<input type="number" min="0" max="120" @bind="Model.Form.MorningBufferMinutes" /></label>
+	<label class="vy-field">@T("Sleep.FreeDayWake")<input type="time" @bind="Model.Form.FreeDayWake" /></label>
+	<label class="vy-field">@T("Sleep.EarliestWake")<input type="time" @bind="Model.Form.EarliestWake" /></label>
+	<label class="vy-field">@T("Sleep.LatestBedtime")<input type="time" @bind="Model.Form.LatestBedtime" /></label>
+	<RadzenButton class="vy-save-profile" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveProfileAsync(Cancel)" />
+</ScreenFrame>

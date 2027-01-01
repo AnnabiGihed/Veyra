@@ -1,0 +1,128 @@
+@page "/activity"
+@inherits ScreenBase<ActivityViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Nav.Activity")" EmptyText="@T("Activity.Empty")" AlwaysShowContent="true">
+	@if (Model.Day is { } day)
+	{
+		@if (day.Pause is { } pause)
+		{
+			<p>@F("Activity.Paused", N(pause.Reason))</p>
+			<RadzenButton class="vy-resume" Text="@T("Activity.Resume")" Disabled="Model.IsBusy" Click="() => Model.ResumeAsync(Cancel)" />
+		}
+		@foreach (var plan in day.Planned)
+		{
+			<p @key='("today", plan.Id)'>@T("Activity.Today"): @Describe(plan)</p>
+		}
+		@foreach (var session in day.Done)
+		{
+			<p @key="session.Id">
+				@T("Today.Done"): @N(session.Kind), @F("Common.Minutes", session.Minutes)
+				@if (session.EstimatedKcal is { } kcal)
+				{
+					<span>, @F("Activity.Estimate", kcal)</span>
+					@if (session.IsReviewed != true)
+					{
+						@(" ")
+						<span class="vy-unreviewed">@T("Health.NotReviewed")</span>
+					}
+				}
+			</p>
+		}
+		@if (day.Planned.Count == 0 && day.Done.Count == 0)
+		{
+			<p class="vy-empty">@T("Activity.Empty")</p>
+		}
+		@if (day.Steps is { } steps)
+		{
+			<p>@F("Activity.Steps", steps.Steps)</p>
+		}
+		@if (day.Weather is { } weather)
+		{
+			<p>@F("Activity.Weather", Amount(weather.Outlook.TemperatureCelsius), weather.Outlook.RainProbabilityPercent)</p>
+			@foreach (var advice in weather.Indoor)
+			{
+				@if (advice.Alternative is { } alternative)
+				{
+					<p>@F("Activity.Indoors", N(alternative))</p>
+				}
+			}
+		}
+		@if (day.Reschedule is { } move)
+		{
+			<p class="vy-reschedule">@F("Activity.Reschedule", Day(move.MissedOn), Day(move.SuggestedOn))</p>
+			@if (Model.Plans.Any(plan => plan.Id == move.PlanId && IsTiedToWork(plan)))
+			{
+				<p class="vy-no-time">@F("Activity.NoTime", Day(move.SuggestedOn))</p>
+			}
+			<RadzenButton class="vy-accept-reschedule" Text="@T("Activity.AcceptReschedule")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.AcceptRescheduleAsync(move, Cancel)" />
+		}
+	}
+
+	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Activity.Log")</RadzenText>
+	<label class="vy-field">@T("Activity.Kind")<RadzenDropDown @bind-Value="Model.Kind" Data="Choices<ActivityKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+	<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Minutes" class="vy-log-minutes" />
+	<RadzenButton class="vy-log" Text="@T("Activity.Log")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.LogAsync(Cancel)" />
+
+	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Activity.Week")</RadzenText>
+	@foreach (var plan in Model.Plans)
+	{
+		<div class="vy-row" @key="plan.Id">
+			<span>@Words.Culture.DateTimeFormat.GetDayName(plan.Slot.Weekday): @Describe(plan)</span>
+			<RadzenButton class="vy-edit" Text="@T("Common.Edit")" aria-label="@($"{T("Common.Edit")}: {Describe(plan)}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Edit(plan)" />
+			<RadzenButton Text="@T("Common.Remove")" aria-label="@($"{T("Common.Remove")}: {Describe(plan)}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemovePlanAsync(plan.Id, Cancel)" />
+			@if (plan is { RescheduledFrom: { } movedFrom, RescheduledTo: { } movedTo })
+			{
+				<p class="vy-rescheduled">@F("Activity.Moved", Day(movedFrom), Day(movedTo))</p>
+				@if (IsTiedToWork(plan))
+				{
+					<p class="vy-no-time">@F("Activity.NoTime", Day(movedTo))</p>
+				}
+			}
+		</div>
+	}
+	<fieldset>
+		<legend>@T("Activity.Plan")</legend>
+		<label class="vy-field">@T("Activity.Weekday")<RadzenDropDown Disabled="IsUnknown(Model.Form.Weekday)" @bind-Value="Model.Form.Weekday" Data="Weekdays" TextProperty="Text" ValueProperty="Value" /></label>
+		<UpdateNotice When="IsUnknown(Model.Form.Weekday)" />
+		<label class="vy-field">@T("Activity.When")<RadzenDropDown Disabled="IsUnknown(Model.Form.Anchor)" @bind-Value="Model.Form.Anchor" Data="Choices<ActivityAnchor>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<UpdateNotice When="IsUnknown(Model.Form.Anchor)" />
+		@if (Model.Form.Anchor == ActivityAnchor.AtTime)
+		{
+			<label class="vy-field">@T("Activity.Time")<input type="time" @bind="Model.Form.Time" /></label>
+		}
+		<label class="vy-field">@T("Activity.Kind")<RadzenDropDown Disabled="IsUnknown(Model.Form.Kind)" @bind-Value="Model.Form.Kind" Data="Choices<ActivityKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<UpdateNotice When="IsUnknown(Model.Form.Kind)" />
+		<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Form.Minutes" class="vy-plan-minutes" />
+		<label class="vy-field">@T("Activity.Preparation")<input type="number" min="0" max="120" @bind="Model.Form.PreparationMinutes" /></label>
+		<label class="vy-field">@T("Activity.Travel")<input type="number" min="0" max="240" @bind="Model.Form.TravelMinutes" /></label>
+		<label class="vy-check-row"><input type="checkbox" @bind="Model.Form.IsOutdoor" /><span>@T("Activity.Outdoor")</span></label>
+		@if (Model.Form.IsOutdoor)
+		{
+			<label class="vy-field">@T("Activity.Alternative")
+				<select disabled="@(Model.Form.IndoorAlternative is { } saved && IsUnknown(saved))" @bind="Model.Form.IndoorAlternative">
+					<option value="">@T("Common.None")</option>
+					@foreach (var choice in Choices<ActivityKind>())
+					{
+						<option value="@choice.Value">@choice.Text</option>
+					}
+				</select>
+			</label>
+			<UpdateNotice When="Model.Form.IndoorAlternative is { } alternative && IsUnknown(alternative)" />
+		}
+		<RadzenButton class="vy-save-plan" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SavePlanAsync(Cancel)" />
+		@if (Model.Form.Id is not null)
+		{
+			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.StartNew" />
+		}
+	</fieldset>
+
+	@if (Model.Day is { Pause: null })
+	{
+		<fieldset>
+			<legend>@T("Activity.PauseTitle")</legend>
+			<label class="vy-field">@T("Activity.PauseReason")<RadzenDropDown @bind-Value="Model.PauseReason" Data="Choices<PauseReason>()" TextProperty="Text" ValueProperty="Value" /></label>
+			<label class="vy-field">@T("Activity.Until")<input type="date" @bind="Model.PauseUntil" /></label>
+			<RadzenButton class="vy-pause" Text="@T("Activity.Pause")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.PauseAsync(Cancel)" />
+		</fieldset>
+	}
+</ScreenFrame>

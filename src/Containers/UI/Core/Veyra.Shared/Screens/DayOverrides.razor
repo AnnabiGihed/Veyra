@@ -1,0 +1,29 @@
+@page "/schedule"
+@inherits ScreenBase<DayOverridesViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Overrides.Title")" EmptyText="@T("Overrides.Empty")" AlwaysShowContent="true">
+	@foreach (var item in Model.Overrides)
+	{
+		<div class="vy-row" @key="item.Date">
+			<span>@Day(item.Date): @N(item.Kind) @(item.StartTime is { } start ? Clock(start) : string.Empty)</span>
+			<RadzenButton Text="@T("Common.Remove")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(item.Date, Cancel)" />
+		</div>
+	}
+	<label class="vy-field">@T("Overrides.Date")<input type="date" @bind="Model.Date" /></label>
+	<label class="vy-field">@T("Overrides.Kind")<RadzenDropDown @bind-Value="Model.Kind" Data="Choices<DayOverrideKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+	@if (Model.NeedsStartTime)
+	{
+		<label class="vy-field">@T("Sleep.WorkStart")<input type="time" @bind="Model.StartTime" /></label>
+	}
+	@if (Model.NeedsExtraCommute)
+	{
+		<label class="vy-field">@T("Overrides.ExtraCommute")<input type="number" min="1" max="240" @bind="Model.ExtraCommuteMinutes" /></label>
+	}
+	<RadzenButton class="vy-save-override" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
+
+	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Overrides.Holidays")</RadzenText>
+	@foreach (var holiday in Model.Holidays)
+	{
+		<p @key="holiday.Date">@Day(holiday.Date): @N(holiday.Holiday)</p>
+	}
+</ScreenFrame>

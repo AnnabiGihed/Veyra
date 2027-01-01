@@ -1,0 +1,46 @@
+@page "/health/check-ins"
+@inherits ScreenBase<CheckInsViewModel>
+
+<ScreenFrame Model="Model" Title="@T("CheckIns.Title")" EmptyText="@T("CheckIns.Empty")" AlwaysShowContent="true">
+	<p>@T("Health.NoAdvice")</p>
+	@if (Model.CheckIn is { } checkIn)
+	{
+		@if (checkIn.IsDue)
+		{
+			<p class="vy-due">@T("CheckIns.Due")</p>
+		}
+		@foreach (var answer in checkIn.Answers)
+		{
+			<p @key="answer.Topic">
+				@N(answer.Topic): @N(answer.Outcome) (@Day(answer.AnsweredOn))
+				@if (answer.PlannedOn is { } planned)
+				{
+					<span> @F("CheckIns.Planned", Day(planned))</span>
+				}
+				@foreach (var note in answer.Notes)
+				{
+					<span> @note</span>
+				}
+			</p>
+		}
+	}
+	<fieldset>
+		<legend>@T("CheckIns.Preference")</legend>
+		<label class="vy-check-row"><input type="checkbox" @bind="Model.IsEnabled" /><span>@T("CheckIns.Enabled")</span></label>
+		<label class="vy-field">@T("CheckIns.Interval")<input type="number" min="1" max="36" @bind="Model.IntervalMonths" /></label>
+		<label class="vy-field">@T("CheckIns.Topics")<RadzenDropDown Disabled="HasUnknown(Model.Topics)" Multiple="true" @bind-Value="Model.Topics" Data="Choices<CheckInTopic>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<UpdateNotice When="HasUnknown(Model.Topics)" />
+		<RadzenButton class="vy-save-preference" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SavePreferenceAsync(Cancel)" />
+	</fieldset>
+	<fieldset>
+		<legend>@T("CheckIns.Answer")</legend>
+		<label class="vy-field">@T("CheckIns.Topic")<RadzenDropDown @bind-Value="Model.Topic" Data="Choices<CheckInTopic>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<label class="vy-field">@T("CheckIns.Outcome")<RadzenDropDown @bind-Value="Model.Outcome" Data="Choices<CheckInOutcome>()" TextProperty="Text" ValueProperty="Value" /></label>
+		@if (Model.Outcome == CheckInOutcome.Planned)
+		{
+			<label class="vy-field">@T("CheckIns.Date")<input type="date" @bind="Model.PlannedOn" /></label>
+		}
+		<label class="vy-field">@T("CheckIns.Notes")<textarea rows="3" @bind="Model.Notes"></textarea></label>
+		<RadzenButton class="vy-answer" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.AnswerAsync(Cancel)" />
+	</fieldset>
+</ScreenFrame>

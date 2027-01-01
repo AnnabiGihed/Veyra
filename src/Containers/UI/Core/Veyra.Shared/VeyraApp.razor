@@ -1,0 +1,51 @@
+@using Veyra.ViewModels.Sessions
+@using Veyra.Shared.Screens
+<RadzenComponents />
+@if (Sessions.IsCleanupPending)
+{
+	<p role="alert" class="vy-cleanup">@Words["Common.CleanupPending"]</p>
+}
+@if (isStorageUnreadable)
+{
+	<div role="alert" class="vy-storage">
+		<p>@Words["Common.StorageUnreadable"]</p>
+		<RadzenButton class="vy-storage-retry" Text="@Words["Common.Retry"]" Click="StartAsync" />
+		@if (hasResetFailed)
+		{
+			<p class="vy-update vy-reset-failed">@Words["Common.ResetFailed"]</p>
+		}
+		@if (deviceReset is not null)
+		{
+			@if (isConfirmingReset)
+			{
+				<p class="vy-reset-warning">@Words["Common.ResetConfirm"]</p>
+				<RadzenButton class="vy-reset-confirm" ButtonStyle="ButtonStyle.Danger" Shade="Shade.Dark" Text="@Words["Common.ResetNow"]" Click="ResetAsync" />
+				<RadzenButton class="vy-reset-cancel" ButtonStyle="ButtonStyle.Light" Text="@Words["Common.Cancel"]" Click="() => isConfirmingReset = false" />
+			}
+			else
+			{
+				<RadzenButton class="vy-reset" ButtonStyle="ButtonStyle.Light" Text="@Words["Common.ResetPhone"]" Click="() => isConfirmingReset = true" />
+			}
+		}
+	</div>
+}
+else if (!isReady)
+{
+	<p role="status">@Words["Common.Loading"]</p>
+}
+else if (Sessions.State == SessionState.SignedOut)
+{
+	<Welcome />
+}
+else if (Sessions.State == SessionState.Ended)
+{
+	<SignIn />
+}
+else
+{
+	<Router AppAssembly="typeof(VeyraApp).Assembly">
+		<Found Context="routeData">
+			<RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)" />
+		</Found>
+	</Router>
+}

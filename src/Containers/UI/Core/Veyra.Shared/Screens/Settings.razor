@@ -1,0 +1,55 @@
+@page "/settings"
+@inherits ScreenBase<SettingsViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Nav.Settings")">
+	@if (Model.Confirming is { } departure)
+	{
+		<RadzenCard class="vy-confirmation" role="alertdialog">
+			<p>@T(departure == DepartureKind.SignOut ? "Settings.SignOutQuestion" : "Settings.DeleteQuestion")</p>
+			@if (Model.UnsentCount > 0)
+			{
+				<p class="vy-unsent">@F("Settings.Unsent", Model.UnsentCount)</p>
+			}
+			<RadzenButton class="vy-yes" Text="@T("Common.Confirm")" ButtonStyle="ButtonStyle.Danger" Shade="Shade.Dark" Click="() => Model.ConfirmAsync(CancellationToken.None)" />
+			<RadzenButton class="vy-no" Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.Cancel" />
+		</RadzenCard>
+	}
+	else
+	{
+		<label class="vy-field">@T("Settings.Language")<RadzenDropDown @bind-Value="Model.Language" Data="Choices<AppLanguage>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<label class="vy-field">@T("Settings.Zone")<input type="text" maxlength="100" @bind="Model.TimeZoneId" /></label>
+		<RadzenButton class="vy-save" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SavePreferencesAsync(Cancel)" />
+
+		<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Settings.Notifications")</RadzenText>
+		@if (Model.Notifications is { } notifications)
+		{
+			<label class="vy-field">@T("Settings.QuietFrom")<input type="time" @bind="Model.QuietFrom" /></label>
+			<label class="vy-field">@T("Settings.QuietTo")<input type="time" @bind="Model.QuietTo" /></label>
+			<label class="vy-field">@T("Settings.Budget")<input type="number" min="0" max="20" @bind="Model.DailyBudget" /></label>
+			<RadzenButton Text="@T("Common.Save")" Click="() => Model.SaveNotificationsAsync(Cancel)" />
+			@foreach (var category in notifications.Categories.Where(item => Enum.IsDefined(item.Category)))
+			{
+				<label class="vy-check-row" @key="category.Category">
+					<input type="checkbox" checked="@category.IsEnabled" @onchange="change => Model.SetCategoryAsync(category.Category, change.Value is true, Cancel)" />
+					<span>@N(category.Category)</span>
+				</label>
+			}
+		}
+		<RadzenButton Text="@T("Settings.AlarmsAndPermissions")" ButtonStyle="ButtonStyle.Light" Click="OpenAlarms" />
+
+		<PrivacySection />
+
+		@if (Model.HasHealthConnect)
+		{
+			<RadzenButton class="vy-import" Text="@T("Settings.ImportHealth")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.ImportHealthAsync(Cancel)" />
+			@if (Model.ImportedCount is { } count)
+			{
+				<p>@F("Settings.ImportedCount", count)</p>
+			}
+		}
+
+		<RadzenButton class="vy-export" Text="@T("Settings.Export")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.ExportAsync(Cancel)" />
+		<RadzenButton class="vy-sign-out" Text="@T("Settings.SignOut")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RequestAsync(DepartureKind.SignOut, Cancel)" />
+		<RadzenButton class="vy-delete" Text="@T("Settings.Delete")" ButtonStyle="ButtonStyle.Danger" Shade="Shade.Dark" Click="() => Model.RequestAsync(DepartureKind.DeleteAccount, Cancel)" />
+	}
+</ScreenFrame>

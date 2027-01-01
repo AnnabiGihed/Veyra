@@ -1,0 +1,62 @@
+@page "/health/guidance"
+@inherits ScreenBase<GuidanceViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Guidance.Title")" EmptyText="@T("Guidance.Empty")" AlwaysShowContent="true">
+	<p>@T("Guidance.Suggest")</p>
+	@foreach (var item in Model.Items)
+	{
+		var content = item.Revisions.OrderBy(revision => revision.Number).Last().Content;
+		<RadzenCard @key="item.Id">
+			<p>@N(content.Kind) @content.ProfessionalName, @Day(content.ReceivedOn): @N(item.Status)</p>
+			@if (content.Note is { } note)
+			{
+				<p>@note</p>
+			}
+			@if (item.Status != GuidanceStatus.Ended)
+			{
+				<RadzenButton class="vy-preview" Text="@T("Guidance.Preview")" Click="() => Model.PreviewAsync(item.Id, Cancel)" />
+				<RadzenButton class="vy-edit" Text="@T("Guidance.Revise")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Edit(item)" />
+				<RadzenButton class="vy-end" Text="@T("Guidance.End")" ButtonStyle="ButtonStyle.Light" Click="() => Model.EndAsync(item.Id, Cancel)" />
+			}
+			@if (Model.PreviewedId == item.Id && Model.Preview is { } preview)
+			{
+				<p>@F("Guidance.Current", Values(preview.Current))</p>
+				@if (preview.WithGuidance is { } changed)
+				{
+					<p>@F("Guidance.With", Values(changed))</p>
+				}
+				@if (!preview.Current.IsReviewed)
+				{
+					<p class="vy-unreviewed">@T("Health.NotReviewed")</p>
+				}
+				@if (preview.IsWithinBounds)
+				{
+					<p>@T("Guidance.MealsNote")</p>
+					<RadzenButton class="vy-apply" Text="@T("Guidance.Apply")" Disabled="Model.IsBusy" Click="() => Model.ApplyPreviewedAsync(Cancel)" />
+				}
+				else
+				{
+					<p role="alert">@T("Guidance.OutOfBounds")</p>
+				}
+			}
+		</RadzenCard>
+	}
+	<fieldset>
+		<legend>@T(Model.Form.Id is null ? "Guidance.Add" : "Guidance.Revise")</legend>
+		<label class="vy-field">@T("Guidance.Kind")<RadzenDropDown Disabled="IsUnknown(Model.Form.Kind)" @bind-Value="Model.Form.Kind" Data="Choices<GuidanceKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<UpdateNotice When="IsUnknown(Model.Form.Kind)" />
+		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-professional" @bind="Model.Form.ProfessionalName" /></label>
+		<label class="vy-field">@T("Guidance.ReceivedOn")<input type="date" @bind="Model.Form.ReceivedOn" /></label>
+		<label class="vy-field">@T("Guidance.MinKcal")<input type="number" min="0" @bind="Model.Form.MinKcal" /></label>
+		<label class="vy-field">@T("Guidance.MaxKcal")<input type="number" min="0" @bind="Model.Form.MaxKcal" /></label>
+		<label class="vy-field">@T("Guidance.MinProtein")<input type="number" min="0" @bind="Model.Form.MinProteinGrams" /></label>
+		<label class="vy-field">@T("Guidance.MaxWater")<input type="number" min="0" @bind="Model.Form.MaxWaterMl" /></label>
+		<label class="vy-field">@T("Guidance.Avoid")<RadzenDropDown Multiple="true" @bind-Value="Model.Form.AvoidTags" Data="Model.Exclusions.Select(entry => entry.Value).ToList()" /></label>
+		<label class="vy-field">@T("Guidance.Note")<textarea rows="3" maxlength="1000" @bind="Model.Form.Note"></textarea></label>
+		<RadzenButton class="vy-save-guidance" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
+		@if (Model.Form.Id is not null)
+		{
+			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.StartNew" />
+		}
+	</fieldset>
+</ScreenFrame>

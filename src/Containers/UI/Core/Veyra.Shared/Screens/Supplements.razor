@@ -1,0 +1,54 @@
+@page "/supplements"
+@inherits ScreenBase<SupplementsViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Nav.Supplements")" EmptyText="@T("Supplements.Empty")" AlwaysShowContent="true">
+	<p>@T("Health.NoAdvice")</p>
+	@foreach (var dose in Model.Doses)
+	{
+		<div class="vy-row">
+			<span>@Clock(dose.Slot) @dose.Name @dose.DoseText @(dose.Status is { } status ? N(status) : string.Empty)</span>
+			<RadzenButton class="vy-taken" Text="@N(DoseStatus.Taken)" Click="() => Model.MarkAsync(dose, DoseStatus.Taken, Cancel)" />
+			<RadzenButton Text="@N(DoseStatus.Skipped)" ButtonStyle="ButtonStyle.Light" Click="() => Model.MarkAsync(dose, DoseStatus.Skipped, Cancel)" />
+		</div>
+	}
+	@foreach (var item in Model.Items)
+	{
+		<div class="vy-row" @key="item.Id">
+			<span>@item.Name (@N(item.Kind), @N(item.Origin))</span>
+			<RadzenButton class="vy-edit" Text="@T("Common.Edit")" aria-label="@($"{T("Common.Edit")}: {item.Name}")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsDemo" Click="() => Model.Edit(item)" />
+			<RadzenButton Text="@T("Common.Remove")" aria-label="@($"{T("Common.Remove")}: {item.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(item.Id, Cancel)" />
+		</div>
+	}
+	<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" @bind="Model.NewName" /></label>
+	<label class="vy-field">@T("Supplements.Dose")<input type="text" maxlength="100" @bind="Model.NewDose" /></label>
+	<label class="vy-field">@T("Activity.Time")<input type="time" @bind="Model.NewTime" /></label>
+	<RadzenDropDown @bind-Value="Model.NewKind" Data="Choices<SupplementKind>()" TextProperty="Text" ValueProperty="Value" />
+	<RadzenDropDown @bind-Value="Model.NewOrigin" Data="Choices<SupplementOrigin>()" TextProperty="Text" ValueProperty="Value" />
+	<RadzenButton class="vy-add" Text="@T("Common.Add")" Click="() => Model.AddAsync(Cancel)" />
+	@if (Model.Form is { } form)
+	{
+		<fieldset class="vy-edit-form">
+			<legend>@form.Name</legend>
+			<label class="vy-field">@T("Common.Name")<input type="text" maxlength="120" class="vy-edit-name" @bind="form.Name" /></label>
+			<label class="vy-field">@T("Supplements.Kind")<RadzenDropDown Disabled="IsUnknown(form.Kind)" @bind-Value="form.Kind" Data="Choices<SupplementKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+			<UpdateNotice When="IsUnknown(form.Kind)" />
+			<label class="vy-field">@T("Supplements.Origin")<RadzenDropDown Disabled="IsUnknown(form.Origin)" @bind-Value="form.Origin" Data="Choices<SupplementOrigin>()" TextProperty="Text" ValueProperty="Value" /></label>
+			<UpdateNotice When="IsUnknown(form.Origin)" />
+			<label class="vy-field">@T("Supplements.Dose")<input type="text" maxlength="80" class="vy-edit-dose" @bind="form.Dose" /></label>
+			<label class="vy-field">@T("Routines.Days")<RadzenDropDown Disabled="HasUnknown(form.Days)" Multiple="true" @bind-Value="form.Days" Data="Weekdays" TextProperty="Text" ValueProperty="Value" /></label>
+			<UpdateNotice When="HasUnknown(form.Days)" />
+			@for (var position = 0; position < form.Times.Count; position++)
+			{
+				var index = position;
+				<div class="vy-row">
+					<label class="vy-field">@F("Supplements.TimeNumber", index + 1)<input type="time" class="vy-edit-time" @bind="form.Times[index]" /></label>
+					<RadzenButton class="vy-remove-time" Text="@T("Common.Remove")" aria-label="@($"{T("Common.Remove")}: {F("Supplements.TimeNumber", index + 1)}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveTime(index)" />
+				</div>
+			}
+			<RadzenButton class="vy-add-time" Text="@T("Supplements.AddTime")" ButtonStyle="ButtonStyle.Light" Disabled="form.Times.Count >= SupplementForm.MaximumTimes" Click="Model.AddTime" />
+			<label class="vy-check-row"><input type="checkbox" class="vy-remind" @bind="form.RemindersEnabled" /><span>@T("Supplements.Remind")</span></label>
+			<RadzenButton class="vy-save-supplement" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveEditAsync(Cancel)" />
+			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.CancelEdit" />
+		</fieldset>
+	}
+</ScreenFrame>

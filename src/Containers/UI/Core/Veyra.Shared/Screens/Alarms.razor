@@ -1,0 +1,38 @@
+@page "/alarms"
+@using Veyra.ViewModels.Alarms
+@inherits ScreenBase<AlarmsViewModel>
+
+<AlarmNotices Report="Model.Report" />
+
+<ScreenFrame Model="Model" Title="@T("Nav.Alarms")" EmptyText="@T("Alarms.Empty")" AlwaysShowContent="true">
+	@if (Model.Report is { } report)
+	{
+		@if (!report.IsEnabled)
+		{
+			<p>@T("Alarms.Off")</p>
+		}
+		@if (!report.Permissions.CanPostNotifications)
+		{
+			<p>@T("Alarms.NotificationsOff")</p>
+			<RadzenButton class="vy-allow-notifications" Text="@T("Alarms.AllowNotifications")" Click="() => Model.AllowNotificationsAsync(Cancel)" />
+		}
+		@if (!report.Permissions.CanScheduleExactAlarms)
+		{
+			<p>@T("Alarms.ExactOff")</p>
+			<RadzenButton class="vy-allow-exact" Text="@T("Alarms.AllowExact")" Click="() => Model.AllowExactAlarmsAsync(Cancel)" />
+		}
+		@if (!report.Permissions.CanUseFullScreenIntent)
+		{
+			<RadzenButton Text="@T("Alarms.AllowFullScreen")" Click="() => Model.AllowFullScreenAsync(Cancel)" />
+		}
+		@foreach (var status in report.Statuses)
+		{
+			<div class="vy-row" @key="status.Alarm.StableId">
+				<span>@Day(status.Alarm.Date) @Clock(status.Alarm.WakeLocal) (@status.Alarm.ZoneId)</span>
+				<RadzenBadge BadgeStyle="@(status.Delivery == AlarmDeliveryStatus.Registered ? BadgeStyle.Success : BadgeStyle.Danger)" Text="@N(status.Delivery)" />
+			</div>
+		}
+		<RadzenButton class="vy-test" Text="@T("Alarms.Test")" ButtonStyle="ButtonStyle.Light" Click="() => Model.TestAsync(Cancel)" />
+		<RadzenButton Text="@T("Common.Refresh")" ButtonStyle="ButtonStyle.Light" Click="() => Model.LoadAsync(Cancel)" />
+	}
+</ScreenFrame>
