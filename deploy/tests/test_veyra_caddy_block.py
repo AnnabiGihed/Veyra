@@ -49,9 +49,10 @@ class RenderBlockTests(unittest.TestCase):
         self.assertTrue(rendered.startswith(BEGIN) and rendered.rstrip().endswith(END))
 
     def test_a_key_with_syntax_characters_is_refused(self) -> None:
+        template, served_pages = block(), pages()
         for key in ("", "a b", "a}b", "a\nb"):
             with self.subTest(key=key), self.assertRaises(veyra_caddy_block.BlockError):
-                veyra_caddy_block.render_block(block(), pages(), key)
+                veyra_caddy_block.render_block(template, served_pages, key)
 
     def test_an_unfit_page_is_refused(self) -> None:
         for page in ("<p>VEYRA_PAGE_END</p>", "<p>a\\b</p>", "VEYRA_PROXY_KEY_PLACEHOLDER"):

@@ -84,5 +84,8 @@ jobs:
         with:
           persist-credentials: false
 
+      # --ignore-scripts: a package of the linter cannot run code of its own during the installation.
       - name: Lint
-        run: npx --yes markdownlint-cli2@0.24.2 "docs/**/*.md" "*.md"
+        run: |
+          npm install --global --ignore-scripts markdownlint-cli2@0.24.2
+          markdownlint-cli2 "docs/**/*.md" "*.md"

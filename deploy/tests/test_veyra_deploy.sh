@@ -11,6 +11,15 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 failures=0
 
+# The programs of a fresh strict-mode shell. The first sources a script, the second a script and its stand-ins; both then
+# run the rest of their arguments. Their parameters belong to that shell, so they stay unexpanded here.
+# shellcheck disable=SC2016
+readonly WITH_SCRIPT='set -euo pipefail; source "$1"; shift; "$@"'
+# shellcheck disable=SC2016
+readonly WITH_STUBS='set -euo pipefail; source "$1"; source "$2"; shift 2; "$@"'
+# The command that removes hosts, as it appears in the record of calls.
+readonly REMOVE_HOSTS="rm --stop"
+
 check() {
 	local name=$1 expected=$2 actual=$3
 	if [[ $actual == "$expected" ]]; then
@@ -26,11 +35,14 @@ status_of() {
 	local script=$1
 	shift
 	# `_` as $0: a script that sees its own name there would run its main function when sourced.
-	bash -c 'set -euo pipefail; source "$1"; shift; "$@"' _ "$script" "$@" >"$WORK/out" 2>&1
+	bash -c "$WITH_SCRIPT" _ "$script" "$@" >"$WORK/out" 2>&1
 	echo $?
 }
 
-says() { grep -qF -- "$1" "$WORK/out" && echo yes || echo no; }
+says() {
+	local text=$1
+	grep -qF -- "$text" "$WORK/out" && echo yes || echo no
+}
 
 # A copy of a server script that works below a folder of this run instead of /opt/apps/veyra.
 copy_of() {
@@ -84,9 +96,13 @@ check "the refusal names it" yes "$(says google_web_client_secret)"
 printf 'x' >"$app/secrets/app/google_web_client_secret"
 check "filled owner secrets pass" 0 "$(status_of "$root" require_owner_secrets)"
 
+cat >"$WORK/room-stubs.sh" <<'STUBS'
+free_disk_kb() { echo "$FAKE_DISK"; }
+STUBS
 room() {
-	printf 'MemAvailable: %s kB\n' "$1" >"$app/meminfo"
-	bash -c 'set -euo pipefail; source "$1"; fake_disk=$2; free_disk_kb() { echo "$fake_disk"; }; require_room' _ "$root" "$2" >"$WORK/out" 2>&1
+	local memory=$1 disk=$2
+	printf 'MemAvailable: %s kB\n' "$memory" >"$app/meminfo"
+	FAKE_DISK=$disk bash -c "$WITH_STUBS" _ "$root" "$WORK/room-stubs.sh" require_room >"$WORK/out" 2>&1
 	echo $?
 }
 check "enough memory and disk" 0 "$(room 1300000 6000000)"
@@ -103,7 +119,7 @@ check "a failed pull is not hidden by an image that is already there" 1 "$(bash 
 	image=$(pull_digest some:tag) || exit 1' _ "$root" >"$WORK/out" 2>&1; echo $?)"
 check "an image that cannot be inspected is never healthy" 1 "$(bash -c 'set -euo pipefail; source "$1"
 	docker() { return 1; }; compose() { :; }; curl() { :; }
-	if healthy_within_timeout dir veyra-api gone http://x; then exit 0; fi; exit 1' _ "$root" >"$WORK/out" 2>&1; echo $?)"
+	if healthy_within_timeout dir veyra-api gone x/health/ready; then exit 0; fi; exit 1' _ "$root" >"$WORK/out" 2>&1; echo $?)"
 check "a missing recovery SQL file stops the script before COMMIT" no "$(bash -c 'set -euo pipefail; source "$1"
 	build_script /dev/null COMMIT /nowhere || true' _ "$SERVER_DIR/veyra-recovery-reapply" 2>/dev/null | grep -x 'COMMIT;' >/dev/null && echo yes || echo no)"
 check "missing restore checks fail the check script" 1 "$(bash -c 'set -euo pipefail; source "$1"
@@ -168,10 +184,13 @@ chmod +x "$app/backup"
 root=$(copy_of veyra-deploy-root "$app")
 
 run() {
-	bash -c 'set -euo pipefail; source "$1"; source "$2"; shift 2; "$@"' _ "$root" "$WORK/stubs.sh" "$@" >"$WORK/out" 2>&1
+	bash -c "$WITH_STUBS" _ "$root" "$WORK/stubs.sh" "$@" >"$WORK/out" 2>&1
 	echo $?
 }
-linked() { basename "$(readlink -f "$app/$1" 2>/dev/null)" 2>/dev/null; }
+linked() {
+	local name=$1
+	basename "$(readlink -f "$app/$name" 2>/dev/null)" 2>/dev/null
+}
 
 check "a first release that is unhealthy fails with 1" 1 "$(UNHEALTHY=$A run deploy $A)"
 check "and is not current" no "$([[ -e $app/current ]] && echo yes || echo no)"
@@ -300,7 +319,10 @@ for name in age_recipient s3_url s3_region s3_access_key_id s3_secret_access_key
 	printf 'x\n' >"$app/secrets/backup/$name"
 done
 now=$(date +%s)
-mark() { printf '%s\n' "$2" >"$app/backups/state/$1"; }
+mark() {
+	local name=$1 value=$2
+	printf '%s\n' "$value" >"$app/backups/state/$name"
+}
 mark dump_uploaded_at "$now"
 mark record_uploaded_at "$now"
 mark drill_passed_at "$now"
@@ -362,12 +384,18 @@ STUBS
 backup_run() {
 	local script=$1
 	shift
-	APP_DIR=$app bash -c 'set -euo pipefail; source "$1"; source "$2"; shift 2; "$@"' _ "$SERVER_DIR/$script" \
+	APP_DIR=$app bash -c "$WITH_STUBS" _ "$SERVER_DIR/$script" \
 		"$WORK/backup-stubs.sh" "$@" >"$WORK/out" 2>&1
 	echo $?
 }
-called() { grep -qF -- "$1" "$app/calls" && echo yes || echo no; }
-count_files() { find "$1" -maxdepth 1 -type f -name "$2" | wc -l | tr -d ' '; }
+called() {
+	local text=$1
+	grep -qF -- "$text" "$app/calls" && echo yes || echo no
+}
+count_files() {
+	local folder=$1 pattern=$2
+	find "$folder" -maxdepth 1 -type f -name "$pattern" | wc -l | tr -d ' '
+}
 
 touch -d '31 days ago' "$app/backups/pre-deploy/old.dump"
 touch -d '29 days ago' "$app/backups/pre-deploy/young.dump"
@@ -485,8 +513,8 @@ docker() {
 owner_alive() { [[ $1 == 33 ]]; }
 STUBS
 sweep_run() {
-	APP_DIR=$app LOCK_FILE=$app/lock bash -c 'set -euo pipefail; source "$1"; source "$2"; sweep' _ \
-		"$SERVER_DIR/veyra-backup" "$WORK/sweep-stubs.sh" >"$WORK/out" 2>&1
+	APP_DIR=$app LOCK_FILE=$app/lock bash -c "$WITH_STUBS" _ \
+		"$SERVER_DIR/veyra-backup" "$WORK/sweep-stubs.sh" sweep >"$WORK/out" 2>&1
 	echo $?
 }
 (exec 9>"$app/lock"; flock 9; sweep_run >"$WORK/held")
@@ -522,7 +550,7 @@ mkdir -p "$app/current/sql"
 check "a restore test passes" 0 "$(backup_run veyra-backup restore_test)"
 check "its container goes with its volume" yes "$(called "docker rm -fv veyra-restore-test-")"
 : >"$app/calls"
-check "a failed restore test exits 1" 1 "$(FAIL="restore" backup_run veyra-backup restore_test)"
+check "a failed restore test exits 1" 1 "$(FAIL=restore backup_run veyra-backup restore_test)"
 check "and removes its container with its volume" yes "$(called "docker rm -fv veyra-restore-test-")"
 
 # --- clean-up of releases and images --------------------------------------------------------------------------------
@@ -648,15 +676,18 @@ printf 'dump\n' >"$WORK/veyra.dump"
 : >"$WORK/empty-record.csv"
 restore_run() {
 	: >"$app/calls"
-	bash -c 'set -euo pipefail; source "$1"; source "$2"; shift 2; restore_main "$@"' _ "$restore" "$WORK/restore-stubs.sh" \
-		"$@" >"$WORK/out" 2>&1
+	bash -c "$WITH_STUBS" _ "$restore" "$WORK/restore-stubs.sh" \
+		restore_main "$@" >"$WORK/out" 2>&1
 	echo $?
 }
 commit() { restore_run "$WORK/veyra.dump" "$WORK/empty-record.csv" --commit "$@"; }
 marker=$app/restore-in-progress
 waiting=$app/waiting-for-restore
 changed_something() { grep -qE '^record|^systemctl|^backup|^reapply|^compose .*(stop|rm |up |DROP|pg_restore -U|run --rm)' "$app/calls" && echo yes || echo no; }
-at() { grep -nF -m1 -- "$1" "$app/calls" | cut -d: -f1; }
+at() {
+	local text=$1
+	grep -nF -m1 -- "$text" "$app/calls" | cut -d: -f1
+}
 ordered() {
 	local last=0 word position
 	for word in "$@"; do
@@ -669,7 +700,10 @@ ordered() {
 	done
 	echo yes
 }
-exists() { [[ -e $1 ]] && echo yes || echo no; }
+exists() {
+	local path=$1
+	[[ -e $path ]] && echo yes || echo no
+}
 removed_scratch() { grep -q '^docker rm -fv veyra-restore-rehearsal-' "$app/calls" && echo yes || echo no; }
 
 check "a restore without --commit is a dry run" 0 "$(restore_run "$WORK/veyra.dump" "$WORK/empty-record.csv")"
@@ -702,8 +736,11 @@ check "in the order of the runbook" yes "$(ordered "scratch migrator" "systemctl
 	"compose rm --stop --force veyra-api veyra-jobs veyra-web" "record export" "backup safety $A" \
 	"DROP DATABASE IF EXISTS veyra WITH (FORCE)" "-- roles" "compose pg_restore -U" "run --rm --no-deps -T migrator" "-- grants" \
 	"reapply --commit" "-- restore-checks" "systemctl start" "up -d --no-deps veyra-api" "health")"
-marked_at() { grep -F -m1 -- "$1" "$app/calls" | grep ' marked$' >/dev/null && echo yes || echo no; }
-check "the restore is marked before the hosts are removed" yes "$(marked_at "rm --stop")"
+marked_at() {
+	local text=$1
+	grep -F -m1 -- "$text" "$app/calls" | grep ' marked$' >/dev/null && echo yes || echo no
+}
+check "the restore is marked before the hosts are removed" yes "$(marked_at "$REMOVE_HOSTS")"
 check "the mark is gone before the hosts start" no "$(marked_at "up -d")"
 check "and after the run" no "$(exists "$marker")"
 check "the grants in force are those of this release" $A "$(basename "$(readlink -f "$app/migrated")")"
@@ -712,12 +749,12 @@ check "and leaves no copy of the dump behind" 0 "$(find "$app/backups" -mindepth
 
 # Two failed tries: one safety dump, of the original data, named in the mark and printed every time.
 rm -f "$marker"
-check "the first try fails" 1 "$(FAIL="restore" commit)"
+check "the first try fails" 1 "$(FAIL=restore commit)"
 check "it takes a safety dump" 1 "$(grep -c '^backup' "$app/calls")"
 check "the mark names it" yes "$(grep -qx "safety=$app/backups/safety/safety-1.dump" "$marker" && echo yes || echo no)"
 check "the failure names it" yes "$(says "safety-1.dump")"
 check "the mark is readable by root only" 600 "$(stat -c %a "$marker")"
-check "the second try fails" 1 "$(FAIL="restore" commit)"
+check "the second try fails" 1 "$(FAIL=restore commit)"
 check "without another safety dump" 0 "$(grep -c '^backup' "$app/calls")"
 check "the mark still names the first" yes "$(grep -qx "safety=$app/backups/safety/safety-1.dump" "$marker" && echo yes || echo no)"
 check "and it is printed again" yes "$(says "safety-1.dump")"
@@ -750,9 +787,9 @@ export LIVE="W,${id}1,0,2027-01-01T10:00:00.500000Z\nE,${id}3,,2027-01-02T10:00:
 merged="E,${id}2,,2027-01-01T10:00:00Z E,${id}3,,2027-01-02T10:00:00Z W,${id}1,0,2027-01-01T10:00:00.500000Z W,${id}4,1,2027-01-02T10:00:00Z"
 check "a restore with choices made after the record was exported" 0 "$(restore_run "$WORK/veyra.dump" "$WORK/given.csv" --commit)"
 check "applies both, the later time winning and every erasure staying" "$merged" "$(paste -sd' ' "$app/applied")"
-check "exports after the hosts are removed and before the drop" yes "$(ordered "rm --stop" "record export" "DROP DATABASE IF")"
+check "exports after the hosts are removed and before the drop" yes "$(ordered "$REMOVE_HOSTS" "record export" "DROP DATABASE IF")"
 check "and keeps no record behind" no "$(exists "$app/restore-record.csv")"
-check "a try that fails after the drop" 1 "$(FAIL="restore" restore_run "$WORK/veyra.dump" "$WORK/given.csv" --commit)"
+check "a try that fails after the drop" 1 "$(FAIL=restore restore_run "$WORK/veyra.dump" "$WORK/given.csv" --commit)"
 check "keeps the merged record beside the mark, for root only" 600 "$(stat -c %a "$app/restore-record.csv")"
 unset LIVE
 check "the retry" 0 "$(restore_run "$WORK/veyra.dump" "$WORK/given.csv" --commit)"
@@ -771,7 +808,7 @@ echo waiting >"$waiting"
 check "a restore whose hosts do not pass exits 1" 1 "$(FAIL="health" commit)"
 check "the marks are gone" "no no" "$(exists "$marker") $(exists "$waiting")"
 check "the timers run" yes "$(grep -q '^systemctl start' "$app/calls" && echo yes || echo no)"
-check "the hosts are left for a correction" 1 "$(grep -c 'rm --stop' "$app/calls")"
+check "the hosts are left for a correction" 1 "$(grep -c -- "$REMOVE_HOSTS" "$app/calls")"
 check "it says not to run it again" yes "$(says "Do NOT run this command again")"
 check "but to deploy a correction" yes "$(says "deploy a correction")"
 check "and names the safety dump" yes "$(says "backups/safety/safety-1.dump")"
@@ -813,18 +850,18 @@ check "removes its private copies" no "$(exists "$app/backups/.restore.killed")"
 # A dead terminal must not stop the clean-up.
 closed_run() {
 	: >"$app/calls"
-	FAIL="restore" bash -c 'set -euo pipefail; source "$1"; source "$2"; shift 2; restore_main "$@"' _ "$restore" \
-		"$WORK/restore-stubs.sh" "$WORK/veyra.dump" "$WORK/empty-record.csv" --commit >/dev/null 2>&-
+	FAIL=restore bash -c "$WITH_STUBS" _ "$restore" \
+		"$WORK/restore-stubs.sh" restore_main "$WORK/veyra.dump" "$WORK/empty-record.csv" --commit >/dev/null 2>&-
 	echo $?
 }
 check "with a closed output a failed restore still ends" 1 "$(closed_run)"
-check "with the hosts removed" 2 "$(grep -c 'rm --stop' "$app/calls")"
+check "with the hosts removed" 2 "$(grep -c -- "$REMOVE_HOSTS" "$app/calls")"
 check "and no private copy left" 0 "$(find "$app/backups" -maxdepth 1 -name '.restore.*' | wc -l | tr -d ' ')"
 : >"$app/calls"
-FAIL="restore" bash -c 'set -euo pipefail; source "$1"; source "$2"; shift 2; restore_main "$@"' _ "$restore" \
-	"$WORK/restore-stubs.sh" "$WORK/veyra.dump" "$WORK/empty-record.csv" --commit 2>&1 | head -c 1 >/dev/null
+FAIL=restore bash -c "$WITH_STUBS" _ "$restore" \
+	"$WORK/restore-stubs.sh" restore_main "$WORK/veyra.dump" "$WORK/empty-record.csv" --commit 2>&1 | head -c 1 >/dev/null
 sleep 2
-check "with a broken pipe the hosts are still removed" 2 "$(grep -c 'rm --stop' "$app/calls")"
+check "with a broken pipe the hosts are still removed" 2 "$(grep -c -- "$REMOVE_HOSTS" "$app/calls")"
 check "and no private copy is left either" 0 "$(find "$app/backups" -maxdepth 1 -name '.restore.*' | wc -l | tr -d ' ')"
 rm -f "$marker" "$app/restore-record.csv"
 
@@ -835,7 +872,8 @@ curl() { echo "curl $*"; }
 STUBS
 bash -c 'set -euo pipefail; source "$1"; source "$2"; probe_ready container https://api.veyra.pivotsoftwares.com/health/ready' _ \
 	"$restore" "$WORK/probe-stubs.sh" >"$WORK/out" 2>&1
-check "the restore probes the container itself" yes "$(says "http://172.30.0.7:8080/health/ready")"
+check "the restore probes the container itself" yes "$(says "172.30.0.7:8080/health/ready")"
+check "over plain HTTP, the only protocol of its port" no "$(says "https:")"
 check "and not the public name" no "$(says "pivotsoftwares.com")"
 
 # --- unfinished restore ---------------------------------------------------------------------------------------------
@@ -903,8 +941,11 @@ app=$WORK/provision
 mkdir -p "$app/secrets/postgres" "$app/secrets/app" "$app/secrets/backup"
 provision=$(copy_of provision.sh "$app")
 # chown needs root; the modes and contents are what is checked.
+cat >"$WORK/provision-stubs.sh" <<'STUBS'
+chown() { :; }
+STUBS
 provision_run() {
-	bash -c 'set -euo pipefail; source "$1"; shift; chown() { :; }; "$@"' _ "$provision" "$@" >"$WORK/out" 2>&1
+	bash -c "$WITH_STUBS" _ "$provision" "$WORK/provision-stubs.sh" "$@" >"$WORK/out" 2>&1
 	echo $?
 }
 check "secrets are created" 0 "$(provision_run create_secrets)"
@@ -945,7 +986,7 @@ STUBS
 caddy_run() {
 	echo "old content" >"$WORK/proxy/Caddyfile"
 	rm -f "$WORK/proxy/"*.bak
-	bash -c 'set -euo pipefail; source "$1"; source "$2"; install_caddy_sites' _ "$provision" "$WORK/caddy-stubs.sh" \
+	bash -c "$WITH_STUBS" _ "$provision" "$WORK/caddy-stubs.sh" install_caddy_sites \
 		>"$WORK/out" 2>&1
 	echo $?
 }

@@ -84,7 +84,8 @@ start() {
 }
 
 query() {
-	compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d veyra -tAc "$1" | tr -d '[:space:]'
+	local statement=$1
+	compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d veyra -tAc "$statement" | tr -d '[:space:]'
 }
 
 # Waits until a query prints the expected value.
@@ -191,10 +192,11 @@ check_jobs() {
 
 # Runs psql as veyra_jobs over TCP, so that the password is checked, and prints output and errors together.
 as_jobs() {
+	local statement=$1
 	# The command runs in the container's shell, so its variables must stay unexpanded here.
 	# shellcheck disable=SC2016
 	compose exec -T postgres sh -c \
-		'PGPASSWORD=$(cat /run/secrets/veyra_jobs_password) psql -h 127.0.0.1 -U veyra_jobs -d veyra -tA -c "$1" 2>&1' _ "$1"
+		'PGPASSWORD=$(cat /run/secrets/veyra_jobs_password) psql -h 127.0.0.1 -U veyra_jobs -d veyra -tA -c "$1" 2>&1' _ "$statement"
 }
 
 check_rights() {
@@ -226,8 +228,9 @@ check_rights() {
 }
 
 check() {
+	local curl_image=$1
 	: "${RELEASE:?}"
-	check_hosts "$1"
+	check_hosts "$curl_image"
 	check_jobs
 	check_rights
 }

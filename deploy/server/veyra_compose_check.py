@@ -94,7 +94,7 @@ def grace_findings(name: str, grace: object) -> list[str]:
 def memory_findings(name: str, limit: object) -> list[str]:
     """Return the reasons a memory limit is refused: missing, or above the bound of the service."""
     bound = MEMORY_LIMITS_MIB[name] * 1024 * 1024
-    if re.fullmatch(r"[0-9]+", str(limit)) and 0 < int(str(limit)) <= bound:
+    if re.fullmatch(r"\d+", str(limit), re.ASCII) and 0 < int(str(limit)) <= bound:
         return []
     return [f"{name}: mem_limit must be set and at most {MEMORY_LIMITS_MIB[name]}m ({limit})"]
 

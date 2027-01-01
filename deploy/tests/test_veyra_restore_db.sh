@@ -24,6 +24,11 @@ export APP_DIR=$WORK/app
 release_dir=$APP_DIR/releases/$RELEASE
 failures=0
 
+# The program of a fresh strict-mode shell that sources two files, a script and its stand-ins, and then runs the rest of
+# its arguments. Its parameters belong to that shell, so they stay unexpanded here.
+# shellcheck disable=SC2016
+readonly WITH_STUBS='set -euo pipefail; source "$1"; source "$2"; shift 2; "$@"'
+
 # The accounts of the test: erased, withdrawing consent, switching a feature off, and untouched.
 readonly ERASED=10000000-0000-4000-8000-00000000000a
 readonly WITHDRAWN=10000000-0000-4000-8000-00000000000b
@@ -103,28 +108,31 @@ STUBS
 compose() {
 	docker compose -p veyra --project-directory "$release_dir" -f "$release_dir/compose.yaml" --env-file "$release_dir/.env" "$@"
 }
-sql() { compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d veyra -q -tA -c "$1"; }
+sql() {
+	local statement=$1
+	compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d veyra -q -tA -c "$statement"
+}
 
 # Runs SQL as an application role over TCP, so that its password and its rights are the ones checked.
 as_role() {
-	local role=$1
+	local role=$1 statement=$2
 	# The command runs in the container's shell, so its variables must stay unexpanded here.
 	# shellcheck disable=SC2016
 	compose exec -T postgres sh -c \
 		'PGPASSWORD=$(cat "/run/secrets/$1_password") psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$1" -d veyra -q -tA -c "$2"' \
-		_ "$role" "$2" >"$WORK/out" 2>&1 || { cat "$WORK/out" >&2; echo 1; return 0; }
+		_ "$role" "$statement" >"$WORK/out" 2>&1 || { cat "$WORK/out" >&2; echo 1; return 0; }
 	echo 0
 }
 
 # Runs veyra-restore with the stand-ins and prints its exit code.
 restore_run() {
-	bash -c 'set -euo pipefail; source "$1"; source "$2"; shift 2; restore_main "$@"' _ "$WORK/sbin/veyra-restore" \
-		"$WORK/hosts.sh" "$@" >"$WORK/out" 2>&1 && echo 0 || echo $?
+	bash -c "$WITH_STUBS" _ "$WORK/sbin/veyra-restore" \
+		"$WORK/hosts.sh" restore_main "$@" >"$WORK/out" 2>&1 && echo 0 || echo $?
 	cat "$WORK/out" >&2
 }
 
 restore_test_run() {
-	bash -c 'set -euo pipefail; source "$1"; source "$2"; restore_test' _ "$WORK/sbin/veyra-backup" "$WORK/volumes.sh" \
+	bash -c "$WITH_STUBS" _ "$WORK/sbin/veyra-backup" "$WORK/volumes.sh" restore_test \
 		>"$WORK/out" 2>&1 && echo 0 || echo $?
 	cat "$WORK/out" >&2
 }
@@ -155,14 +163,15 @@ accounts_state() {
 # The rights that a change and its sync hint need: the API raises the message, the worker claims it, loads the account
 # with its sessions, reads the push tokens, records the attempt and marks the message.
 check_message_path() {
+	local stage=$1
 	sql "DELETE FROM operations.\"OutboxMessageConsumers\" WHERE \"Id\" = '$MESSAGE';
 		DELETE FROM operations.\"OutboxMessages\" WHERE \"Id\" = '$MESSAGE';
 		DELETE FROM notifications.push_attempts WHERE \"DeviceId\" = '$UNTOUCHED'" >/dev/null
 	# Already processed, so that the running worker leaves this row to the statements below.
-	check "$1: veyra_api raises a message" 0 "$(as_role veyra_api "INSERT INTO operations.\"OutboxMessages\"
+	check "$stage: veyra_api raises a message" 0 "$(as_role veyra_api "INSERT INTO operations.\"OutboxMessages\"
 		(\"Id\",\"Payload\",\"EventType\",\"CreatedAtUtc\",\"RetryCount\",\"Processed\",\"Kind\")
 		VALUES ('$MESSAGE','{}','restore-test',now(),0,true,0)")"
-	check "$1: veyra_jobs sends its sync hint" 0 "$(as_role veyra_jobs "
+	check "$stage: veyra_jobs sends its sync hint" 0 "$(as_role veyra_jobs "
 		UPDATE operations.\"OutboxMessages\" SET \"LockToken\" = '$MESSAGE', \"LockedUntilUtc\" = now() WHERE \"Id\" = '$MESSAGE';
 		SELECT * FROM accounts.accounts WHERE \"Id\" = '$UNTOUCHED';
 		SELECT * FROM accounts.device_sessions WHERE \"AccountId\" = '$UNTOUCHED';
@@ -236,7 +245,10 @@ language() { sql "SELECT \"Language\" FROM accounts.accounts WHERE \"Id\" = '$UN
 safety_dumps() { if [[ -d $APP_DIR/backups/safety ]]; then find "$APP_DIR/backups/safety" -maxdepth 1 -name '*.dump' | wc -l | tr -d ' '; else echo 0; fi; }
 scratch_left() { docker ps -aq --filter name=veyra-restore-rehearsal- | wc -l | tr -d ' '; }
 started() { grep -c '^systemctl start' "$APP_DIR/systemctl" || true; }
-marked() { [[ -e $APP_DIR/$1 ]] && echo yes || echo no; }
+marked() {
+	local name=$1
+	[[ -e $APP_DIR/$name ]] && echo yes || echo no
+}
 
 dumps=$(safety_dumps)
 : >"$APP_DIR/systemctl"
@@ -317,7 +329,7 @@ reads_probe() { as_role veyra_api 'SELECT count(*) FROM operations.restore_probe
 compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d veyra -q -f - <"$release_dir/sql/grants.sql" >/dev/null
 check "the older grants take the right on the newer table away" 1 "$(reads_probe)"
 deploy_run() {
-	bash -c 'set -euo pipefail; source "$1"; source "$2"; shift 2; "$@"' _ "$WORK/sbin/veyra-deploy-root" "$WORK/deploy.sh" "$@" \
+	bash -c "$WITH_STUBS" _ "$WORK/sbin/veyra-deploy-root" "$WORK/deploy.sh" "$@" \
 		>"$WORK/out" 2>&1 && echo 0 || echo $?
 	cat "$WORK/out" >&2
 }
@@ -354,7 +366,10 @@ check "and the marker of the unhealthy restore is gone" no "$(marked restored-un
 # --- a new server ------------------------------------------------------------------------------------------------------
 
 compose rm --stop --force veyra-api veyra-jobs veyra-web >/dev/null
-sql_admin() { compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d postgres -q -c "$1"; }
+sql_admin() {
+	local statement=$1
+	compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d postgres -q -c "$statement"
+}
 sql_admin 'DROP DATABASE veyra WITH (FORCE)'
 rm -rf "$APP_DIR/current" "$APP_DIR/previous" "$APP_DIR/migrated" "${APP_DIR:?}/releases/$B"
 check "provision.sh marks the new server" 0 "$(bash -c 'set -euo pipefail; source "$1"; mark_waiting_for_restore' _ \
