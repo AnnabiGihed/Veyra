@@ -1,6 +1,6 @@
 # ADR-0023: Ship Belgian shops from OpenStreetMap
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2027-01-01
 - Deciders: @AnnabiGihed
 

@@ -29,7 +29,7 @@ The implementation checks in the design documentation still apply.
 | [0020][adr-0020] | Delete accounts from the web with a single-purpose Google check | Proposed |
 | [0021][adr-0021] | Release publicly without off-server backups | Proposed |
 | [0022][adr-0022] | Release labelled health estimates and open data | Accepted |
-| [0023][adr-0023] | Ship Belgian shops from OpenStreetMap | Proposed |
+| [0023][adr-0023] | Ship Belgian shops from OpenStreetMap | Accepted |
 
 [adr-0001]: 0001-modular-monolith-and-pivot.md
 [adr-0002]: 0002-postgresql-and-relational-read-models.md
