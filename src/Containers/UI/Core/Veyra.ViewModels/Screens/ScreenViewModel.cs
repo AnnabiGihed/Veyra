@@ -72,6 +72,22 @@ public abstract class ScreenViewModel(ScreenServices services)
 
 	#region Public Methods
 	/// <summary>
+	/// Starts to follow what changes outside the screen; called once, when the screen opens.
+	/// </summary>
+	public virtual void Follow()
+	{
+		// Most screens change only by what the person does on them.
+	}
+
+	/// <summary>
+	/// Stops following what changes outside the screen; called once, when the screen closes.
+	/// </summary>
+	public virtual void Unfollow()
+	{
+		// The counterpart of Follow, which follows nothing by default.
+	}
+
+	/// <summary>
 	/// Reads the screen's content.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>

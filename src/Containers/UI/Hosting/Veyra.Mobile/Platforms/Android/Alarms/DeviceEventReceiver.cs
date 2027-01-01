@@ -33,6 +33,8 @@ public sealed class DeviceEventReceiver : BroadcastReceiver
 			AlarmNotifications.ExactAlarmsOff(context);
 		}
 
+		AlarmNotifications.ClearExactAlarmsOff(context);
+
 		registrar.ArmStored(HostServices.Get<AlarmRinger>().Ringing?.RequestCode);
 		if (string.Equals(action, Intent.ActionLockedBootCompleted, StringComparison.Ordinal) || !IsUnlocked(context))
 		{

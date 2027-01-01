@@ -184,7 +184,7 @@ public sealed class SleepFormTests
 	private static SleepProfileView Save(SleepForm form) => new(
 		1,
 		new SleepSettings(
-			form.Days.Select(form.HoursOf).ToList(), form.CommuteMode, 30, form.ArrivalBufferMinutes, form.VariabilityBufferMinutes, form.SleepNeedMinutes,
+			form.Days.Select(form.HoursOf).ToList(), form.CommuteMode, 30, form.ArrivalBufferMinutes, form.VariabilityBufferMinutes, form.SleepNeedMinutes ?? 0,
 			form.SleepOnsetMinutes, form.WindDownMinutes, form.GetUpMinutes, form.MorningBufferMinutes, null, null, null));
 	#endregion
 }

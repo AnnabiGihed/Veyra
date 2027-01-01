@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/alarm_press">
+  <item>
+    <shape android:shape="rectangle">
+      <solid android:color="@color/alarm_snooze" />
+      <stroke android:width="1.5dp" android:color="@color/alarm_snooze_line" />
+      <corners android:radius="34dp" />
+    </shape>
+  </item>
+</ripple>

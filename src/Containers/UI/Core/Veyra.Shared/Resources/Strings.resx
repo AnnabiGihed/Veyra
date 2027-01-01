@@ -819,4 +819,25 @@
   <data name="Supplements.List" xml:space="preserve"><value>Your list</value></data>
   <data name="Settings.General" xml:space="preserve"><value>Language and time zone</value></data>
   <data name="Settings.Account" xml:space="preserve"><value>Your account and data</value></data>
+  <data name="Common.Hours" xml:space="preserve"><value>Hours</value></data>
+  <data name="Common.MinutesPart" xml:space="preserve"><value>Minutes</value></data>
+  <data name="Common.DurationRange" xml:space="preserve"><value>Enter a length between {0} and {1}.</value></data>
+  <data name="SleepNeed.Ask" xml:space="preserve"><value>How much sleep do I need?</value></data>
+  <data name="SleepNeed.Title" xml:space="preserve"><value>Recommended for you</value></data>
+  <data name="SleepNeed.AgeQuestion" xml:space="preserve"><value>How old are you?</value></data>
+  <data name="SleepNeed.AgeNote" xml:space="preserve"><value>The need for sleep changes with age. Your answer is not saved.</value></data>
+  <data name="SleepNeed.NotCovered" xml:space="preserve"><value>Veyra has no recommendation for children under 13. Ask a doctor.</value></data>
+  <data name="SleepNeed.Range" xml:space="preserve"><value>Recommended at your age ({0}): {1} to {2} a night.</value></data>
+  <data name="SleepNeed.Average" xml:space="preserve"><value>You slept {0} a night on average, over {1} logged nights.</value></data>
+  <data name="SleepNeed.Kinds" xml:space="preserve"><value>Before work days {0}, before free days {1}.</value></data>
+  <data name="SleepNeed.Loss" xml:space="preserve"><value>Your work nights are short: about {0} of sleep less in a week than your own average.</value></data>
+  <data name="SleepNeed.Limited" xml:space="preserve"><value>Your average lies outside the recommended range, so the nearest value inside it is shown.</value></data>
+  <data name="SleepNeed.AgeOnly" xml:space="preserve"><value>This is the middle of that range. To use your own nights too, save your work week and log at least 7 nights within four weeks, with 2 before work days and 2 before free days. Logged now: {0}.</value></data>
+  <data name="SleepNeed.Use" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="SleepNeed.Used" xml:space="preserve"><value>Filled in above. Save to plan with it.</value></data>
+  <data name="SleepNeed.Caution" xml:space="preserve"><value>General guidance for healthy people, not medical advice. Ask a doctor if you stay tired, are pregnant or are ill.</value></data>
+  <data name="SleepNeed.Sources" xml:space="preserve"><value>Age ranges: American Academy of Sleep Medicine and National Sleep Foundation. Averages: Munich Chronotype Questionnaire.</value></data>
+  <data name="Enum.SleepAgeGroup.Teenager" xml:space="preserve"><value>13 to 17</value></data>
+  <data name="Enum.SleepAgeGroup.Adult" xml:space="preserve"><value>18 to 64</value></data>
+  <data name="Enum.SleepAgeGroup.Senior" xml:space="preserve"><value>65 or older</value></data>
 </root>

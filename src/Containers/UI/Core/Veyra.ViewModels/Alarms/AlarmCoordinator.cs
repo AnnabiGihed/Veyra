@@ -52,12 +52,23 @@ public sealed class AlarmCoordinator(
 	private readonly JsonFile<AlarmState> store = new(file);
 	#endregion
 
+	#region Properties
+	/// <inheritdoc />
+	public AlarmReport? Latest { get; private set; }
+	#endregion
+
+	#region Events
+	/// <inheritdoc />
+	public event EventHandler? LatestChanged;
+	#endregion
+
 	#region IAlarmCoordinator Implementation
 	/// <inheritdoc />
 	public async Task<AlarmReport?> SynchronizeAsync(CancellationToken cancellationToken)
 	{
 		if (sessions.State != SessionState.SignedIn)
 		{
+			Publish(null);
 			return null;
 		}
 
@@ -75,9 +86,9 @@ public sealed class AlarmCoordinator(
 			var loaded = await LoadAsync(cancellationToken).ConfigureAwait(false);
 			var state = Merge(await DrainAsync(loaded, cancellationToken).ConfigureAwait(false), fetched);
 			var report = await ApplyAsync(state, isRestore: false, cancellationToken).ConfigureAwait(false);
-			return fetched.Error is { IsUnreadable: true }
+			return Publish(fetched.Error is { IsUnreadable: true }
 				? report with { Warnings = [.. report.Warnings, AlarmWarning.UpdateRequired] }
-				: report;
+				: report);
 		}
 		finally
 		{
@@ -93,7 +104,9 @@ public sealed class AlarmCoordinator(
 		{
 			var loaded = await LoadAsync(cancellationToken).ConfigureAwait(false);
 			var state = await DrainAsync(loaded, cancellationToken).ConfigureAwait(false);
-			return await ApplyAsync(state, isRestore: true, cancellationToken).ConfigureAwait(false);
+			var report = await ApplyAsync(state, isRestore: true, cancellationToken).ConfigureAwait(false);
+			Publish(sessions.State == SessionState.SignedIn ? report : null);
+			return report;
 		}
 		finally
 		{
@@ -132,6 +145,7 @@ public sealed class AlarmCoordinator(
 
 			await CancelEachAsync(state?.Registry?.Alarms ?? [], cancellationToken).ConfigureAwait(false);
 			await store.DeleteAsync(cancellationToken).ConfigureAwait(false);
+			Publish(null);
 		}
 		finally
 		{
@@ -146,6 +160,23 @@ public sealed class AlarmCoordinator(
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Keeps a report as the newest and tells the open screen. A reconciliation calls it under the gate, so an older report
+	/// never replaces a newer one.
+	/// </summary>
+	/// <param name="report">The report, or null when there is none any more.</param>
+	/// <returns>The same report.</returns>
+	private AlarmReport? Publish(AlarmReport? report)
+	{
+		if (report is not null || Latest is not null)
+		{
+			Latest = report;
+			LatestChanged?.Invoke(this, EventArgs.Empty);
+		}
+
+		return report;
+	}
+
 	/// <summary>
 	/// Takes over what the server said; a failure that says nothing about the schedule keeps the stored one.
 	/// </summary>

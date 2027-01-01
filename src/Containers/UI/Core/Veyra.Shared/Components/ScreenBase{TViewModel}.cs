@@ -53,6 +53,7 @@ public abstract class ScreenBase<TViewModel> : ComponentBase, IDisposable
 	{
 		Model.Changed += OnModelChanged;
 		Words.Changed += OnModelChanged;
+		Model.Follow();
 		await Model.LoadAsync(Cancel);
 	}
 	#endregion
@@ -79,6 +80,7 @@ public abstract class ScreenBase<TViewModel> : ComponentBase, IDisposable
 		}
 
 		isDisposed = true;
+		Model.Unfollow();
 		Model.Changed -= OnModelChanged;
 		Words.Changed -= OnModelChanged;
 		lifetime.Cancel();

@@ -819,4 +819,25 @@
   <data name="Supplements.List" xml:space="preserve"><value>Je lijst</value></data>
   <data name="Settings.General" xml:space="preserve"><value>Taal en tijdzone</value></data>
   <data name="Settings.Account" xml:space="preserve"><value>Je account en gegevens</value></data>
+  <data name="Common.Hours" xml:space="preserve"><value>Uren</value></data>
+  <data name="Common.MinutesPart" xml:space="preserve"><value>Minuten</value></data>
+  <data name="Common.DurationRange" xml:space="preserve"><value>Vul een duur in tussen {0} en {1}.</value></data>
+  <data name="SleepNeed.Ask" xml:space="preserve"><value>Hoeveel slaap heb ik nodig?</value></data>
+  <data name="SleepNeed.Title" xml:space="preserve"><value>Aanbevolen voor jou</value></data>
+  <data name="SleepNeed.AgeQuestion" xml:space="preserve"><value>Hoe oud ben je?</value></data>
+  <data name="SleepNeed.AgeNote" xml:space="preserve"><value>De behoefte aan slaap verandert met de leeftijd. Je antwoord wordt niet bewaard.</value></data>
+  <data name="SleepNeed.NotCovered" xml:space="preserve"><value>Veyra heeft geen aanbeveling voor kinderen jonger dan 13 jaar. Vraag het aan een arts.</value></data>
+  <data name="SleepNeed.Range" xml:space="preserve"><value>Aanbevolen op jouw leeftijd ({0}): {1} tot {2} per nacht.</value></data>
+  <data name="SleepNeed.Average" xml:space="preserve"><value>Je sliep gemiddeld {0} per nacht, over {1} geregistreerde nachten.</value></data>
+  <data name="SleepNeed.Kinds" xml:space="preserve"><value>Voor werkdagen {0}, voor vrije dagen {1}.</value></data>
+  <data name="SleepNeed.Loss" xml:space="preserve"><value>Je nachten voor het werk zijn kort: ongeveer {0} slaap minder per week dan je eigen gemiddelde.</value></data>
+  <data name="SleepNeed.Limited" xml:space="preserve"><value>Je gemiddelde ligt buiten het aanbevolen bereik, daarom zie je de dichtstbijzijnde waarde erbinnen.</value></data>
+  <data name="SleepNeed.AgeOnly" xml:space="preserve"><value>Dit is het midden van dat bereik. Om ook je eigen nachten te gebruiken, bewaar je je werkweek en registreer je minstens 7 nachten binnen vier weken, waarvan 2 voor een werkdag en 2 voor een vrije dag. Nu geregistreerd: {0}.</value></data>
+  <data name="SleepNeed.Use" xml:space="preserve"><value>{0} gebruiken</value></data>
+  <data name="SleepNeed.Used" xml:space="preserve"><value>Hierboven ingevuld. Bewaar om ermee te plannen.</value></data>
+  <data name="SleepNeed.Caution" xml:space="preserve"><value>Algemene richtlijn voor gezonde mensen, geen medisch advies. Vraag een arts om raad als je moe blijft, zwanger bent of ziek bent.</value></data>
+  <data name="SleepNeed.Sources" xml:space="preserve"><value>Bereiken per leeftijd: American Academy of Sleep Medicine en National Sleep Foundation. Gemiddelden: Munich Chronotype Questionnaire.</value></data>
+  <data name="Enum.SleepAgeGroup.Teenager" xml:space="preserve"><value>13 tot 17</value></data>
+  <data name="Enum.SleepAgeGroup.Adult" xml:space="preserve"><value>18 tot 64</value></data>
+  <data name="Enum.SleepAgeGroup.Senior" xml:space="preserve"><value>65 of ouder</value></data>
 </root>

@@ -29,10 +29,16 @@ public sealed class AlarmsViewModel(
 	/// <summary>
 	/// Gets what is registered, or null in the demo.
 	/// </summary>
-	public AlarmReport? Report { get; private set; }
+	public AlarmReport? Report => alarms.Latest;
 	#endregion
 
 	#region Public Methods
+	/// <inheritdoc />
+	public override void Follow() => alarms.LatestChanged += OnLatestChanged;
+
+	/// <inheritdoc />
+	public override void Unfollow() => alarms.LatestChanged -= OnLatestChanged;
+
 	/// <summary>
 	/// Asks for the notification permission.
 	/// </summary>
@@ -79,9 +85,15 @@ public sealed class AlarmsViewModel(
 	protected override bool HasContent => Report is { Statuses.Count: > 0 };
 
 	/// <inheritdoc />
-	protected override async Task LoadCoreAsync(CancellationToken cancellationToken)
-	{
-		Report = await alarms.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
-	}
+	protected override Task LoadCoreAsync(CancellationToken cancellationToken) => alarms.SynchronizeAsync(cancellationToken);
+	#endregion
+
+	#region Private Helpers
+	/// <summary>
+	/// Redraws the warnings after a permission or the schedule changed.
+	/// </summary>
+	/// <param name="sender">The coordinator.</param>
+	/// <param name="arguments">Nothing.</param>
+	private void OnLatestChanged(object? sender, EventArgs arguments) => Notify();
 	#endregion
 }

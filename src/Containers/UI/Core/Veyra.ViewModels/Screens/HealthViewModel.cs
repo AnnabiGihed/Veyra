@@ -156,7 +156,7 @@ public sealed class HealthViewModel(ScreenServices services, IDeviceSynchronizer
 			notifications.QuietFrom,
 			notifications.QuietTo,
 			notifications.DailyBudget,
-			[new CategoryChoiceRequest(ReminderCategory.WeighIn, isOn, null)]);
+			notifications.ToChoicesWith(ReminderCategory.WeighIn, isOn));
 		if (await ApplyAsync(Endpoints.SaveNotificationSettings(request), cancellationToken).ConfigureAwait(false))
 		{
 			await synchronizer.SynchronizeAsync(cancellationToken).ConfigureAwait(false);

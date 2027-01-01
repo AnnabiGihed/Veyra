@@ -2,10 +2,13 @@ namespace Veyra.ApiService.Tests.Features.Sleep;
 
 using System.Net;
 using System.Text.Json;
+using Veyra.ApiService.Tests.Features.Health;
 using Veyra.ApiService.Tests.Features.Scheduling;
 using Veyra.ApiService.Tests.Infrastructure;
 using Veyra.Application.Features.Accounts.ExportAccount;
+using Veyra.Application.Features.Health;
 using Veyra.Application.Features.Sleep;
+using Veyra.Domain.Features.Sleep;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -16,6 +19,13 @@ using Veyra.Application.Features.Sleep;
 [Collection(ApiGroup.Name)]
 public sealed class SleepTests(PostgresServer server)
 {
+	#region Constants
+	/// <summary>
+	/// The address that recommends a sleep need.
+	/// </summary>
+	private const string RecommendationPath = "sleep/recommendation";
+	#endregion
+
 	#region Profile Tests
 	/// <summary>
 	/// Verifies the first save, a later save and a stale one.
@@ -64,6 +74,58 @@ public sealed class SleepTests(PostgresServer server)
 		await client.AssertFailsAsync(HttpStatusCode.Forbidden, "Privacy.Feature.Disabled", HttpMethod.Get, "sleep/profile");
 		await client.AssertFailsAsync(HttpStatusCode.Forbidden, "Privacy.Feature.Disabled", HttpMethod.Put, "sleep/profile", PlanningApi.Profile());
 		await client.AssertFailsAsync(HttpStatusCode.Forbidden, "Privacy.Feature.Disabled", HttpMethod.Get, "schedule/alarms");
+	}
+	#endregion
+
+	#region Recommendation Tests
+	/// <summary>
+	/// Verifies that the age comes from the health profile, else from the request, and that the nights of the account count.
+	/// </summary>
+	/// <returns>A task that completes when the test finished.</returns>
+	[Fact]
+	public async Task RecommendNeed_AgeAndNights_AreUsed()
+	{
+		using var client = await server.Api.CreateSignedInClientAsync();
+		await client.AssertFailsAsync(HttpStatusCode.Forbidden, "Privacy.Feature.Disabled", HttpMethod.Post, RecommendationPath, new { });
+		await client.EnableAsync("Sleep");
+		await client.AssertFailsAsync(HttpStatusCode.BadRequest, null, HttpMethod.Post, RecommendationPath, new { ageGroup = 9 });
+
+		var unknown = await client.PostAsync<SleepAdvice>(RecommendationPath, new { });
+		var chosen = await client.PostAsync<SleepAdvice>(RecommendationPath, new { ageGroup = "Senior" });
+
+		Assert.Equal(new SleepAdvice(SleepAdviceOutcome.AgeNeeded, null), unknown);
+		Assert.Equal(450, chosen.Recommendation?.RecommendedMinutes);
+
+		await client.SendAsync<SleepProfileView>(HttpMethod.Put, "sleep/profile", PlanningApi.Profile());
+		await LogWeekAsync(client);
+		await client.EnableAsync("HealthProfile");
+		await client.SendAsync<HealthProfileView>(HttpMethod.Put, "health/profile", HealthApi.Profile());
+
+		var own = (await client.PostAsync<SleepAdvice>(RecommendationPath, new { ageGroup = "Senior" })).Recommendation;
+
+		Assert.Equal((SleepAgeGroup.Adult, 7, 510), (own?.AgeGroup, own?.NightsLogged, own?.RecommendedMinutes));
+		Assert.Equal(new SleepPattern(510, null, 510, 0), own?.Pattern);
+	}
+
+	/// <summary>
+	/// Verifies that a child gets no recommendation, and that the date of birth no longer counts once the health profile is off.
+	/// </summary>
+	/// <returns>A task that completes when the test finished.</returns>
+	[Fact]
+	public async Task RecommendNeed_ChildThenProfileOff_IsNotCoveredThenAsksTheAge()
+	{
+		using var client = await server.Api.CreateSignedInClientAsync();
+		await client.EnableAsync("Sleep", "HealthProfile");
+		var child = new { birthDate = HealthApi.Date(-3000), formulaReference = "Male", heightCm = 130, activityLevel = "Moderate", concerns = Array.Empty<string>(), expectedVersion = 0 };
+		await client.SendAsync<HealthProfileView>(HttpMethod.Put, "health/profile", child);
+
+		var covered = await client.PostAsync<SleepAdvice>(RecommendationPath, new { ageGroup = "Adult" });
+		using var off = await client.SendAsync(HttpMethod.Delete, "privacy/features/HealthProfile");
+		var withoutProfile = await client.PostAsync<SleepAdvice>(RecommendationPath, new { });
+
+		Assert.True(off.IsSuccessStatusCode);
+		Assert.Equal(new SleepAdvice(SleepAdviceOutcome.NotCovered, null), covered);
+		Assert.Equal(new SleepAdvice(SleepAdviceOutcome.AgeNeeded, null), withoutProfile);
 	}
 	#endregion
 
@@ -174,6 +236,31 @@ public sealed class SleepTests(PostgresServer server)
 
 		var sleep = (JsonElement)export.Sections["sleep"];
 		Assert.Equal(480, sleep.GetProperty("profile").GetProperty("sleepNeedMinutes").GetInt32());
+	}
+	#endregion
+
+	#region Private Helpers
+	/// <summary>
+	/// Logs the last seven nights, each 8 hours and 45 minutes in bed, of which the profile takes 15 minutes to fall asleep.
+	/// </summary>
+	/// <param name="client">The signed-in person.</param>
+	/// <returns>A task that completes when the nights are stored.</returns>
+	private static async Task LogWeekAsync(ApiClient client)
+	{
+		// Yesterday and before, so that no night ends in the future.
+		var woke = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero).AddHours(-18);
+		for (var night = 0; night < 7; night++)
+		{
+			var end = woke.AddDays(-night);
+			await client.PostAsync<SleepLogView>("sleep/logs", new
+			{
+				bedAtUtc = end.AddMinutes(-525),
+				wokeAtUtc = end,
+				source = "Manual",
+				operationId = Guid.CreateVersion7(),
+				recordedAtUtc = DateTimeOffset.UtcNow,
+			}).ConfigureAwait(false);
+		}
 	}
 	#endregion
 }

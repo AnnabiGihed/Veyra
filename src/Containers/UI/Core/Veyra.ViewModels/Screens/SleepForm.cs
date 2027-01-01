@@ -13,6 +13,16 @@ public sealed class SleepForm
 {
 	#region Constants
 	/// <summary>
+	/// The shortest sleep the server accepts, in minutes.
+	/// </summary>
+	public const int MinimumSleepMinutes = 300;
+
+	/// <summary>
+	/// The longest sleep the server accepts, in minutes.
+	/// </summary>
+	public const int MaximumSleepMinutes = 660;
+
+	/// <summary>
 	/// The margin proposed for arrival, getting up and the morning, in minutes.
 	/// </summary>
 	private const int DefaultBufferMinutes = 10;
@@ -75,9 +85,9 @@ public sealed class SleepForm
 	public int VariabilityBufferMinutes { get; set; } = DefaultBufferMinutes;
 
 	/// <summary>
-	/// Gets or sets the minutes of sleep the person wants each night.
+	/// Gets or sets the minutes of sleep the person wants each night, or null while the typed length cannot be used.
 	/// </summary>
-	public int SleepNeedMinutes { get; set; } = DefaultSleepMinutes;
+	public int? SleepNeedMinutes { get; set; } = DefaultSleepMinutes;
 
 	/// <summary>
 	/// Gets or sets the minutes to fall asleep.
@@ -156,11 +166,11 @@ public sealed class SleepForm
 
 	#region Public Methods
 	/// <summary>
-	/// Tells whether the commute and the hours of every work day were filled in.
+	/// Tells whether the sleep, the commute and the hours of every work day were filled in.
 	/// </summary>
 	/// <returns><see langword="true"/> when nothing the person has to tell is missing.</returns>
 	public bool IsComplete() =>
-		CommuteMinutes is not null && Days.Select(HoursOf).All(hours => hours.Location == WorkLocation.None || hours is { Start: not null, End: not null });
+		SleepNeedMinutes is not null && CommuteMinutes is not null && Days.Select(HoursOf).All(hours => hours.Location == WorkLocation.None || hours is { Start: not null, End: not null });
 
 	/// <summary>
 	/// Gets the hours that count for a weekday.
@@ -211,7 +221,7 @@ public sealed class SleepForm
 		CommuteMinutes ?? throw new InvalidOperationException("The commute was not filled in."),
 		ArrivalBufferMinutes,
 		VariabilityBufferMinutes,
-		SleepNeedMinutes,
+		SleepNeedMinutes ?? throw new InvalidOperationException("The sleep was not filled in."),
 		SleepOnsetMinutes,
 		WindDownMinutes,
 		GetUpMinutes,

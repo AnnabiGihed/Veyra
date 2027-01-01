@@ -238,8 +238,8 @@ body { margin: 0; background: var(--vy-page); color: var(--vy-ink); font-family:
 .vy-screen .vy-edit-form { padding: 1rem; }
 .vy-screen legend { padding: 0; font-size: .9375rem; font-weight: 650; }
 .vy-screen fieldset > legend { margin-bottom: .5rem; }
-.vy-slider output { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.vy-field input[type="range"] { min-height: 3rem; padding: 0; border: 0; background: none; accent-color: var(--vy-accent); }
+.vy-duration .vy-pair input { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vy-duration input[type="range"] { width: 100%; margin: 0; min-height: 3rem; padding: 0; border: 0; background: none; accent-color: var(--vy-accent); }
 
 /* A whole line with its name is the touch area of a switch. */
 .vy-check-row { display: flex; align-items: center; gap: .75rem; min-height: 3rem; cursor: pointer; }
@@ -251,6 +251,12 @@ body { margin: 0; background: var(--vy-page); color: var(--vy-ink); font-family:
 .vy-toggle input[type="checkbox"]:checked { border-color: var(--vy-accent); background: var(--vy-accent); }
 .vy-toggle input[type="checkbox"]:checked::after { transform: translateX(1.25rem); background: var(--vy-on-accent); }
 .vy-toggle input[type="checkbox"]:disabled { opacity: .5; }
+
+/* The answer to "how much sleep do I need", with its reasons. */
+.vy-advice { display: flex; flex-direction: column; gap: .75rem; padding: 1rem; border-radius: var(--vy-radius-small); background: var(--vy-raised); }
+.vy-advice-amount { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vy-advice p, .vy-advice ul { margin: 0; }
+.vy-advice ul { display: flex; flex-direction: column; gap: .375rem; padding-left: 1.25rem; }
 
 /* Chips replace a list that opens over the screen when every choice fits on it. */
 .vy-chips { display: flex; flex-wrap: wrap; gap: .5rem; }

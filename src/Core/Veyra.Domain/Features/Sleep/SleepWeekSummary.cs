@@ -24,7 +24,7 @@ public sealed record SleepWeekSummary(DateOnly Monday, int NightsLogged, int? Av
 		var end = monday.AddDays(SleepSettings.DaysPerWeek);
 		var actual = logs.Where(log => log.Date >= monday && log.Date < end)
 			.GroupBy(log => log.Date)
-			.Select(night => night.OrderBy(log => log.Source).ThenByDescending(log => log.DurationMinutes).First().DurationMinutes)
+			.Select(night => SleepLog.Preferred(night).DurationMinutes)
 			.ToList();
 		var reserved = planned.Where(night => night.Date >= monday && night.Date < end).Select(night => night.SleepMinutes).ToList();
 		return new SleepWeekSummary(monday, actual.Count, Average(actual), Average(reserved));

@@ -1,5 +1,7 @@
 namespace Veyra.Shared.Tests.Screens;
 
+using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
@@ -61,6 +63,69 @@ public sealed class SleepViewModelTests : AppContext
 	}
 	#endregion
 
+	#region Recommendation Tests
+	/// <summary>
+	/// Verifies that a child is referred to a doctor and is offered nothing to use.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Recommend_Child_RefersToDoctor()
+	{
+		UseFakes();
+		Api.Answers[typeof(SleepAdvice)] = new SleepAdvice(SleepAdviceOutcome.NotCovered, null);
+		var screen = Render<Veyra.Shared.Screens.Sleep>();
+
+		await (await screen.WaitForElementAsync("button.vy-recommend")).ClickAsync(new MouseEventArgs());
+
+		await screen.WaitForElementAsync(".vy-not-covered");
+		Assert.Empty(screen.FindAll(".vy-use-advice"));
+		Assert.Empty(screen.FindAll(".vy-age-group"));
+	}
+
+	/// <summary>
+	/// Verifies that a typed sleep that cannot be used is not saved.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task SaveProfileAsync_NoUsableSleep_SendsNothing()
+	{
+		var model = await LoadAsync();
+		Fill(model.Form);
+		model.Form.SleepNeedMinutes = null;
+
+		await model.SaveProfileAsync(CancellationToken.None);
+
+		Assert.DoesNotContain(SaveCall, Api.Calls, StringComparer.Ordinal);
+		Assert.True(model.IsProblem);
+	}
+
+	/// <summary>
+	/// Verifies that the age is asked for when the server does not know it, and that the recommendation only fills the form.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Recommend_AgeUnknown_AsksThenFillsTheForm()
+	{
+		UseFakes();
+		Api.Answers[typeof(SleepAdvice)] = new SleepAdvice(SleepAdviceOutcome.AgeNeeded, null);
+		var screen = Render<Veyra.Shared.Screens.Sleep>();
+		await (await screen.WaitForElementAsync("button.vy-recommend")).ClickAsync(new MouseEventArgs());
+		await screen.WaitForElementAsync(".vy-age-group");
+		Api.Answers[typeof(SleepAdvice)] = new SleepAdvice(
+			SleepAdviceOutcome.Recommended, new SleepRecommendation(SleepAgeGroup.Senior, 420, 480, 465, 14, new SleepPattern(420, 525, 450, 150)));
+
+		await screen.InvokeAsync(() => screen.FindAll(".vy-age-group input")[2].ChangeAsync("on"));
+		await (await screen.WaitForElementAsync("button.vy-use-advice")).ClickAsync(new MouseEventArgs());
+
+		await screen.WaitForElementAsync(".vy-used");
+		Assert.Equal([null, SleepAgeGroup.Senior], Api.Bodies.OfType<RecommendSleepNeedRequest>().Select(request => request.AgeGroup));
+		Assert.Equal("7", screen.Find("input.vy-hours").GetAttribute("value"));
+		Assert.Equal("45", screen.Find("input.vy-minutes").GetAttribute("value"));
+		Assert.Contains("about 2 h 30 min of sleep less", screen.Markup, StringComparison.Ordinal);
+		Assert.DoesNotContain(SaveCall, Api.Calls, StringComparer.Ordinal);
+	}
+	#endregion
+
 	#region Morning Tests
 	/// <summary>
 	/// Verifies that past mornings and days without an alarm are left out, and that the soonest three are shown.
@@ -113,7 +178,7 @@ public sealed class SleepViewModelTests : AppContext
 	private static SleepProfileView Saved(SleepForm form) => new(
 		1,
 		new SleepSettings(
-			form.Days.Select(form.HoursOf).ToList(), form.CommuteMode, 30, form.ArrivalBufferMinutes, form.VariabilityBufferMinutes, form.SleepNeedMinutes,
+			form.Days.Select(form.HoursOf).ToList(), form.CommuteMode, 30, form.ArrivalBufferMinutes, form.VariabilityBufferMinutes, form.SleepNeedMinutes ?? 0,
 			form.SleepOnsetMinutes, form.WindDownMinutes, form.GetUpMinutes, form.MorningBufferMinutes, null, null, null));
 
 	/// <summary>

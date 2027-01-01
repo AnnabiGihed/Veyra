@@ -1,0 +1,12 @@
+<fieldset class="vy-duration @Class">
+	<legend>@Label</legend>
+	<div class="vy-pair">
+		<NumberField TValue="int?" Label="@Words["Common.Hours"]" Value="hours" ValueChanged="SetHoursAsync" aria-describedby="@(IsRefused ? problemId : null)" class="vy-hours" />
+		<NumberField TValue="int?" Label="@Words["Common.MinutesPart"]" Value="minutes" ValueChanged="SetMinutesAsync" aria-describedby="@(IsRefused ? problemId : null)" class="vy-minutes" />
+	</div>
+	@if (IsRefused)
+	{
+		<p class="vy-update vy-out-of-range" id="@problemId" role="alert">@Words.Format("Common.DurationRange", Write(Minimum), Write(Maximum))</p>
+	}
+	<input type="range" aria-label="@Label" aria-valuetext="@Write(Value ?? Minimum)" min="@Minimum" max="@Maximum" step="@Step" value="@(Value ?? Minimum)" @oninput="SlideAsync" />
+</fieldset>

@@ -14,13 +14,6 @@ using Veyra.ViewModels.Screens;
 /// </summary>
 public partial class Sleep
 {
-	#region Constants
-	/// <summary>
-	/// The minutes of an hour.
-	/// </summary>
-	private const int MinutesPerHour = 60;
-	#endregion
-
 	#region Fields
 	/// <summary>
 	/// The heading of the proposal, which takes the focus when a proposal appears.
@@ -76,12 +69,5 @@ public partial class Sleep
 	private string Describe(WorkHours hours) => hours is { Start: { } start, End: { } end }
 		? F("Sleep.Hours", N(hours.Location), Clock(start), Clock(end))
 		: F("Sleep.HoursMissing", N(hours.Location));
-
-	/// <summary>
-	/// Writes a length of time in hours and minutes.
-	/// </summary>
-	/// <param name="minutes">The length in minutes.</param>
-	/// <returns>The text.</returns>
-	private string Duration(int minutes) => F("Common.HoursMinutes", minutes / MinutesPerHour, minutes % MinutesPerHour);
 	#endregion
 }

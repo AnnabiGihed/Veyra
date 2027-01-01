@@ -1,4 +1,8 @@
 {
+  // Every release in the changelog has its own "Added" and "Fixed"; only a repeat inside one release is a mistake.
+  "config": {
+    "MD024": { "siblings_only": true }
+  },
   // The installer regenerates these files from the collection's own source.
   "ignores": [
     "AGENTS.md",

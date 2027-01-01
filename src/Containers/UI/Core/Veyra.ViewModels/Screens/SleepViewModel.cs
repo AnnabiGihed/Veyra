@@ -42,6 +42,16 @@ public sealed class SleepViewModel(ScreenServices services, IDeviceSynchronizer 
 	public ProposalView? Proposal { get; private set; }
 
 	/// <summary>
+	/// Gets the last answer to the question how much sleep the person needs, or null before they asked.
+	/// </summary>
+	public SleepAdvice? Advice { get; private set; }
+
+	/// <summary>
+	/// Gets the age group the person chose, or null while the server knows the age or nobody asked.
+	/// </summary>
+	public SleepAgeGroup? AgeGroup { get; private set; }
+
+	/// <summary>
 	/// Gets or sets a value indicating whether the person accepts the conflicts of the proposal.
 	/// </summary>
 	public bool AcceptsConflicts { get; set; }
@@ -85,6 +95,39 @@ public sealed class SleepViewModel(ScreenServices services, IDeviceSynchronizer 
 		{
 			await ProposeAsync(cancellationToken).ConfigureAwait(false);
 		}
+	}
+
+	/// <summary>
+	/// Asks how much sleep the person needs. Nothing is changed or saved.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the answer or the problem is shown.</returns>
+	public async Task RecommendAsync(CancellationToken cancellationToken)
+	{
+		var result = await ChangeAsync(Endpoints.RecommendSleepNeed(new RecommendSleepNeedRequest(AgeGroup)), cancellationToken).ConfigureAwait(false);
+		Advice = result.Value ?? Advice;
+		Notify();
+	}
+
+	/// <summary>
+	/// Takes the age group, which the server asked for, and asks again.
+	/// </summary>
+	/// <param name="ageGroup">The age group of the person.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the answer or the problem is shown.</returns>
+	public Task ChooseAgeGroupAsync(SleepAgeGroup ageGroup, CancellationToken cancellationToken)
+	{
+		AgeGroup = ageGroup;
+		return RecommendAsync(cancellationToken);
+	}
+
+	/// <summary>
+	/// Puts the recommended sleep into the form; it counts once the person saves the form.
+	/// </summary>
+	public void UseRecommendation()
+	{
+		Form.SleepNeedMinutes = Advice?.Recommendation?.RecommendedMinutes ?? Form.SleepNeedMinutes;
+		Notify();
 	}
 
 	/// <summary>

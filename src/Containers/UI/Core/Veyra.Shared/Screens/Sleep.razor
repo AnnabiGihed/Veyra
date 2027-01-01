@@ -138,7 +138,12 @@
 		</Panel>
 
 		<Panel Title="@T("Sleep.YourSleep")" Icon="bedtime" Tone="Tone.Sleep">
-			<label class="vy-field vy-slider">@T("Sleep.NeedHours")<output>@Duration(Model.Form.SleepNeedMinutes)</output><input type="range" min="240" max="720" step="5" aria-valuetext="@Duration(Model.Form.SleepNeedMinutes)" @bind="Model.Form.SleepNeedMinutes" @bind:event="oninput" /></label>
+			<DurationField Class="vy-sleep-need" Label="@T("Sleep.NeedHours")" Minimum="SleepForm.MinimumSleepMinutes" Maximum="SleepForm.MaximumSleepMinutes" @bind-Value="Model.Form.SleepNeedMinutes" />
+			<RadzenButton class="vy-recommend vy-wide" Text="@T("SleepNeed.Ask")" Icon="lightbulb" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.RecommendAsync(Cancel)" />
+			@if (Model.Advice is { } advice)
+			{
+				<SleepNeedAdvice Advice="advice" AgeGroup="Model.AgeGroup" OnAgeGroup="group => Model.ChooseAgeGroupAsync(group, Cancel)" OnUse="Model.UseRecommendation" IsUsed="advice.Recommendation?.RecommendedMinutes == Model.Form.SleepNeedMinutes" />
+			}
 			<label class="vy-field">@T("Sleep.FreeDayWake")<input type="time" @bind="Model.Form.FreeDayWake" /></label>
 			<Fold Title="@T("Sleep.Margins")" Icon="tune">
 				<div class="vy-pair">
@@ -148,7 +153,7 @@
 				<div class="vy-pair">
 					<label class="vy-field">@T("Sleep.WindDown")<input type="number" min="0" max="180" @bind="Model.Form.WindDownMinutes" /></label>
 					<label class="vy-field">@T("Sleep.Onset")<input type="number" min="0" max="120" @bind="Model.Form.SleepOnsetMinutes" /></label>
-					<label class="vy-field">@T("Sleep.GetUp")<input type="number" min="0" max="120" @bind="Model.Form.GetUpMinutes" /></label>
+					<label class="vy-field">@T("Sleep.GetUp")<input type="number" min="0" max="60" @bind="Model.Form.GetUpMinutes" /></label>
 					<label class="vy-field">@T("Sleep.MorningBuffer")<input type="number" min="0" max="120" @bind="Model.Form.MorningBufferMinutes" /></label>
 					<label class="vy-field">@T("Sleep.ArrivalBuffer")<input type="number" min="0" max="120" @bind="Model.Form.ArrivalBufferMinutes" /></label>
 					<label class="vy-field">@T("Sleep.Variability")<input type="number" min="0" max="120" @bind="Model.Form.VariabilityBufferMinutes" /></label>

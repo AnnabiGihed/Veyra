@@ -14,10 +14,29 @@ using Veyra.ViewModels.Storage;
 public sealed class RecordingRestore : IAlarmCoordinator, IReminderCoordinator, IReadCache
 {
 	#region Properties
+	/// <inheritdoc />
+	public AlarmReport? Latest => null;
+
 	/// <summary>
 	/// Gets the calls in order.
 	/// </summary>
 	public IList<string> Calls { get; } = [];
+	#endregion
+
+	#region Events
+	/// <inheritdoc />
+	public event EventHandler? LatestChanged
+	{
+		add
+		{
+			// The restore under test shows nothing, so nobody has to be told.
+		}
+
+		remove
+		{
+			// Nothing was added.
+		}
+	}
 	#endregion
 
 	#region IAlarmCoordinator Implementation

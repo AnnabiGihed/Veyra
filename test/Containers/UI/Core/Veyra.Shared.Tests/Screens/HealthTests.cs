@@ -63,7 +63,8 @@ public sealed class HealthTests : AppContext
 		var today = new DateOnly(2026, 12, 29);
 		Api.Answers[typeof(IReadOnlyList<WeightView>)] = new[] { new WeightView(Guid.NewGuid(), today, 75, MeasurementSource.Manual, null) };
 		Api.Answers[typeof(WeightGoalView)] = new WeightGoalView(WeightGoalKind.Lose, 70, null, 80, today.AddDays(-30), 1);
-		Api.Answers[typeof(NotificationSettingsView)] = new NotificationSettingsView(null, null, 5, [], 1);
+		Api.Answers[typeof(NotificationSettingsView)] = new NotificationSettingsView(
+			null, null, 5, [new(ReminderCategory.Meal, false, true), new(ReminderCategory.WeighIn, false, true)], 1);
 		var screen = Render<Health>();
 		var reminder = await screen.WaitForElementAsync("input.vy-weigh-in");
 
@@ -71,6 +72,10 @@ public sealed class HealthTests : AppContext
 
 		await screen.WaitForAssertionAsync(() => Assert.Contains("PUT notifications/settings", Api.Calls, StringComparer.Ordinal));
 		Assert.Contains("50% of your goal", screen.Markup, StringComparison.Ordinal);
+
+		// A kind left out of the request would go back to its default, and the server refuses one without its grouping.
+		var saved = Assert.Single(Api.Bodies.OfType<SaveNotificationSettingsRequest>());
+		Assert.Equal([new(ReminderCategory.Meal, false, true), new(ReminderCategory.WeighIn, true, true)], saved.Categories);
 	}
 
 	/// <summary>
