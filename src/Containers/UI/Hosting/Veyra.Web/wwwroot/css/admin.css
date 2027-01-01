@@ -1,6 +1,329 @@
-/* Keeps every value and action of the back office readable at any width; loaded after the theme it adjusts. */
+/* The look of the back office. Loaded after the theme: its colours and corners are set here once, as theme variables. */
+:root {
+	color-scheme: light;
+	--rz-primary: #4340d2;
+	--rz-primary-light: #6a67e0;
+	--rz-primary-lighter: #e7e6fb;
+	--rz-primary-dark: #3430ad;
+	--rz-primary-darker: #28258a;
+	--rz-on-primary-lighter: #3430ad;
+	--rz-secondary: #4340d2;
+	--rz-secondary-light: #6a67e0;
+	--rz-secondary-lighter: #e7e6fb;
+	--rz-secondary-dark: #3430ad;
+	--rz-secondary-darker: #28258a;
+	--rz-on-secondary-lighter: #3430ad;
+	--rz-base-50: #faf9fe;
+	--rz-base-100: #f4f3fb;
+	--rz-base-200: #ebe9f5;
+	--rz-base-300: #e0ddee;
+	--rz-text-color: #1d1a33;
+	--rz-text-title-color: #1d1a33;
+	--rz-text-secondary-color: #59556f;
+	--rz-text-tertiary-color: #59556f;
+	--rz-border-radius: 0.625rem;
+	--rz-header-background-color: #ffffff;
+	--rz-header-color: #1d1a33;
+	--rz-header-shadow: none;
+	--rz-header-border: 1px solid var(--rz-base-300);
+	--rz-sidebar-background-color: #ffffff;
+	--rz-sidebar-border-inline-end: 1px solid var(--rz-base-300);
+	--rz-grid-stripe-background-color: #ffffff;
+	--rz-grid-hover-background-color: var(--rz-base-50);
+	--admin-good-background: #e0f4e7;
+	--admin-good-text: #155730;
+	--admin-waiting-background: #fff1d6;
+	--admin-waiting-text: #6b4300;
+	--admin-bad-background: #fce8e6;
+	--admin-bad-text: #97201a;
+	--admin-card-radius: 1rem;
+	--admin-card-shadow: 0 1px 2px rgba(29, 26, 51, 0.05), 0 6px 20px rgba(29, 26, 51, 0.05);
+}
 
-/* Columns take the room their values need; a table that is too wide scrolls inside itself, never the page. */
+/* Buttons and links */
+.rz-button {
+	box-shadow: none !important;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* The theme's plain green and orange are too light to read on their own pale shade. */
+.rz-button.rz-variant-flat.rz-success.rz-shade-lighter {
+	background-color: var(--admin-good-background);
+	color: var(--admin-good-text);
+}
+
+.rz-button.rz-variant-flat.rz-warning.rz-shade-lighter {
+	background-color: var(--admin-waiting-background);
+	color: var(--admin-waiting-text);
+}
+
+.admin-main a {
+	color: var(--rz-primary);
+}
+
+/* Header */
+.rz-header .rz-sidebar-toggle {
+	color: var(--rz-text-color);
+}
+
+.rz-header form {
+	margin: 0;
+}
+
+.rz-header .brand {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	color: var(--rz-text-color);
+	font-size: 1.125rem;
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.signed-in-name {
+	color: var(--rz-text-secondary-color);
+}
+
+/* Navigation */
+#sections {
+	padding: 0.75rem;
+}
+
+#sections h2 {
+	margin: 1.25rem 0 0.25rem;
+	padding: 0 0.75rem;
+	color: var(--rz-text-secondary-color);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+#sections .rz-panel-menu {
+	background: none;
+}
+
+#sections .rz-navigation-item {
+	border: 0;
+}
+
+#sections .rz-navigation-item-link {
+	padding-block: 0.5rem;
+}
+
+#sections .rz-navigation-item-wrapper {
+	border-radius: var(--rz-border-radius);
+}
+
+#sections .rz-navigation-item-wrapper-active {
+	background-color: var(--rz-primary-lighter);
+	color: var(--rz-primary-dark);
+}
+
+#sections .rz-navigation-item-wrapper-active::before,
+#sections .rz-navigation-item-wrapper-active::after {
+	display: none;
+}
+
+/* Page */
+.rz-body {
+	overflow-x: hidden;
+	background-color: var(--rz-base-100);
+}
+
+.admin-main {
+	max-width: 84rem;
+	padding: 1rem;
+}
+
+.admin-main h2 {
+	margin: 0 0 1rem;
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+
+.page-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+	margin: 0;
+	font-size: 1.875rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.page-header p {
+	margin: 0.25rem 0 0;
+	color: var(--rz-text-secondary-color);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+/* Cards */
+.card,
+.rz-data-grid,
+.admin-main form:not([role="search"]),
+.admin-main section[aria-label] {
+	border: 0;
+	border-radius: var(--admin-card-radius);
+	background-color: #ffffff;
+	box-shadow: var(--admin-card-shadow);
+}
+
+.card,
+.admin-main form:not([role="search"]),
+.admin-main section[aria-label] {
+	padding: 1.25rem;
+}
+
+.admin-main section[aria-label] {
+	margin-bottom: 1.5rem;
+}
+
+.admin-main section[aria-label] h3 {
+	margin: 0 0 0.5rem;
+	font-size: 1.125rem;
+}
+
+.admin-main section[aria-label] dl {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+	grid-template-rows: auto;
+	gap: 0 1rem;
+	margin: 0;
+}
+
+/* States */
+.status-tag {
+	display: inline-block;
+	padding: 0.125rem 0.625rem;
+	border-radius: 1rem;
+	background-color: var(--rz-base-200);
+	color: var(--rz-text-color);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.status-good {
+	background-color: var(--admin-good-background);
+	color: var(--admin-good-text);
+}
+
+.status-waiting {
+	background-color: var(--admin-waiting-background);
+	color: var(--admin-waiting-text);
+}
+
+.status-bad {
+	background-color: var(--admin-bad-background);
+	color: var(--admin-bad-text);
+}
+
+/* Overview */
+.overview-counts {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+	margin: 0 0 1.5rem;
+}
+
+.overview-counts .card {
+	position: relative;
+}
+
+.overview-counts .card:hover {
+	box-shadow: 0 0 0 2px var(--rz-primary);
+}
+
+.overview-counts dt {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	font-weight: 600;
+}
+
+.overview-counts dt .rzi {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: var(--rz-border-radius);
+	background-color: var(--rz-primary-lighter);
+	color: var(--rz-primary);
+}
+
+.admin-main .overview-counts dt a {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* The whole card opens the list that it counts. */
+.overview-counts dt a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: var(--admin-card-radius);
+}
+
+.overview-counts dd {
+	margin: 0.75rem 0 0;
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+.overview-imports {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+	gap: 1rem;
+}
+
+.overview-imports ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.overview-imports li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.75rem;
+	padding: 0.75rem 0;
+	border-top: 1px solid var(--rz-base-300);
+}
+
+.overview-imports li span:not(.status-tag) {
+	flex: 1 1 12rem;
+	min-width: 0;
+	color: var(--rz-text-secondary-color);
+	overflow-wrap: anywhere;
+}
+
+/* Lists. Columns take the room their values need; a table that is too wide scrolls inside itself, never the page. */
+.rz-data-grid {
+	overflow: hidden;
+}
+
 .rz-data-grid .rz-grid-table {
 	table-layout: auto;
 }
@@ -11,6 +334,16 @@
 	overflow: visible;
 	white-space: normal;
 	text-overflow: clip;
+}
+
+.rz-data-grid .rz-grid-table td,
+.rz-data-grid .rz-grid-table th {
+	border-inline: 0 !important;
+}
+
+.rz-data-grid .rz-grid-table th .rz-column-title {
+	color: var(--rz-text-secondary-color);
+	font-weight: 600;
 }
 
 /* Barcodes, times, amounts and identifiers are read as one piece. */
@@ -25,24 +358,94 @@
 	min-width: 11rem;
 }
 
-/* The counts stand next to their names. */
-.overview-counts {
-	display: grid;
-	grid-template-columns: max-content max-content;
-	gap: 0.25rem 1.5rem;
+/* Search and filters */
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
 }
 
-.overview-counts dd {
-	margin: 0;
-	text-align: end;
-}
-
-.rz-body {
-	overflow-x: hidden;
-}
-
-fieldset {
+/* Forms: as many columns as fit, with every group of fields on its own row. */
+.field {
 	min-width: 0;
+}
+
+.field .rz-label {
+	display: inline-block;
+	margin-bottom: 0.25rem;
+	font-weight: 600;
+}
+
+.admin-main form:not([role="search"]),
+.admin-main fieldset {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+	align-items: start;
+	gap: 1rem;
+}
+
+.admin-main fieldset {
+	grid-column: 1 / -1;
+	min-width: 0;
+	margin: 0.5rem 0 0;
+	padding: 1rem 0 0;
+	border: 0;
+	border-top: 1px solid var(--rz-base-300);
+}
+
+/* A legend sits on the border of its fieldset by default; floating places it inside, above the fields. */
+.admin-main legend {
+	float: left;
+	grid-column: 1 / -1;
+	padding: 0;
+	font-size: 1.0625rem;
+	font-weight: 700;
+}
+
+.admin-main form .rz-textbox,
+.admin-main form .rz-dropdown {
+	width: 100%;
+}
+
+.form-row,
+.form-buttons,
+.admin-main fieldset > .rz-checkbox-list {
+	grid-column: 1 / -1;
+}
+
+.form-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.75rem;
+	padding: 1rem;
+	border-radius: var(--rz-border-radius);
+	background-color: var(--rz-base-50);
+}
+
+.form-row > .field {
+	flex: 1 1 10rem;
+}
+
+.admin-main fieldset > .rz-button {
+	justify-self: start;
+}
+
+/* Long forms keep their buttons within reach. */
+.form-buttons {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 0.5rem -1.25rem -1.25rem;
+	padding: 1rem 1.25rem;
+	border-top: 1px solid var(--rz-base-300);
+	border-radius: 0 0 var(--admin-card-radius) var(--admin-card-radius);
+	background-color: #ffffff;
 }
 
 @media (max-width: 768px) {
@@ -51,7 +454,19 @@ fieldset {
 		display: none;
 	}
 
-	.rz-body main {
-		padding: 0.5rem !important;
+	.admin-main {
+		padding: 0;
+	}
+
+	.overview-counts {
+		grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+	}
+
+	.overview-counts .card {
+		padding: 1rem;
+	}
+
+	.toolbar > .field {
+		flex: 1 1 10rem;
 	}
 }

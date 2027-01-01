@@ -1,10 +1,10 @@
 @page "/imports"
 @inherits ListPageBase<ImportRunView>
 
-<PageTitle>Import runs</PageTitle>
-<h1>Import runs</h1>
+<PageHeader Title="Import runs" Description="When prices were fetched, what came in and what failed.">
+	<RadzenButton Text="Refresh" Icon="refresh" ButtonStyle="ButtonStyle.Light" Click="ReloadAsync" />
+</PageHeader>
 <ErrorAlert Error="Error" />
-<RadzenButton Text="Refresh" Icon="refresh" ButtonStyle="ButtonStyle.Light" Click="ReloadAsync" class="rz-mb-3" />
 
 <RadzenDataGrid @key="ListVersion" TItem="ImportRunView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No import has run yet.">
 	<Columns>
@@ -13,7 +13,9 @@
 		<RadzenDataGridColumn TItem="ImportRunView" Title="Started" CssClass="whole">
 			<Template Context="row">@BelgianText.Utc(row.StartedAtUtc)</Template>
 		</RadzenDataGridColumn>
-		<RadzenDataGridColumn TItem="ImportRunView" Property="State" Title="State" />
+		<RadzenDataGridColumn TItem="ImportRunView" Title="State">
+			<Template Context="row"><StatusTag Text="@row.State.ToString()" Tone="StatusTag.ToneOf(row.State)" /></Template>
+		</RadzenDataGridColumn>
 		<RadzenDataGridColumn TItem="ImportRunView" Title="Rows read, accepted, known, held back">
 			<Template Context="row">@row.Read, @row.Accepted, @row.Known, @row.Quarantined</Template>
 		</RadzenDataGridColumn>

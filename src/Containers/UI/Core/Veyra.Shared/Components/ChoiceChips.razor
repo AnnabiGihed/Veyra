@@ -1,0 +1,14 @@
+@typeparam TValue
+
+<fieldset class="vy-choice @Class" disabled="@IsDisabled">
+	<legend>@Label</legend>
+	<div class="vy-chips">
+		@foreach (var choice in Choices)
+		{
+			<label class="vy-chip" @key="choice.Value">
+				<input type="radio" name="@group" value="@choice.Text" checked="@IsChosen(choice)" @onchange="() => ValueChanged.InvokeAsync(choice.Value)" />
+				<span>@choice.Text</span>
+			</label>
+		}
+	</div>
+</fieldset>

@@ -10,7 +10,7 @@
 # With RELEASE_CHANNEL=public, the job "Public release checks" of the same run must have succeeded too.
 #
 # Usage: backend-deploy-gate.sh
-#   optional RELEASE_CHANNEL (anything but `public` is the private test channel)
+#   optional RELEASE_CHANNEL (only `public` needs the public release checks)
 #   needs GH_TOKEN, GH_REPO, COMMIT and RUN_NUMBER; the GitHub CLI; the token needs actions: read
 #   optional GRACE_SECONDS (300), BUDGET_SECONDS (2400), POLL_SECONDS (30) and RETRY_SECONDS (5); the time the gh calls
 #   take counts in the two budgets

@@ -50,5 +50,22 @@ public sealed class NavigationTests : AppContext
 		await layout.WaitForAssertionAsync(() => Assert.Empty(layout.FindAll("ul.vy-more-panel")));
 		Assert.Equal("true", layout.Find("button.vy-more-toggle").GetAttribute("aria-current"));
 	}
+
+	/// <summary>
+	/// More closes when the person taps beside it.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task More_TapBeside_Closes()
+	{
+		UseFakes();
+		var layout = Render<MainLayout>();
+		await layout.InvokeAsync(() => layout.Find("button.vy-more-toggle").ClickAsync(new MouseEventArgs()));
+
+		await layout.InvokeAsync(() => layout.Find("div.vy-more-scrim").ClickAsync(new MouseEventArgs()));
+
+		Assert.Empty(layout.FindAll("ul.vy-more-panel"));
+		Assert.Empty(layout.FindAll("div.vy-more-scrim"));
+	}
 	#endregion
 }

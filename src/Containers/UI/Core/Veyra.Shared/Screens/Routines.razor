@@ -1,29 +1,38 @@
 @page "/routines"
 @inherits ScreenBase<RoutinesViewModel>
 
-<ScreenFrame Model="Model" Title="@T("Sleep.Tasks")" EmptyText="@T("Routines.Empty")" AlwaysShowContent="true">
-	@foreach (var task in Model.Tasks)
+<ScreenFrame Model="Model" Title="@T("Sleep.Tasks")" Parent="sleep" EmptyText="@T("Routines.Empty")" AlwaysShowContent="true">
+	@if (Model.Tasks.Count > 0)
 	{
-		<div class="vy-row" @key="task.Id">
-			<span>@task.Name, @F("Common.Minutes", task.DurationMinutes), @N(task.Placement), @T(task.IsRequired ? "Sleep.Required" : "Routines.Optional")</span>
-			<div class="vy-actions">
-				<RadzenButton Icon="arrow_upward" aria-label="@T("Routines.MoveUp")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MoveAsync(task.Id, -1, Cancel)" />
-				<RadzenButton Icon="arrow_downward" aria-label="@T("Routines.MoveDown")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MoveAsync(task.Id, 1, Cancel)" />
+		<section class="vy-panel vy-tone-sleep">
+			<div class="vy-list">
+				@foreach (var task in Model.Tasks)
+				{
+					<div class="vy-item" @key="task.Id">
+						<span class="vy-item-text">
+							<strong>@task.Name</strong>
+							<small>@F("Common.Minutes", task.DurationMinutes), @N(task.Placement), @T(task.IsRequired ? "Sleep.Required" : "Routines.Optional")</small>
+						</span>
+						<div class="vy-icons">
+							<RadzenButton class="vy-quiet" Icon="arrow_upward" aria-label="@($"{T("Routines.MoveUp")}: {task.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MoveAsync(task.Id, -1, Cancel)" />
+							<RadzenButton class="vy-quiet" Icon="arrow_downward" aria-label="@($"{T("Routines.MoveDown")}: {task.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MoveAsync(task.Id, 1, Cancel)" />
+							<RadzenButton class="vy-edit vy-quiet" Icon="edit" aria-label="@F("Common.EditNamed", task.Name)" ButtonStyle="ButtonStyle.Light" Click="() => Model.Edit(task)" />
+							<RadzenButton class="vy-quiet" Icon="delete" aria-label="@F("Common.RemoveNamed", task.Name)" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(task.Id, Cancel)" />
+						</div>
+					</div>
+				}
 			</div>
-			<RadzenButton class="vy-edit" Text="@T("Common.Edit")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Edit(task)" />
-			<RadzenButton Text="@T("Common.Remove")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(task.Id, Cancel)" />
-		</div>
+		</section>
 	}
-	<fieldset>
-		<legend>@T(Model.Form.Id is null ? "Sleep.AddTask" : "Routines.EditTask")</legend>
+	<Fold Title="@T(Model.Form.Id is null ? "Sleep.AddTask" : "Routines.EditTask")" Icon="add_task" Edited="@(Model.Form.Id is null ? null : Model.Form)" IsOpen="Model.Tasks.Count == 0">
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-task-name" @bind="Model.Form.Name" /></label>
-		<label class="vy-field">@T("Routines.Category")<RadzenDropDown Disabled="IsUnknown(Model.Form.Category)" @bind-Value="Model.Form.Category" Data="Choices<RoutineCategory>()" TextProperty="Text" ValueProperty="Value" /></label>
-		<UpdateNotice When="IsUnknown(Model.Form.Category)" />
 		<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Form.Minutes" class="vy-task-minutes" />
 		<label class="vy-field">@T("Routines.Placement")<RadzenDropDown Disabled="IsUnknown(Model.Form.Placement)" @bind-Value="Model.Form.Placement" Data="Choices<RoutinePlacement>()" TextProperty="Text" ValueProperty="Value" /></label>
 		<UpdateNotice When="IsUnknown(Model.Form.Placement)" />
-		<label class="vy-field">@T("Routines.Days")<RadzenDropDown Disabled="HasUnknown(Model.Form.Days)" Multiple="true" @bind-Value="Model.Form.Days" Data="Weekdays" TextProperty="Text" ValueProperty="Value" /></label>
+		<DayChips Label="@T("Routines.Days")" IsDisabled="HasUnknown(Model.Form.Days)" @bind-Values="Model.Form.Days" />
 		<UpdateNotice When="HasUnknown(Model.Form.Days)" />
+		<label class="vy-field">@T("Routines.Category")<RadzenDropDown Disabled="IsUnknown(Model.Form.Category)" @bind-Value="Model.Form.Category" Data="Choices<RoutineCategory>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<UpdateNotice When="IsUnknown(Model.Form.Category)" />
 		<label class="vy-field">@T("Routines.After")
 			<select @bind="Model.Form.DependsOnId">
 				<option value="">@T("Common.None")</option>
@@ -33,11 +42,11 @@
 				}
 			</select>
 		</label>
-		<label class="vy-check-row"><input type="checkbox" @bind="Model.Form.IsRequired" /><span>@T("Sleep.Required")</span></label>
-		<RadzenButton class="vy-save-task" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
+		<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.Form.IsRequired" /><span>@T("Sleep.Required")</span></label>
+		<RadzenButton class="vy-save-task vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
 		@if (Model.Form.Id is not null)
 		{
-			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.StartNew" />
+			<RadzenButton class="vy-wide" Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.StartNew" />
 		}
-	</fieldset>
+	</Fold>
 </ScreenFrame>

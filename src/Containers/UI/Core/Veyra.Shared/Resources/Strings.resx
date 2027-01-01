@@ -86,14 +86,12 @@
   <data name="Sleep.Required" xml:space="preserve"><value>Required</value></data>
   <data name="Sleep.AddTask" xml:space="preserve"><value>Add task</value></data>
   <data name="Sleep.TaskNameMissing" xml:space="preserve"><value>Enter the name of the task.</value></data>
-  <data name="Sleep.Profile" xml:space="preserve"><value>Work and sleep</value></data>
   <data name="Sleep.WorkStart" xml:space="preserve"><value>Work starts</value></data>
   <data name="Sleep.WorkEnd" xml:space="preserve"><value>Work ends</value></data>
   <data name="Sleep.CommuteMode" xml:space="preserve"><value>Commute</value></data>
   <data name="Sleep.Commute" xml:space="preserve"><value>Commute in minutes</value></data>
   <data name="Sleep.ArrivalBuffer" xml:space="preserve"><value>Arrive early by (min)</value></data>
   <data name="Sleep.Variability" xml:space="preserve"><value>Traffic margin (min)</value></data>
-  <data name="Sleep.Need" xml:space="preserve"><value>Sleep needed (min)</value></data>
   <data name="Sleep.Onset" xml:space="preserve"><value>Time to fall asleep (min)</value></data>
   <data name="Sleep.WindDown" xml:space="preserve"><value>Wind-down (min)</value></data>
   <data name="Sleep.GetUp" xml:space="preserve"><value>Time to get up (min)</value></data>
@@ -769,4 +767,56 @@
   <data name="Enum.SupplementKind.Medicine" xml:space="preserve"><value>Medicine</value></data>
   <data name="Enum.SupplementOrigin.SelfChosen" xml:space="preserve"><value>Chosen by me</value></data>
   <data name="Enum.SupplementOrigin.Professional" xml:space="preserve"><value>From a professional</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Common.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Common.EditNamed" xml:space="preserve"><value>Change {0}</value></data>
+  <data name="Common.HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Today.TasksDone" xml:space="preserve"><value>{0} of {1} done</value></data>
+  <data name="Today.Progress" xml:space="preserve"><value>{0} of {1} kcal</value></data>
+  <data name="Sleep.NextNights" xml:space="preserve"><value>Your next mornings</value></data>
+  <data name="Sleep.LightsOut" xml:space="preserve"><value>Lights out at {0}</value></data>
+  <data name="Sleep.NoPlan" xml:space="preserve"><value>No plan yet</value></data>
+  <data name="Sleep.NoPlanHint" xml:space="preserve"><value>Enter your work week below. Veyra works out when to go to bed and when to wake up.</value></data>
+  <data name="Sleep.WorkWeek" xml:space="preserve"><value>Your work week</value></data>
+  <data name="Sleep.WorkDays" xml:space="preserve"><value>Days you work</value></data>
+  <data name="Sleep.UsualPlace" xml:space="preserve"><value>Where you usually work</value></data>
+  <data name="Sleep.UsualNote" xml:space="preserve"><value>These hours count for every day you work.</value></data>
+  <data name="Sleep.OtherHours" xml:space="preserve"><value>Different hours on some days</value></data>
+  <data name="Sleep.OtherHoursNote" xml:space="preserve"><value>Change a day only when it differs from your usual hours.</value></data>
+  <data name="Sleep.UseUsual" xml:space="preserve"><value>Use my usual hours</value></data>
+  <data name="Sleep.Hours" xml:space="preserve"><value>{0}, {1} to {2}</value></data>
+  <data name="Sleep.HoursMissing" xml:space="preserve"><value>{0}, enter your usual hours above</value></data>
+  <data name="Sleep.GettingToWork" xml:space="preserve"><value>Getting to work</value></data>
+  <data name="Sleep.YourSleep" xml:space="preserve"><value>Your sleep</value></data>
+  <data name="Sleep.NeedHours" xml:space="preserve"><value>Sleep you need</value></data>
+  <data name="Sleep.Margins" xml:space="preserve"><value>Fine-tune times and margins</value></data>
+  <data name="Sleep.SaveAndPlan" xml:space="preserve"><value>Save and see my plan</value></data>
+  <data name="Sleep.ReviewNote" xml:space="preserve"><value>Your alarms change only after you confirm.</value></data>
+  <data name="Welcome.Headline" xml:space="preserve"><value>Wake up with a plan</value></data>
+  <data name="Welcome.PointSleep" xml:space="preserve"><value>An alarm that fits your workday</value></data>
+  <data name="Welcome.PointMeals" xml:space="preserve"><value>Meals and shopping for the week</value></data>
+  <data name="Welcome.PointHealth" xml:space="preserve"><value>Water, activity and health together</value></data>
+  <data name="Common.RemoveNamed" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Sleep.Place" xml:space="preserve"><value>Where you work that day</value></data>
+  <data name="SleepLog.AddNight" xml:space="preserve"><value>Add a night</value></data>
+  <data name="Overrides.Add" xml:space="preserve"><value>Plan a different day</value></data>
+  <data name="Checklist.Late" xml:space="preserve"><value>Running late?</value></data>
+  <data name="Checklist.Bed" xml:space="preserve"><value>Up late tonight?</value></data>
+  <data name="Alarms.Coming" xml:space="preserve"><value>Coming alarms</value></data>
+  <data name="Meals.Options" xml:space="preserve"><value>Change this meal</value></data>
+  <data name="MealPrefs.Cooking" xml:space="preserve"><value>Cooking at home</value></data>
+  <data name="Food.Log" xml:space="preserve"><value>Log food</value></data>
+  <data name="Food.Eaten" xml:space="preserve"><value>Eaten today</value></data>
+  <data name="Shopping.Progress" xml:space="preserve"><value>{0} of {1} bought</value></data>
+  <data name="Shopping.Aisle" xml:space="preserve"><value>Aisle</value></data>
+  <data name="Shopping.Trip" xml:space="preserve"><value>Finish this trip</value></data>
+  <data name="Shopping.Routine" xml:space="preserve"><value>When and how you shop</value></data>
+  <data name="Shopping.Reminders" xml:space="preserve"><value>Reminders</value></data>
+  <data name="Pantry.Storage" xml:space="preserve"><value>Kept in</value></data>
+  <data name="Pantry.Add" xml:space="preserve"><value>Add to the pantry</value></data>
+  <data name="Supplements.Add" xml:space="preserve"><value>Add a supplement or medicine</value></data>
+  <data name="Supplements.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Supplements.List" xml:space="preserve"><value>Your list</value></data>
+  <data name="Settings.General" xml:space="preserve"><value>Language and time zone</value></data>
+  <data name="Settings.Account" xml:space="preserve"><value>Your account and data</value></data>
 </root>

@@ -1,0 +1,13 @@
+<details @key="Edited" class="vy-fold @Class" open="@(IsOpen || Edited is not null)">
+	<summary @ref="summary">
+		@if (Icon is not null)
+		{
+			<RadzenIcon Icon="@Icon" aria-hidden="true" />
+		}
+		<span>@Title</span>
+		<RadzenIcon Icon="expand_more" class="vy-fold-mark" aria-hidden="true" />
+	</summary>
+	<div class="vy-fold-body">
+		@ChildContent
+	</div>
+</details>

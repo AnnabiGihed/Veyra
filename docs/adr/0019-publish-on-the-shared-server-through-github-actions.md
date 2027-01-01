@@ -46,8 +46,13 @@ We publish from GitHub Actions to the shared OVH server.
   unchanged certificate.
 - **Release channel.** The variable `VEYRA_RELEASE_CHANNEL` starts as
   `private-test`, which creates a draft release that only maintainers see.
-  With `public`, releases are published, and only while the off-server copies
-  and the restore drill are recent.
+  With `preview`, every release is a visible pre-release that anyone can
+  download, so the owner can install it on a phone without a GitHub sign-in.
+  It deviates from ADR-0012, because the release evidence of that decision is
+  not complete yet. The owner chooses this channel, and GitHub labels the
+  release as a pre-release.
+  With `public`, releases are published as the latest one, and only while the
+  off-server copies and the restore drill are recent.
 - **Memory.** We refuse a first deployment when the server has less than
   1,200 MB of memory available.
 
@@ -71,6 +76,8 @@ creates its own Hangfire tables, in a schema that it owns.
 - Migrations must keep the previous release working, so some changes take two
   releases.
 - A second storage provider and its keys need care.
+- With `preview`, anyone can install the app before the device checks, the
+  privacy review and the backup checks are done.
 - The pushed images are not the exact files that were tested. When the build
   cache is gone, they are rebuilt from the same pinned inputs.
 
@@ -81,4 +88,5 @@ creates its own Hangfire tables, in a schema that it owns.
 - **Backups with the server provider only.** Rejected. ADR-0010 and the
   deletion record require a copy elsewhere.
 - **Published releases from the first merge.** Rejected. Anyone could install
-  an app that has not passed its health and privacy checks.
+  an app that has not passed its health and privacy checks. The `preview`
+  channel accepts that risk only after the owner chooses it.

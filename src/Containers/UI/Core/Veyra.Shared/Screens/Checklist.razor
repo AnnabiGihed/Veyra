@@ -1,42 +1,56 @@
 @page "/checklist"
 @inherits ScreenBase<ChecklistViewModel>
 
-<ScreenFrame Model="Model" Title="@T("Checklist.Title")" EmptyText="@T("Checklist.Empty")" AlwaysShowContent="true">
-	@if (Model.Day is { } day)
+<ScreenFrame Model="Model" Title="@T("Checklist.Title")" Parent="sleep" EmptyText="@T("Checklist.Empty")" AlwaysShowContent="true">
+	@if (Model.Day is { Tasks.Count: > 0 } day)
 	{
-		@foreach (var task in day.Tasks.OrderBy(task => task.StartAtUtc))
-		{
-			<label class="vy-check-row" @key="task.StableId">
-				<input type="checkbox" class="vy-check" checked="@Model.IsDone(task)" disabled="@Model.IsDemo" @onchange="change => Model.CheckAsync(task, change.Value is true, Cancel)" />
-				<span>@Clock(task.StartAtUtc, Model.Zone) @task.Name</span>
-				@if (Model.IsPending(task))
+		<section class="vy-panel vy-tone-sleep">
+			<progress class="vy-progress-line" value="@day.Tasks.Count(Model.IsDone)" max="@day.Tasks.Count" aria-hidden="true"></progress>
+			<p class="vy-note">@F("Today.TasksDone", day.Tasks.Count(Model.IsDone), day.Tasks.Count)</p>
+			<div class="vy-list">
+				@foreach (var task in day.Tasks.OrderBy(task => task.StartAtUtc))
 				{
-					<RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="@T("Common.Pending")" />
+					<label class="vy-check-row @(Model.IsDone(task) ? "vy-done" : null)" @key="task.StableId">
+						<input type="checkbox" class="vy-check" checked="@Model.IsDone(task)" disabled="@Model.IsDemo" @onchange="change => Model.CheckAsync(task, change.Value is true, Cancel)" />
+						<span class="vy-item-text"><strong>@task.Name</strong><small>@Clock(task.StartAtUtc, Model.Zone)</small></span>
+						@if (Model.IsPending(task))
+						{
+							<small class="vy-tag vy-tag-warning">@T("Common.Pending")</small>
+						}
+					</label>
 				}
-			</label>
-		}
+			</div>
+		</section>
 	}
-	<NumberField Label="@T("Checklist.MinutesLate")" @bind-Value="Model.MinutesLate" class="vy-minutes-late" />
-	<RadzenButton class="vy-late" Text="@T("Checklist.RunningLate")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.RunningLateAsync(Cancel)" />
-	@if (Model.Late is { } late)
-	{
-		<p>@T(late.IsOnTime ? "Checklist.OnTime" : "Checklist.NotOnTime")</p>
-		@if (late.ExpectedArrivalAtUtc is { } arrival)
+	<Panel Title="@T("Checklist.Late")" Icon="directions_run" Tone="Tone.Activity">
+		<div class="vy-line-actions">
+			<NumberField Label="@T("Checklist.MinutesLate")" @bind-Value="Model.MinutesLate" class="vy-minutes-late" />
+			<RadzenButton class="vy-late" Text="@T("Checklist.RunningLate")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.RunningLateAsync(Cancel)" />
+		</div>
+		@if (Model.Late is { } late)
 		{
-			<p>@F("Checklist.Arrival", Clock(arrival, Model.Zone))</p>
+			<div class="vy-edit-form" role="status">
+				<p><strong>@T(late.IsOnTime ? "Checklist.OnTime" : "Checklist.NotOnTime")</strong></p>
+				@if (late.ExpectedArrivalAtUtc is { } arrival)
+				{
+					<p>@F("Checklist.Arrival", Clock(arrival, Model.Zone))</p>
+				}
+				@foreach (var task in late.DroppedTasks)
+				{
+					<p>@F("Checklist.Skip", task.Name)</p>
+				}
+				@foreach (var task in late.RemainingTasks)
+				{
+					<p>@Clock(task.StartAtUtc, Model.Zone) @task.Name</p>
+				}
+			</div>
 		}
-		@foreach (var task in late.DroppedTasks)
+	</Panel>
+	<Panel Title="@T("Checklist.Bed")" Icon="nights_stay" Tone="Tone.Sleep">
+		<RadzenButton class="vy-night" Text="@T("Checklist.LateNight")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.LateNightAsync(Cancel)" />
+		@if (Model.Night is { } night)
 		{
-			<p>@F("Checklist.Skip", task.Name)</p>
+			<p role="status">@F("Checklist.NightResult", Clock(night.WakeAtUtc, Model.Zone), night.RemainingSleepMinutes, night.LostSleepMinutes)</p>
 		}
-		@foreach (var task in late.RemainingTasks)
-		{
-			<p>@Clock(task.StartAtUtc, Model.Zone) @task.Name</p>
-		}
-	}
-	<RadzenButton class="vy-night" Text="@T("Checklist.LateNight")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.LateNightAsync(Cancel)" />
-	@if (Model.Night is { } night)
-	{
-		<p>@F("Checklist.NightResult", Clock(night.WakeAtUtc, Model.Zone), night.RemainingSleepMinutes, night.LostSleepMinutes)</p>
-	}
+	</Panel>
 </ScreenFrame>

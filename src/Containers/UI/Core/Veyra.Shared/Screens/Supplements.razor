@@ -1,54 +1,76 @@
 @page "/supplements"
 @inherits ScreenBase<SupplementsViewModel>
 
-<ScreenFrame Model="Model" Title="@T("Nav.Supplements")" EmptyText="@T("Supplements.Empty")" AlwaysShowContent="true">
-	<p>@T("Health.NoAdvice")</p>
-	@foreach (var dose in Model.Doses)
+<ScreenFrame Model="Model" Title="@T("Nav.Supplements")" Subtitle="@T("Health.NoAdvice")" EmptyText="@T("Supplements.Empty")" AlwaysShowContent="true">
+	@if (Model.Doses.Count > 0)
 	{
-		<div class="vy-row">
-			<span>@Clock(dose.Slot) @dose.Name @dose.DoseText @(dose.Status is { } status ? N(status) : string.Empty)</span>
-			<RadzenButton class="vy-taken" Text="@N(DoseStatus.Taken)" Click="() => Model.MarkAsync(dose, DoseStatus.Taken, Cancel)" />
-			<RadzenButton Text="@N(DoseStatus.Skipped)" ButtonStyle="ButtonStyle.Light" Click="() => Model.MarkAsync(dose, DoseStatus.Skipped, Cancel)" />
-		</div>
+		<Panel Title="@T("Supplements.Today")" Icon="medication" Tone="Tone.Health">
+			<div class="vy-list">
+				@foreach (var dose in Model.Doses)
+				{
+					<div class="vy-item">
+						<span class="vy-item-text"><strong>@dose.Name</strong><small>@Clock(dose.Slot) @dose.DoseText</small></span>
+						@if (dose.Status is { } status)
+						{
+							<span class="vy-tag @(status == DoseStatus.Taken ? "vy-tag-success" : null)">@N(status)</span>
+						}
+						<div class="vy-actions">
+							<RadzenButton class="vy-taken" Text="@N(DoseStatus.Taken)" Icon="check" aria-label="@($"{N(DoseStatus.Taken)}: {dose.Name}, {Clock(dose.Slot)}")" Click="() => Model.MarkAsync(dose, DoseStatus.Taken, Cancel)" />
+							<RadzenButton class="vy-quiet" Text="@N(DoseStatus.Skipped)" aria-label="@($"{N(DoseStatus.Skipped)}: {dose.Name}, {Clock(dose.Slot)}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.MarkAsync(dose, DoseStatus.Skipped, Cancel)" />
+						</div>
+					</div>
+				}
+			</div>
+		</Panel>
 	}
-	@foreach (var item in Model.Items)
+	@if (Model.Items.Count > 0)
 	{
-		<div class="vy-row" @key="item.Id">
-			<span>@item.Name (@N(item.Kind), @N(item.Origin))</span>
-			<RadzenButton class="vy-edit" Text="@T("Common.Edit")" aria-label="@($"{T("Common.Edit")}: {item.Name}")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsDemo" Click="() => Model.Edit(item)" />
-			<RadzenButton Text="@T("Common.Remove")" aria-label="@($"{T("Common.Remove")}: {item.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(item.Id, Cancel)" />
-		</div>
+		<Panel Title="@T("Supplements.List")" Icon="list" Tone="Tone.Health">
+			<div class="vy-list">
+				@foreach (var item in Model.Items)
+				{
+					<div class="vy-item" @key="item.Id">
+						<span class="vy-item-text"><strong>@item.Name</strong><small>@N(item.Kind), @N(item.Origin)</small></span>
+						<div class="vy-icons">
+							<RadzenButton class="vy-edit vy-quiet" Icon="edit" aria-label="@($"{T("Common.Edit")}: {item.Name}")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsDemo" Click="() => Model.Edit(item)" />
+							<RadzenButton class="vy-quiet" Icon="delete" aria-label="@($"{T("Common.Remove")}: {item.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(item.Id, Cancel)" />
+						</div>
+					</div>
+				}
+			</div>
+		</Panel>
 	}
-	<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" @bind="Model.NewName" /></label>
-	<label class="vy-field">@T("Supplements.Dose")<input type="text" maxlength="100" @bind="Model.NewDose" /></label>
-	<label class="vy-field">@T("Activity.Time")<input type="time" @bind="Model.NewTime" /></label>
-	<RadzenDropDown @bind-Value="Model.NewKind" Data="Choices<SupplementKind>()" TextProperty="Text" ValueProperty="Value" />
-	<RadzenDropDown @bind-Value="Model.NewOrigin" Data="Choices<SupplementOrigin>()" TextProperty="Text" ValueProperty="Value" />
-	<RadzenButton class="vy-add" Text="@T("Common.Add")" Click="() => Model.AddAsync(Cancel)" />
+	<Fold Title="@T("Supplements.Add")" Icon="add" IsOpen="Model.Items.Count == 0">
+		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" @bind="Model.NewName" /></label>
+		<label class="vy-field">@T("Supplements.Dose")<input type="text" maxlength="100" @bind="Model.NewDose" /></label>
+		<label class="vy-field">@T("Activity.Time")<input type="time" @bind="Model.NewTime" /></label>
+		<ChoiceChips Label="@T("Supplements.Kind")" @bind-Value="Model.NewKind" Choices="Choices<SupplementKind>()" />
+		<ChoiceChips Label="@T("Supplements.Origin")" @bind-Value="Model.NewOrigin" Choices="Choices<SupplementOrigin>()" />
+		<RadzenButton class="vy-add vy-wide" Text="@T("Common.Add")" Click="() => Model.AddAsync(Cancel)" />
+	</Fold>
 	@if (Model.Form is { } form)
 	{
-		<fieldset class="vy-edit-form">
-			<legend>@form.Name</legend>
+		<Fold Title="@F("Common.EditNamed", form.Name)" Icon="edit" Edited="form">
 			<label class="vy-field">@T("Common.Name")<input type="text" maxlength="120" class="vy-edit-name" @bind="form.Name" /></label>
-			<label class="vy-field">@T("Supplements.Kind")<RadzenDropDown Disabled="IsUnknown(form.Kind)" @bind-Value="form.Kind" Data="Choices<SupplementKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+			<ChoiceChips Label="@T("Supplements.Kind")" IsDisabled="IsUnknown(form.Kind)" @bind-Value="form.Kind" Choices="Choices<SupplementKind>()" />
 			<UpdateNotice When="IsUnknown(form.Kind)" />
-			<label class="vy-field">@T("Supplements.Origin")<RadzenDropDown Disabled="IsUnknown(form.Origin)" @bind-Value="form.Origin" Data="Choices<SupplementOrigin>()" TextProperty="Text" ValueProperty="Value" /></label>
+			<ChoiceChips Label="@T("Supplements.Origin")" IsDisabled="IsUnknown(form.Origin)" @bind-Value="form.Origin" Choices="Choices<SupplementOrigin>()" />
 			<UpdateNotice When="IsUnknown(form.Origin)" />
 			<label class="vy-field">@T("Supplements.Dose")<input type="text" maxlength="80" class="vy-edit-dose" @bind="form.Dose" /></label>
-			<label class="vy-field">@T("Routines.Days")<RadzenDropDown Disabled="HasUnknown(form.Days)" Multiple="true" @bind-Value="form.Days" Data="Weekdays" TextProperty="Text" ValueProperty="Value" /></label>
+			<DayChips Label="@T("Routines.Days")" IsDisabled="HasUnknown(form.Days)" @bind-Values="form.Days" />
 			<UpdateNotice When="HasUnknown(form.Days)" />
 			@for (var position = 0; position < form.Times.Count; position++)
 			{
 				var index = position;
-				<div class="vy-row">
+				<div class="vy-line-actions">
 					<label class="vy-field">@F("Supplements.TimeNumber", index + 1)<input type="time" class="vy-edit-time" @bind="form.Times[index]" /></label>
-					<RadzenButton class="vy-remove-time" Text="@T("Common.Remove")" aria-label="@($"{T("Common.Remove")}: {F("Supplements.TimeNumber", index + 1)}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveTime(index)" />
+					<RadzenButton class="vy-remove-time vy-quiet" Icon="delete" aria-label="@($"{T("Common.Remove")}: {F("Supplements.TimeNumber", index + 1)}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveTime(index)" />
 				</div>
 			}
-			<RadzenButton class="vy-add-time" Text="@T("Supplements.AddTime")" ButtonStyle="ButtonStyle.Light" Disabled="form.Times.Count >= SupplementForm.MaximumTimes" Click="Model.AddTime" />
-			<label class="vy-check-row"><input type="checkbox" class="vy-remind" @bind="form.RemindersEnabled" /><span>@T("Supplements.Remind")</span></label>
-			<RadzenButton class="vy-save-supplement" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveEditAsync(Cancel)" />
-			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.CancelEdit" />
-		</fieldset>
+			<RadzenButton class="vy-add-time" Text="@T("Supplements.AddTime")" Icon="add" ButtonStyle="ButtonStyle.Light" Disabled="form.Times.Count >= SupplementForm.MaximumTimes" Click="Model.AddTime" />
+			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" class="vy-remind" @bind="form.RemindersEnabled" /><span>@T("Supplements.Remind")</span></label>
+			<RadzenButton class="vy-save-supplement vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveEditAsync(Cancel)" />
+			<RadzenButton class="vy-wide" Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.CancelEdit" />
+		</Fold>
 	}
 </ScreenFrame>

@@ -1,33 +1,39 @@
 @page "/recipes"
 @inherits CatalogPageBase<RecipeRecordView>
 
-<PageTitle>Recipes</PageTitle>
-<h1>Recipes</h1>
+<PageHeader Title="Recipes" Description="The meals Veyra can plan. A new version reaches the app once you publish it.">
+	@if (Form is null)
+	{
+		<RadzenButton Text="New" Icon="add" Click="CreateAsync" />
+	}
+</PageHeader>
 <ErrorAlert Error="Error" />
 
 @if (Form is null)
 {
-	<CatalogToolbar @bind-Search="Search" @bind-Status="Status" Apply="ResetList" New="CreateAsync" />
+	<CatalogToolbar @bind-Search="Search" @bind-Status="Status" Apply="ResetList" />
 	<RadzenDataGrid @key="ListVersion" TItem="RecipeRecordView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No recipes match.">
 		<Columns>
 			<RadzenDataGridColumn TItem="RecipeRecordView" Title="Name">
 				<Template Context="row">@row.Content.Name.En</Template>
 			</RadzenDataGridColumn>
-			<RadzenDataGridColumn TItem="RecipeRecordView" Property="Status" Title="State" />
+			<RadzenDataGridColumn TItem="RecipeRecordView" Title="State">
+				<Template Context="row"><StatusTag Text="@row.Status.ToString()" Tone="StatusTag.ToneOf(row.Status)" /></Template>
+			</RadzenDataGridColumn>
 			<RadzenDataGridColumn TItem="RecipeRecordView" Title="Content version">
 				<Template Context="row">@Versions(row.Number, row.PublishedNumber)</Template>
 			</RadzenDataGridColumn>
 			<RadzenDataGridColumn TItem="RecipeRecordView" Title="Actions">
 				<Template Context="row">
 					<div class="row-actions">
-						<RadzenButton Text="Edit" Size="ButtonSize.Small" Click="() => EditAsync(row.Id)" aria-label="@($"Edit {row.Content.Name.En}")" />
+						<RadzenButton Text="Edit" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="() => EditAsync(row.Id)" aria-label="@($"Edit {row.Content.Name.En}")" />
 						@if (CanPublish(row))
 						{
-							<RadzenButton Text="Publish" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Success" Disabled="IsBusy" Click="() => PublishAsync(row.Id)" aria-label="@($"Publish {row.Content.Name.En}")" />
+							<RadzenButton Text="Publish" Size="ButtonSize.Small" Variant="Variant.Flat" Shade="Shade.Lighter" ButtonStyle="ButtonStyle.Success" Disabled="IsBusy" Click="() => PublishAsync(row.Id)" aria-label="@($"Publish {row.Content.Name.En}")" />
 						}
 						@if (CanWithdraw(row.Status))
 						{
-							<RadzenButton Text="Withdraw" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Warning" Disabled="IsBusy" Click="() => WithdrawAsync(row.Id)" aria-label="@($"Withdraw {row.Content.Name.En}")" />
+							<RadzenButton Text="Withdraw" Size="ButtonSize.Small" Variant="Variant.Flat" Shade="Shade.Lighter" ButtonStyle="ButtonStyle.Warning" Disabled="IsBusy" Click="() => WithdrawAsync(row.Id)" aria-label="@($"Withdraw {row.Content.Name.En}")" />
 						}
 					</div>
 				</Template>
@@ -66,7 +72,7 @@ else
 				var line = Form.Lines[index];
 				var key = $"Line{index}";
 				var position = index + 1;
-				<RadzenStack @key="line" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.End">
+				<div @key="line" class="form-row">
 					<Field Label="@($"Ingredient {position}")" For="@($"{key}Ingredient")">
 						<RadzenDropDown TValue="Guid?" Name="@($"{key}Ingredient")" InputAttributes="@(Id($"{key}Ingredient"))" aria-labelledby="@($"{key}IngredientLabel")" Data="directory.Choices" TextProperty="Text" ValueProperty="Value" AllowFiltering="true" @bind-Value="line.IngredientId" />
 						<RadzenRequiredValidator Component="@($"{key}Ingredient")" Text="Choose the ingredient." />
@@ -82,7 +88,7 @@ else
 						<RadzenDropDown TValue="IEnumerable<Guid>" Name="@($"{key}Substitutes")" InputAttributes="@(Id($"{key}Substitutes"))" aria-labelledby="@($"{key}SubstitutesLabel")" Data="directory.Choices" TextProperty="Text" ValueProperty="Value" Multiple="true" AllowFiltering="true" @bind-Value="line.SubstituteIds" />
 					</Field>
 					<RadzenButton ButtonType="ButtonType.Button" Icon="delete" ButtonStyle="ButtonStyle.Light" Click="() => Form.Lines.Remove(line)" aria-label="@($"Remove ingredient {position}")" />
-				</RadzenStack>
+				</div>
 			}
 			<RadzenButton ButtonType="ButtonType.Button" Text="Add ingredient" Icon="add" ButtonStyle="ButtonStyle.Light" Click="() => Form.Lines.Add(new RecipeLineForm())" />
 		</fieldset>
@@ -94,7 +100,7 @@ else
 				var step = Form.Steps[index];
 				var key = $"Step{index}";
 				var position = index + 1;
-				<div @key="step">
+				<div @key="step" class="form-row">
 					<LocalizedTextFields Label="@($"Step {position}")" Prefix="@key" Value="step.Text" />
 					<ValueField Label="Minutes" Name="@($"{key}Minutes")" @bind-Value="step.Minutes" />
 					<Field Label="The cook is busy" For="@($"{key}Active")">
@@ -121,13 +127,13 @@ else
 				var rule = Form.StorageRules[index];
 				var key = $"Storage{index}";
 				var position = index + 1;
-				<RadzenStack @key="rule" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.End">
+				<div @key="rule" class="form-row">
 					<Field Label="@($"Place {position}")" For="@($"{key}Kind")">
 						<RadzenDropDown TValue="StorageKind" Name="@($"{key}Kind")" InputAttributes="@(Id($"{key}Kind"))" aria-labelledby="@($"{key}KindLabel")" Data="EnumChoices.For<StorageKind>()" TextProperty="Text" ValueProperty="Value" @bind-Value="rule.Kind" />
 					</Field>
 					<ValueField Label="Days" Name="@($"{key}Days")" @bind-Value="rule.Days" />
 					<RadzenButton ButtonType="ButtonType.Button" Icon="delete" ButtonStyle="ButtonStyle.Light" Click="() => Form.StorageRules.Remove(rule)" aria-label="@($"Remove storage place {position}")" />
-				</RadzenStack>
+				</div>
 			}
 			<RadzenButton ButtonType="ButtonType.Button" Text="Add storage place" Icon="add" ButtonStyle="ButtonStyle.Light" Click="() => Form.StorageRules.Add(new StorageRuleForm())" />
 		</fieldset>

@@ -86,14 +86,12 @@
   <data name="Sleep.Required" xml:space="preserve"><value>Verplicht</value></data>
   <data name="Sleep.AddTask" xml:space="preserve"><value>Taak toevoegen</value></data>
   <data name="Sleep.TaskNameMissing" xml:space="preserve"><value>Vul de naam van de taak in.</value></data>
-  <data name="Sleep.Profile" xml:space="preserve"><value>Werk en slaap</value></data>
   <data name="Sleep.WorkStart" xml:space="preserve"><value>Begin van het werk</value></data>
   <data name="Sleep.WorkEnd" xml:space="preserve"><value>Einde van het werk</value></data>
   <data name="Sleep.CommuteMode" xml:space="preserve"><value>Woon-werkverkeer</value></data>
   <data name="Sleep.Commute" xml:space="preserve"><value>Reistijd in minuten</value></data>
   <data name="Sleep.ArrivalBuffer" xml:space="preserve"><value>Te vroeg aankomen (min)</value></data>
   <data name="Sleep.Variability" xml:space="preserve"><value>Marge voor verkeer (min)</value></data>
-  <data name="Sleep.Need" xml:space="preserve"><value>Benodigde slaap (min)</value></data>
   <data name="Sleep.Onset" xml:space="preserve"><value>Inslaaptijd (min)</value></data>
   <data name="Sleep.WindDown" xml:space="preserve"><value>Afbouwtijd (min)</value></data>
   <data name="Sleep.GetUp" xml:space="preserve"><value>Tijd om op te staan (min)</value></data>
@@ -769,4 +767,56 @@
   <data name="Enum.SupplementKind.Medicine" xml:space="preserve"><value>Medicijn</value></data>
   <data name="Enum.SupplementOrigin.SelfChosen" xml:space="preserve"><value>Zelf gekozen</value></data>
   <data name="Enum.SupplementOrigin.Professional" xml:space="preserve"><value>Van een deskundige</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Terug</value></data>
+  <data name="Common.Open" xml:space="preserve"><value>Openen</value></data>
+  <data name="Common.EditNamed" xml:space="preserve"><value>{0} wijzigen</value></data>
+  <data name="Common.HoursMinutes" xml:space="preserve"><value>{0} u {1} min</value></data>
+  <data name="Today.TasksDone" xml:space="preserve"><value>{0} van {1} klaar</value></data>
+  <data name="Today.Progress" xml:space="preserve"><value>{0} van {1} kcal</value></data>
+  <data name="Sleep.NextNights" xml:space="preserve"><value>Je volgende ochtenden</value></data>
+  <data name="Sleep.LightsOut" xml:space="preserve"><value>Licht uit om {0}</value></data>
+  <data name="Sleep.NoPlan" xml:space="preserve"><value>Nog geen plan</value></data>
+  <data name="Sleep.NoPlanHint" xml:space="preserve"><value>Vul hieronder je werkweek in. Veyra berekent wanneer je gaat slapen en opstaat.</value></data>
+  <data name="Sleep.WorkWeek" xml:space="preserve"><value>Je werkweek</value></data>
+  <data name="Sleep.WorkDays" xml:space="preserve"><value>Dagen waarop je werkt</value></data>
+  <data name="Sleep.UsualPlace" xml:space="preserve"><value>Waar je meestal werkt</value></data>
+  <data name="Sleep.UsualNote" xml:space="preserve"><value>Deze uren gelden voor elke dag waarop je werkt.</value></data>
+  <data name="Sleep.OtherHours" xml:space="preserve"><value>Andere uren op sommige dagen</value></data>
+  <data name="Sleep.OtherHoursNote" xml:space="preserve"><value>Wijzig een dag alleen als die afwijkt van je gewone uren.</value></data>
+  <data name="Sleep.UseUsual" xml:space="preserve"><value>Mijn gewone uren gebruiken</value></data>
+  <data name="Sleep.Hours" xml:space="preserve"><value>{0}, van {1} tot {2}</value></data>
+  <data name="Sleep.HoursMissing" xml:space="preserve"><value>{0}, vul hierboven je gewone uren in</value></data>
+  <data name="Sleep.GettingToWork" xml:space="preserve"><value>Naar het werk</value></data>
+  <data name="Sleep.YourSleep" xml:space="preserve"><value>Je slaap</value></data>
+  <data name="Sleep.NeedHours" xml:space="preserve"><value>Slaap die je nodig hebt</value></data>
+  <data name="Sleep.Margins" xml:space="preserve"><value>Tijden en marges verfijnen</value></data>
+  <data name="Sleep.SaveAndPlan" xml:space="preserve"><value>Opslaan en mijn plan bekijken</value></data>
+  <data name="Sleep.ReviewNote" xml:space="preserve"><value>Je wekkers veranderen pas nadat je bevestigt.</value></data>
+  <data name="Welcome.Headline" xml:space="preserve"><value>Word wakker met een plan</value></data>
+  <data name="Welcome.PointSleep" xml:space="preserve"><value>Een wekker die bij je werkdag past</value></data>
+  <data name="Welcome.PointMeals" xml:space="preserve"><value>Maaltijden en boodschappen voor de week</value></data>
+  <data name="Welcome.PointHealth" xml:space="preserve"><value>Water, beweging en gezondheid samen</value></data>
+  <data name="Common.RemoveNamed" xml:space="preserve"><value>{0} verwijderen</value></data>
+  <data name="Sleep.Place" xml:space="preserve"><value>Waar je die dag werkt</value></data>
+  <data name="SleepLog.AddNight" xml:space="preserve"><value>Een nacht toevoegen</value></data>
+  <data name="Overrides.Add" xml:space="preserve"><value>Een andere dag plannen</value></data>
+  <data name="Checklist.Late" xml:space="preserve"><value>Te laat?</value></data>
+  <data name="Checklist.Bed" xml:space="preserve"><value>Vanavond laat naar bed?</value></data>
+  <data name="Alarms.Coming" xml:space="preserve"><value>Komende wekkers</value></data>
+  <data name="Meals.Options" xml:space="preserve"><value>Deze maaltijd wijzigen</value></data>
+  <data name="MealPrefs.Cooking" xml:space="preserve"><value>Thuis koken</value></data>
+  <data name="Food.Log" xml:space="preserve"><value>Eten noteren</value></data>
+  <data name="Food.Eaten" xml:space="preserve"><value>Vandaag gegeten</value></data>
+  <data name="Shopping.Progress" xml:space="preserve"><value>{0} van {1} gekocht</value></data>
+  <data name="Shopping.Aisle" xml:space="preserve"><value>Rayon</value></data>
+  <data name="Shopping.Trip" xml:space="preserve"><value>Deze boodschappen afronden</value></data>
+  <data name="Shopping.Routine" xml:space="preserve"><value>Wanneer en hoe je boodschappen doet</value></data>
+  <data name="Shopping.Reminders" xml:space="preserve"><value>Herinneringen</value></data>
+  <data name="Pantry.Storage" xml:space="preserve"><value>Bewaard in</value></data>
+  <data name="Pantry.Add" xml:space="preserve"><value>Aan de voorraad toevoegen</value></data>
+  <data name="Supplements.Add" xml:space="preserve"><value>Een supplement of geneesmiddel toevoegen</value></data>
+  <data name="Supplements.Today" xml:space="preserve"><value>Vandaag</value></data>
+  <data name="Supplements.List" xml:space="preserve"><value>Je lijst</value></data>
+  <data name="Settings.General" xml:space="preserve"><value>Taal en tijdzone</value></data>
+  <data name="Settings.Account" xml:space="preserve"><value>Je account en gegevens</value></data>
 </root>

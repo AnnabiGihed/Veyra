@@ -77,7 +77,7 @@ public static class AccountDeletionEndpoints
 	/// <param name="context">The request.</param>
 	/// <param name="antiforgery">Checks that the form of this site sent the request.</param>
 	/// <param name="api">The anonymous endpoints of the API.</param>
-	/// <param name="runs">The deletions that attempts already sent.</param>
+	/// <param name="runs">The decisions that attempts already took.</param>
 	/// <returns>The next page, or a refusal of a forged request.</returns>
 	private static async Task<IResult> DecideAsync(HttpContext context, IAntiforgery antiforgery, SessionClient api, DeletionRuns runs)
 	{
@@ -96,23 +96,25 @@ public static class AccountDeletionEndpoints
 		}
 
 		await context.SignOutAsync(DeletionAttempt.Scheme).ConfigureAwait(false);
-		var attempt = held?.FindFirst(DeletionAttempt.AttemptClaim)?.Value;
-		var sent = attempt is null ? null : runs.Find(attempt);
-
-		// A deletion that is already on its way can no longer be cancelled, so its outcome is the answer.
-		if (sent is null && !string.Equals(form[DecisionField], DeleteDecision, StringComparison.Ordinal))
+		var isDeletion = string.Equals(form[DecisionField], DeleteDecision, StringComparison.Ordinal);
+		if (held?.FindFirst(DeletionAttempt.AttemptClaim)?.Value is not { } attempt || held.FindFirst(DeletionAttempt.IdTokenClaim)?.Value is not { } idToken)
 		{
-			return Results.Redirect(DeletionAttempt.PageWith(DeletionProblem.Cancelled));
+			return Results.Redirect(DeletionAttempt.PageWith(isDeletion ? DeletionProblem.Expired : DeletionProblem.Cancelled));
 		}
 
-		if (attempt is null || held?.FindFirst(DeletionAttempt.IdTokenClaim)?.Value is not { } idToken)
-		{
-			return Results.Redirect(DeletionAttempt.PageWith(DeletionProblem.Expired));
-		}
-
+		// The first decision counts. A deletion that is on its way can no longer be cancelled, so its outcome is the answer.
 		// The call goes on when the person leaves the page: a half-sent deletion would leave the outcome unknown.
-		sent ??= runs.RunOnceAsync(attempt, () => api.DeleteAccountByIdentityAsync(idToken, context.Connection.RemoteIpAddress, CancellationToken.None));
-		return Results.Redirect(PageAfter(await sent.ConfigureAwait(false)));
+		Task<HttpStatusCode?>? sent;
+		if (isDeletion)
+		{
+			runs.TryRun(attempt, () => api.DeleteAccountByIdentityAsync(idToken, context.Connection.RemoteIpAddress, CancellationToken.None), out sent);
+		}
+		else
+		{
+			runs.TryCancel(attempt, out sent);
+		}
+
+		return Results.Redirect(sent is null ? DeletionAttempt.PageWith(DeletionProblem.Cancelled) : PageAfter(await sent.ConfigureAwait(false)));
 	}
 
 	/// <summary>

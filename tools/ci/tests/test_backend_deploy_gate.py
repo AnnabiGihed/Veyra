@@ -141,7 +141,7 @@ class BackendDeployGateTests(unittest.TestCase):
     def test_the_public_channel_needs_the_public_release_checks(self) -> None:
         """A public release needs both jobs; the private test channel needs only the deploy."""
         for channel, public, passes in (("public", "success", True), ("public", "skipped", False),
-                                        ("public", "failure", False), ("private-test", "none", True)):
+                                        ("public", "failure", False), ("preview", "none", True), ("private-test", "none", True)):
             with self.subTest(channel=channel, public=public):
                 (self.dir / "calls").unlink(missing_ok=True)
                 result = self.run_gate(["7 completed success"], channel=channel, public=public)

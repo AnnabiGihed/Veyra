@@ -158,9 +158,21 @@ The newest regular dump stays longer when no newer one can be written.
 1. The `Back end` workflow tests the images, publishes them and deploys them.
    The server dumps the database before it migrates. It restores the previous
    release when a health check fails.
-1. The `Android APK` workflow waits for that deployment. It then creates a
-   draft release that only maintainers see.
-1. Install the APK of the draft release on a test phone.
+1. The `Android APK` workflow waits for that deployment. It then creates the
+   release on the Releases page of the repository.
+1. Open that page on a test phone, tap `Veyra.apk` and install it.
+
+`VEYRA_RELEASE_CHANNEL` decides who sees the release:
+
+| Value | Release | Who can download the APK |
+| --- | --- | --- |
+| `private-test` | Draft | Maintainers who are signed in to GitHub |
+| `preview` | Pre-release | Everyone, when the repository is public |
+| `public` | Latest release | Everyone |
+
+A change of the value counts from the next release. A draft that exists stays
+a draft until you publish it on its page. Any other value, or no value, also
+creates a draft.
 
 A deployment between 02:00 and 05:30 is refused, because the nightly jobs run
 then. When it was refused, rerun the `Deploy to the server` job first, and the

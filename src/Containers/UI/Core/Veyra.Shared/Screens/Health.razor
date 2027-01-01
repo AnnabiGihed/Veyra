@@ -1,20 +1,14 @@
 @page "/health"
 @inherits ScreenBase<HealthViewModel>
 
-<ScreenFrame Model="Model" Title="@T("Nav.Health")">
-	<p>@T("Health.NoAdvice")</p>
-	<nav class="vy-row" aria-label="@T("Nav.Health")">
-		<RadzenLink Path="health/check-ins" Text="@T("CheckIns.Title")" />
-		<RadzenLink Path="health/guidance" Text="@T("Guidance.Title")" />
-	</nav>
-	<RadzenCard class="vy-target">
-		<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Health.Targets")</RadzenText>
+<ScreenFrame Model="Model" Title="@T("Nav.Health")" Subtitle="@T("Health.NoAdvice")">
+	<Panel Title="@T("Health.Targets")" Icon="track_changes" Tone="Tone.Health" Class="vy-target">
 		@if (Model.Target is { } target)
 		{
-			<p>@F("Health.TargetValues", target.Kcal, target.ProteinGrams, target.WaterMl)</p>
+			<p><strong>@F("Health.TargetValues", target.Kcal, target.ProteinGrams, target.WaterMl)</strong></p>
 			@if (!target.IsReviewed)
 			{
-				<p class="vy-unreviewed">@T("Health.NotReviewed")</p>
+				<p class="vy-unreviewed vy-note">@T("Health.NotReviewed")</p>
 			}
 		}
 		else
@@ -23,92 +17,109 @@
 		}
 		@if (Model.Proposal is { } proposal)
 		{
-			<p>@N(proposal.Outcome)</p>
-			@foreach (var reason in proposal.Reasons)
-			{
-				<p>@N(reason)</p>
-			}
-			@if (proposal.Target is { } offered)
-			{
-				<p>@F("Health.TargetValues", offered.Kcal, offered.ProteinGrams, offered.WaterMl)</p>
-				@if (!proposal.IsReviewed)
+			<div class="vy-edit-form">
+				<p><strong>@N(proposal.Outcome)</strong></p>
+				@foreach (var reason in proposal.Reasons)
 				{
-					<p class="vy-unreviewed">@T("Health.NotReviewed")</p>
+					<p>@N(reason)</p>
 				}
-				<RadzenButton Text="@T("Common.Confirm")" Click="() => Model.DecideAsync(true, Cancel)" />
-			}
-			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="() => Model.DecideAsync(false, Cancel)" />
+				@if (proposal.Target is { } offered)
+				{
+					<p>@F("Health.TargetValues", offered.Kcal, offered.ProteinGrams, offered.WaterMl)</p>
+					@if (!proposal.IsReviewed)
+					{
+						<p class="vy-unreviewed vy-note">@T("Health.NotReviewed")</p>
+					}
+					<RadzenButton Text="@T("Common.Confirm")" Click="() => Model.DecideAsync(true, Cancel)" />
+				}
+				<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="() => Model.DecideAsync(false, Cancel)" />
+			</div>
 		}
 		else
 		{
-			<RadzenButton class="vy-propose" Text="@T("Health.Propose")" Click="() => Model.ProposeAsync(Cancel)" />
+			<RadzenButton class="vy-propose" Text="@T("Health.Propose")" ButtonStyle="ButtonStyle.Light" Click="() => Model.ProposeAsync(Cancel)" />
 		}
-	</RadzenCard>
-	@if (Model.Suggestion is { } suggestion)
-	{
-		<p class="vy-suggestion">@F("Health.Suggestion", suggestion.Values is { } values ? F("Health.TargetValues", values.Kcal, values.ProteinGrams, values.WaterMl) : string.Empty)</p>
-		@foreach (var reason in suggestion.Reasons)
+		@if (Model.Suggestion is { } suggestion)
 		{
-			<p>@N(reason)</p>
+			<div class="vy-edit-form">
+				<p class="vy-suggestion">@F("Health.Suggestion", suggestion.Values is { } values ? F("Health.TargetValues", values.Kcal, values.ProteinGrams, values.WaterMl) : string.Empty)</p>
+				@foreach (var reason in suggestion.Reasons)
+				{
+					<p>@N(reason)</p>
+				}
+				@if (!suggestion.IsReviewed)
+				{
+					<p class="vy-unreviewed vy-note">@T("Health.NotReviewed")</p>
+				}
+				<p>@T("Health.SuggestionConfirm")</p>
+			</div>
 		}
-		@if (!suggestion.IsReviewed)
+	</Panel>
+
+	<Panel Title="@T("Health.Weight")" Icon="monitor_weight" Tone="Tone.Health">
+		@if (Model.Weights.Count > 0)
 		{
-			<p class="vy-unreviewed">@T("Health.NotReviewed")</p>
+			<p class="vy-last-weight"><strong>@F("Health.LastWeight", Amount(Model.Weights[0].WeightKg), Day(Model.Weights[0].Date))</strong></p>
 		}
-		<p>@T("Health.SuggestionConfirm")</p>
-	}
-	@if (Model.Bmi is { } bmi)
-	{
-		<p>@F("Health.Bmi", Amount(bmi.Bmi), N(bmi.Class))</p>
-		@if (!bmi.IsReviewed)
+		@if (Model.Trend.Count > 0)
 		{
-			<p class="vy-unreviewed">@T("Health.NotReviewed")</p>
+			<p>@F("Health.Trend", Amount(Model.Trend[0].TrendKg))</p>
 		}
-	}
-	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Health.Profile")</RadzenText>
-	<label class="vy-field">@T("Health.BirthDate")<input type="date" @bind="Model.BirthDate" /></label>
-	<label class="vy-field">@T("Health.Formula")<RadzenDropDown Disabled="IsUnknown(Model.FormulaReference)" @bind-Value="Model.FormulaReference" Data="Choices<FormulaReference>()" TextProperty="Text" ValueProperty="Value" /></label>
-	<UpdateNotice When="IsUnknown(Model.FormulaReference)" />
-	<NumberField Label="@T("Health.Height")" @bind-Value="Model.HeightCm" class="vy-height" />
-	<label class="vy-field">@T("Health.Activity")<RadzenDropDown Disabled="IsUnknown(Model.ActivityLevel)" @bind-Value="Model.ActivityLevel" Data="Choices<ActivityLevel>()" TextProperty="Text" ValueProperty="Value" /></label>
-	<UpdateNotice When="IsUnknown(Model.ActivityLevel)" />
-	<label class="vy-field">@T("Health.Concerns")<RadzenDropDown Disabled="HasUnknown(Model.Concerns)" Multiple="true" @bind-Value="Model.Concerns" Data="Choices<HealthConcern>().Where(choice => choice.Value != HealthConcern.None)" TextProperty="Text" ValueProperty="Value" /></label>
-	<UpdateNotice When="HasUnknown(Model.Concerns)" />
-	<RadzenButton class="vy-save-profile" Text="@T("Common.Save")" Click="() => Model.SaveProfileAsync(Cancel)" />
+		@if (Model.Bmi is { } bmi)
+		{
+			<p>@F("Health.Bmi", Amount(bmi.Bmi), N(bmi.Class))</p>
+			@if (!bmi.IsReviewed)
+			{
+				<p class="vy-unreviewed vy-note">@T("Health.NotReviewed")</p>
+			}
+		}
+		<NumberField Label="@T("Health.WeightKg")" @bind-Value="Model.NewWeightKg" class="vy-new-weight" />
+		<RadzenButton class="vy-log-weight" Text="@T("Health.LogWeight")" Click="() => Model.LogWeightAsync(Cancel)" />
+		@if (Model.Weights.Count > 1)
+		{
+			<div class="vy-list">
+				@foreach (var weight in Model.Weights.Take(10))
+				{
+					<p class="vy-row" @key="weight.Id"><span>@Day(weight.Date)</span><strong>@Amount(weight.WeightKg) kg</strong></p>
+				}
+			</div>
+		}
+		<label class="vy-check-row vy-toggle">
+			<input type="checkbox" role="switch" class="vy-weigh-in" checked="@Model.IsWeighInReminderOn" disabled="@Model.IsDemo" @onchange="change => Model.SetWeighInReminderAsync(change.Value is true, Cancel)" />
+			<span>@T("Health.WeighInReminder")</span>
+		</label>
+	</Panel>
 
-	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Health.Weight")</RadzenText>
-	@if (Model.Weights.Count > 0)
-	{
-		<p class="vy-last-weight">@F("Health.LastWeight", Amount(Model.Weights[0].WeightKg), Day(Model.Weights[0].Date))</p>
-	}
-	<NumberField Label="@T("Health.WeightKg")" @bind-Value="Model.NewWeightKg" class="vy-new-weight" />
-	<RadzenButton class="vy-log-weight" Text="@T("Health.LogWeight")" Click="() => Model.LogWeightAsync(Cancel)" />
-	@foreach (var weight in Model.Weights.Take(10))
-	{
-		<p @key="weight.Id">@Day(weight.Date): @Amount(weight.WeightKg) kg</p>
-	}
+	<Panel Title="@T("Health.Goal")" Icon="flag" Tone="Tone.Health">
+		@if (Model.GoalProgress is { } progress)
+		{
+			<p class="vy-progress"><strong>@F("Health.Progress", progress)</strong></p>
+			<progress class="vy-progress-line" value="@progress" max="100" aria-label="@T("Health.Goal")"></progress>
+		}
+		<ChoiceChips Class="vy-bare" Label="@T("Health.Goal")" IsDisabled="IsUnknown(Model.GoalKind)" @bind-Value="Model.GoalKind" Choices="Choices<WeightGoalKind>()" />
+		<UpdateNotice When="IsUnknown(Model.GoalKind)" />
+		@if (Model.GoalKind != WeightGoalKind.Maintain)
+		{
+			<NumberField Label="@T("Health.GoalWeight")" @bind-Value="Model.GoalWeightKg" class="vy-goal-weight" />
+			<label class="vy-field">@T("Health.GoalDate")<input type="date" @bind="Model.GoalDate" /></label>
+		}
+		<RadzenButton Text="@T("Common.Save")" Click="() => Model.SaveGoalAsync(Cancel)" />
+	</Panel>
 
-	@if (Model.Trend.Count > 0)
-	{
-		<p>@F("Health.Trend", Amount(Model.Trend[0].TrendKg))</p>
-	}
-	<label class="vy-check-row">
-		<input type="checkbox" class="vy-weigh-in" checked="@Model.IsWeighInReminderOn" disabled="@Model.IsDemo" @onchange="change => Model.SetWeighInReminderAsync(change.Value is true, Cancel)" />
-		<span>@T("Health.WeighInReminder")</span>
-	</label>
+	<Fold Title="@T("Health.Profile")" Icon="person" IsOpen="Model.Target is null">
+		<label class="vy-field">@T("Health.BirthDate")<input type="date" @bind="Model.BirthDate" /></label>
+		<NumberField Label="@T("Health.Height")" @bind-Value="Model.HeightCm" class="vy-height" />
+		<label class="vy-field">@T("Health.Formula")<RadzenDropDown Disabled="IsUnknown(Model.FormulaReference)" @bind-Value="Model.FormulaReference" Data="Choices<FormulaReference>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<UpdateNotice When="IsUnknown(Model.FormulaReference)" />
+		<label class="vy-field">@T("Health.Activity")<RadzenDropDown Disabled="IsUnknown(Model.ActivityLevel)" @bind-Value="Model.ActivityLevel" Data="Choices<ActivityLevel>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<UpdateNotice When="IsUnknown(Model.ActivityLevel)" />
+		<MultiChips Label="@T("Health.Concerns")" IsDisabled="HasUnknown(Model.Concerns)" @bind-Values="Model.Concerns" Choices="Choices<HealthConcern>().Where(choice => choice.Value != HealthConcern.None)" />
+		<UpdateNotice When="HasUnknown(Model.Concerns)" />
+		<RadzenButton class="vy-save-profile vy-wide" Text="@T("Common.Save")" Click="() => Model.SaveProfileAsync(Cancel)" />
+	</Fold>
 
-	<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Health.Goal")</RadzenText>
-	@if (Model.GoalProgress is { } progress)
-	{
-		<p class="vy-progress">@F("Health.Progress", progress)</p>
-		<RadzenProgressBar Value="progress" Max="100" ShowValue="false" aria-label="@T("Health.Goal")" />
-	}
-	<RadzenDropDown Disabled="IsUnknown(Model.GoalKind)" @bind-Value="Model.GoalKind" Data="Choices<WeightGoalKind>()" TextProperty="Text" ValueProperty="Value" />
-	<UpdateNotice When="IsUnknown(Model.GoalKind)" />
-	@if (Model.GoalKind != WeightGoalKind.Maintain)
-	{
-		<NumberField Label="@T("Health.GoalWeight")" @bind-Value="Model.GoalWeightKg" class="vy-goal-weight" />
-		<label class="vy-field">@T("Health.GoalDate")<input type="date" @bind="Model.GoalDate" /></label>
-	}
-	<RadzenButton Text="@T("Common.Save")" Click="() => Model.SaveGoalAsync(Cancel)" />
+	<nav class="vy-tiles" aria-label="@T("Nav.Health")">
+		<NavTile Path="health/check-ins" Title="@T("CheckIns.Title")" Icon="event_available" Tone="Tone.Health" />
+		<NavTile Path="health/guidance" Title="@T("Guidance.Title")" Icon="stethoscope" Tone="Tone.Health" />
+	</nav>
 </ScreenFrame>

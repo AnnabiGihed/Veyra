@@ -1,24 +1,15 @@
-<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End" Wrap="FlexWrap.Wrap" class="rz-mb-3">
-	<form @onsubmit="ApplyAsync" role="search">
-		<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End" Wrap="FlexWrap.Wrap">
-			<Field Label="Search by name" For="Search">
-				<RadzenTextBox Name="Search" id="Search" Value="@Search" ValueChanged="SearchChanged" />
-			</Field>
-			<Field Label="State" For="StatusFilter">
-				<select id="StatusFilter" class="rz-textbox" @onchange="SelectStatusAsync">
-					<option value="">All</option>
-					@foreach (var value in Enum.GetValues<CatalogStatus>())
-					{
-						<option value="@value" selected="@(value == Status)">@value</option>
-					}
-				</select>
-			</Field>
-			<div class="rz-mb-3">
-				<RadzenButton ButtonType="ButtonType.Submit" Text="Search" Icon="search" ButtonStyle="ButtonStyle.Light" />
-			</div>
-		</RadzenStack>
-	</form>
-	<div class="rz-mb-3">
-		<RadzenButton Text="New" Icon="add" Click="New" />
-	</div>
-</RadzenStack>
+<form @onsubmit="ApplyAsync" role="search" class="toolbar">
+	<Field Label="Search by name" For="Search">
+		<RadzenTextBox Name="Search" id="Search" Value="@Search" ValueChanged="SearchChanged" />
+	</Field>
+	<Field Label="State" For="StatusFilter">
+		<select id="StatusFilter" class="rz-textbox" @onchange="SelectStatusAsync">
+			<option value="">All</option>
+			@foreach (var value in Enum.GetValues<CatalogStatus>())
+			{
+				<option value="@value" selected="@(value == Status)">@value</option>
+			}
+		</select>
+	</Field>
+	<RadzenButton ButtonType="ButtonType.Submit" Text="Search" Icon="search" ButtonStyle="ButtonStyle.Light" />
+</form>

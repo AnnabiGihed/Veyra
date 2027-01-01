@@ -12,6 +12,10 @@
 	<main class="vy-main">
 		@Body
 	</main>
+	@if (isMoreOpen)
+	{
+		<div class="vy-more-scrim" aria-hidden="true" @onclick="Close"></div>
+	}
 	<nav class="vy-nav" aria-label="@Words["Nav.Label"]">
 		@if (isMoreOpen)
 		{
@@ -30,7 +34,7 @@
 			@if (More.Any())
 			{
 				<button type="button" class="vy-bar-item vy-more-toggle" aria-expanded="@(isMoreOpen ? "true" : "false")" aria-controls="vy-more-panel" aria-current="@(More.Any(IsCurrent) ? "true" : null)" @onclick="Toggle">
-					<RadzenIcon Icon="more_horiz" aria-hidden="true" /><span>@Words["Nav.More"]</span>
+					<RadzenIcon Icon="grid_view" aria-hidden="true" /><span>@Words["Nav.More"]</span>
 				</button>
 			}
 		</div>

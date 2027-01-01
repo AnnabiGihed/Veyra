@@ -64,8 +64,9 @@
   shared server, with a database dump before each migration and a return to
   the previous release when a health check fails.
 - Build the signed Android app from `main` and publish it as a GitHub release
-  after the server runs the same commit. Releases stay drafts until
-  `VEYRA_RELEASE_CHANNEL` is `public`.
+  after the server runs the same commit. `VEYRA_RELEASE_CHANNEL` decides
+  whether the release is a draft, a visible pre-release (`preview`) or the
+  latest release (`public`).
 - Back up the database, encrypted, to storage outside the server.
 - Publish the generated API contract at `docs/api/openapi.json`. A test fails
   when it differs from the served contract.
@@ -82,9 +83,27 @@
 - Delete your account without the app at `/account-deletion` in the admin web.
   You prove your Google account and confirm. The page is available in English,
   French and Dutch.
+- Follow the light or dark setting of the phone in the Android app.
 - Report liveness at `/health/live` and readiness at `/health/ready` in the API
   and the admin web. API readiness includes a query to the database.
 - Start PostgreSQL through the Aspire AppHost. Local startup now needs Docker.
+
+### Changed
+
+- Redesign every screen of the Android app, with the day at a glance on Today,
+  choices as chips, and forms that stay closed until you need them.
+- Enter your work hours once in the Android app. They count for every work
+  day, and you change only the days that differ. Saving them shows the plan
+  they lead to, and no alarm changes before you confirm it.
+- Redesign the admin web and its public pages, with grouped navigation, counts
+  of the catalogue, shops, products and quarantined prices on the overview, and
+  a coloured label for each state.
+
+### Fixed
+
+- Follow your first choice when you delete and cancel on the account deletion
+  page at almost the same moment. The page could say "cancelled" although the
+  account was deleted.
 
 ### Security
 

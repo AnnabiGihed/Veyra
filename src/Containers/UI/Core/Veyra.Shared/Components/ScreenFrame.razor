@@ -1,5 +1,17 @@
 <section class="vy-screen" aria-busy="@(Model.State == ScreenState.Loading)">
-	<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H1">@Title</RadzenText>
+	<header class="vy-header">
+		@if (Parent is not null)
+		{
+			<a class="vy-back" href="@Parent" aria-label="@Words["Common.Back"]"><RadzenIcon Icon="arrow_back" aria-hidden="true" /></a>
+		}
+		<div class="vy-header-text">
+			<h1>@Title</h1>
+			@if (Subtitle is not null)
+			{
+				<p class="vy-subtitle">@Subtitle</p>
+			}
+		</div>
+	</header>
 	@if (Model.IsDemo)
 	{
 		<RadzenAlert AlertStyle="AlertStyle.Info" Shade="Shade.Lighter" AllowClose="false">@Words["Demo.Banner"]</RadzenAlert>
@@ -10,24 +22,26 @@
 	}
 	@if (Model.Message is not null && Model.State != ScreenState.Failed)
 	{
-		<div role="@(Model.IsProblem ? "alert" : "status")">
+		<div class="vy-message @(Model.IsProblem ? null : "vy-message-success")" role="@(Model.IsProblem ? "alert" : "status")">
 			<RadzenAlert AlertStyle="@(Model.IsProblem ? AlertStyle.Danger : AlertStyle.Success)" Shade="Shade.Lighter" AllowClose="false">@Model.Message</RadzenAlert>
 		</div>
 	}
 	@switch (Model.State)
 	{
 		case ScreenState.Loading:
-			<p role="status">@Words["Common.Loading"]</p>
+			<p role="status" class="vy-visually-hidden">@Words["Common.Loading"]</p>
+			<div class="vy-skeleton"></div>
+			<div class="vy-skeleton"></div>
 			break;
 		case ScreenState.FeatureOff:
-			<p>@Words["Common.FeatureOff"]</p>
-			<RadzenLink Path="settings" Text="@Words["Nav.Settings"]" />
+			<p class="vy-empty">@Words["Common.FeatureOff"]</p>
+			<a class="vy-link" href="settings"><span>@Words["Nav.Settings"]</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
 			break;
 		case ScreenState.Failed:
 			<div role="alert">
 				<RadzenAlert AlertStyle="AlertStyle.Danger" Shade="Shade.Lighter" AllowClose="false">@Model.Message</RadzenAlert>
 			</div>
-			<RadzenButton Text="@Words["Common.Retry"]" Click="ReloadAsync" />
+			<RadzenButton class="vy-wide" Text="@Words["Common.Retry"]" Icon="refresh" Click="ReloadAsync" />
 			@if (ShowsContentOnFailure)
 			{
 				@ChildContent

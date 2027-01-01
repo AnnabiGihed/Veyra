@@ -12,6 +12,12 @@ The API owns plans, policy and durable records.
 
 - A bar at the bottom opens Today, Sleep, Meals and Shopping. "More" opens the
   other sections.
+- Work hours are entered once and count for every work day. A day with other
+  hours is an exception that the user sets on that day. It keeps its own hours
+  when the usual ones change, until the user returns it to them. The server
+  stores only the hours of each day. When the app opens the saved week again,
+  the hours that most work days share are the usual ones.
+- The app follows the light or dark setting of the phone.
 - Fields for personal values, such as weight and sleep, start empty. The app
   does not save them empty, so a suggested number never becomes a record.
 - Numbers accept a comma or a dot.

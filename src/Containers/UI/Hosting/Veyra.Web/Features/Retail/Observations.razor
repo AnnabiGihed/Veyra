@@ -2,13 +2,17 @@
 @page "/observations"
 @inherits ListPageBase<ObservationView>
 
-<PageTitle>Price observations</PageTitle>
-<h1>Price observations</h1>
+<PageHeader Title="Price observations" Description="Every price Veyra knows. Check the ones in quarantine before they count.">
+	@if (Form is null)
+	{
+		<RadzenButton Text="Add verified price" Icon="add" Click="CreateAsync" />
+	}
+</PageHeader>
 <ErrorAlert Error="Error" />
 
 @if (Form is null)
 {
-	<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End" Wrap="FlexWrap.Wrap" class="rz-mb-3">
+	<div class="toolbar">
 		<Field Label="State" For="StatusFilter">
 			<select id="StatusFilter" class="rz-textbox" @onchange="SelectStatus">
 				<option value="">All</option>
@@ -18,10 +22,7 @@
 				}
 			</select>
 		</Field>
-		<div class="rz-mb-3">
-			<RadzenButton Text="Add verified price" Icon="add" Click="CreateAsync" />
-		</div>
-	</RadzenStack>
+	</div>
 	<RadzenDataGrid @key="ListVersion" TItem="ObservationView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No observations match.">
 		<Columns>
 			<RadzenDataGridColumn TItem="ObservationView" Property="Barcode" Title="Barcode" CssClass="whole" />
@@ -33,13 +34,13 @@
 			</RadzenDataGridColumn>
 			<RadzenDataGridColumn TItem="ObservationView" Property="Source" Title="Source" />
 			<RadzenDataGridColumn TItem="ObservationView" Title="State">
-				<Template Context="row">@row.Status @row.QuarantineReason</Template>
+				<Template Context="row"><StatusTag Text="@row.Status.ToString()" Tone="StatusTag.ToneOf(row.Status)" /> @row.QuarantineReason</Template>
 			</RadzenDataGridColumn>
 			<RadzenDataGridColumn TItem="ObservationView" Title="Actions">
 				<Template Context="row">
 					@if (row.Status != ObservationStatus.Replaced)
 					{
-						<RadzenButton Text="Replace" Size="ButtonSize.Small" Click="() => ReplaceAsync(row)" aria-label="@($"Replace price of {row.Barcode}")" />
+						<RadzenButton Text="Replace" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="() => ReplaceAsync(row)" aria-label="@($"Replace price of {row.Barcode}")" />
 					}
 				</Template>
 			</RadzenDataGridColumn>

@@ -1,0 +1,14 @@
+<section class="vy-panel @ToneStyle.ClassOf(Tone) @Class">
+	<div class="vy-panel-head">
+		@if (Icon is not null)
+		{
+			<span class="vy-badge"><RadzenIcon Icon="@Icon" aria-hidden="true" /></span>
+		}
+		<h2>@Title</h2>
+		@if (Path is not null)
+		{
+			<a class="vy-link" href="@Path"><span>@LinkText</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
+		}
+	</div>
+	@ChildContent
+</section>

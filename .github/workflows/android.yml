@@ -3,12 +3,12 @@ name: Android APK
 # Builds the .NET MAUI app and publishes it on the Releases page.
 #   build    the Release APK. Runs of main sign it with the release key; every other run uses the debug key, because it can
 #            execute changed build code and must not touch the release key. Guards stop an APK that phones would refuse: a
-#            version code that is not higher, or another signing certificate, than the latest release.
+#            version code that is not higher, or another signing certificate, than the highest published release.
 #   release  only on a push to main, and only after the server runs the same commit, so that a new app never meets an old
 #            server. When the deploy was refused, re-run the deploy job of backend.yml first, then the release job.
-# The repository variable VEYRA_RELEASE_CHANNEL chooses the channel (ADR-0019): anything but `public` creates a draft
-# release, which only maintainers see; `public` publishes, and only after the job "Public release checks" of
-# backend.yml succeeded for the same commit.
+# The repository variable VEYRA_RELEASE_CHANNEL chooses the channel (ADR-0019): `preview` publishes a pre-release, which
+# everyone can download; `public` publishes the latest release, and only after the job "Public release checks" of
+# backend.yml succeeded for the same commit; anything else creates a draft release, which only maintainers see.
 # Anyone signed in to GitHub can download the artifacts of a public repository, so the APK with the release key travels
 # between the two jobs encrypted with the secret APK_ARTIFACT_PASSPHRASE.
 # The version code is the run number. Keep the name of this file: a renamed workflow counts from 1 again.
@@ -130,13 +130,13 @@ jobs:
       - name: Test the release guards
         run: python3 -m unittest discover -s tools/ci/tests -v
 
-      - name: Guard the version (higher than the latest release)
+      - name: Guard the version (higher than the highest published release)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: bash tools/ci/version-guard.sh "$RUNNER_TEMP/apk/Veyra.apk"
 
-      - name: Guard the signing certificate (same as the latest release)
+      - name: Guard the signing certificate (same as the highest published release)
         if: env.SIGN_RELEASE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -216,10 +216,10 @@ jobs:
             echo
             echo "Commit: ${COMMIT}"
           } > notes.md
-          if [ "$RELEASE_CHANNEL" = "public" ]; then
-            visibility=--latest
-          else
-            visibility=--draft
-          fi
+          case "$RELEASE_CHANNEL" in
+            public) visibility=--latest ;;
+            preview) visibility=--prerelease ;;
+            *) visibility=--draft ;;
+          esac
           gh release create "$tag" apk/Veyra.apk \
             --target "$COMMIT" --title "Veyra $tag" --notes-file notes.md "$visibility"

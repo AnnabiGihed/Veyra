@@ -1,0 +1,10 @@
+<div class="vy-ring @(IsLarge ? "vy-ring-large" : null)">
+	<svg viewBox="0 0 36 36" aria-hidden="true">
+		<circle class="vy-ring-track" cx="18" cy="18" r="15.9155" />
+		@if (Percentage > 0)
+		{
+			<circle class="vy-ring-value" cx="18" cy="18" r="15.9155" stroke-dasharray="@Dash" />
+		}
+	</svg>
+	<div class="vy-ring-text">@ChildContent</div>
+</div>

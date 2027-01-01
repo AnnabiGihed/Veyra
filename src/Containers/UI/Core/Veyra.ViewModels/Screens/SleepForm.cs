@@ -5,8 +5,9 @@ using Veyra.ViewModels.Api.Contracts;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Holds the editable sleep profile. A new one proposes only planning margins; the person's own facts, such
-///              as work hours and the length of the commute, start empty.
+/// Purpose     : Holds the editable sleep profile. The usual work hours are entered once and count for every work day that
+///              has no hours of its own. A new profile proposes only planning margins; the person's own facts, such as
+///              work hours and the length of the commute, start empty.
 /// </summary>
 public sealed class SleepForm
 {
@@ -37,6 +38,21 @@ public sealed class SleepForm
 	/// Gets the seven weekdays, Monday first.
 	/// </summary>
 	public IReadOnlyList<WorkDayForm> Days { get; private set; } = [];
+
+	/// <summary>
+	/// Gets or sets where the person usually works.
+	/// </summary>
+	public WorkLocation UsualLocation { get; set; } = WorkLocation.OnSite;
+
+	/// <summary>
+	/// Gets or sets when work usually starts.
+	/// </summary>
+	public TimeOnly? UsualStart { get; set; }
+
+	/// <summary>
+	/// Gets or sets when work usually ends.
+	/// </summary>
+	public TimeOnly? UsualEnd { get; set; }
 
 	/// <summary>
 	/// Gets or sets how the person commutes.
@@ -109,20 +125,19 @@ public sealed class SleepForm
 	/// Fills the form from the saved profile, or with defaults.
 	/// </summary>
 	/// <param name="profile">The saved profile, or null.</param>
+	/// <param name="earlier">The form this one replaces, or null. Its usual hours stay the usual ones while a saved day has them.</param>
 	/// <returns>A form filled with the profile, or with usual values when there is none.</returns>
-	public static SleepForm From(SleepProfileView? profile)
+	public static SleepForm From(SleepProfileView? profile, SleepForm? earlier = null)
 	{
-		var form = new SleepForm
-		{
-			Days = Enumerable.Range(1, 7).Select(offset => Weekday((DayOfWeek)(offset % 7), profile)).ToList(),
-		};
 		if (profile is null)
 		{
-			return form;
+			return new SleepForm { Days = Week().Select(day => new WorkDayForm { Day = day, IsWorked = IsUsualWorkDay(day) }).ToList() };
 		}
 
+		var form = new SleepForm();
 		var saved = profile.Settings;
 		form.Version = profile.Version;
+		form.FillWorkWeek(saved.Days, earlier);
 		form.CommuteMode = saved.CommuteMode;
 		form.CommuteMinutes = saved.CommuteMinutes;
 		form.ArrivalBufferMinutes = saved.ArrivalBufferMinutes;
@@ -145,7 +160,44 @@ public sealed class SleepForm
 	/// </summary>
 	/// <returns><see langword="true"/> when nothing the person has to tell is missing.</returns>
 	public bool IsComplete() =>
-		CommuteMinutes is not null && Days.All(day => day.Location == WorkLocation.None || (day.Start is not null && day.End is not null));
+		CommuteMinutes is not null && Days.Select(HoursOf).All(hours => hours.Location == WorkLocation.None || hours is { Start: not null, End: not null });
+
+	/// <summary>
+	/// Gets the hours that count for a weekday.
+	/// </summary>
+	/// <param name="day">A day of this form.</param>
+	/// <returns>The day's own hours, the usual hours, or <see cref="WorkLocation.None"/> without times when it is not worked.</returns>
+	public WorkHours HoursOf(WorkDayForm day)
+	{
+		ArgumentNullException.ThrowIfNull(day);
+		if (!day.IsWorked)
+		{
+			return new WorkHours(day.Day, WorkLocation.None, null, null);
+		}
+
+		return day.HasOwnHours
+			? new WorkHours(day.Day, day.Location, day.Start, day.End)
+			: new WorkHours(day.Day, UsualLocation, UsualStart, UsualEnd);
+	}
+
+	/// <summary>
+	/// Chooses the days that are worked; a day that is added follows the usual hours.
+	/// </summary>
+	/// <param name="days">Every worked day.</param>
+	public void SetWorkedDays(IEnumerable<DayOfWeek> days)
+	{
+		ArgumentNullException.ThrowIfNull(days);
+		var worked = days.ToHashSet();
+		foreach (var day in Days)
+		{
+			if (!worked.Contains(day.Day))
+			{
+				day.UseUsualHours();
+			}
+
+			day.IsWorked = worked.Contains(day.Day);
+		}
+	}
 
 	/// <summary>
 	/// Creates the request that saves the form.
@@ -154,11 +206,7 @@ public sealed class SleepForm
 	/// <exception cref="InvalidOperationException">The form is not complete.</exception>
 	public SaveSleepProfileRequest ToRequest() => new(
 		Version,
-		Days.Select(day => new WorkDayRequest(
-			day.Day,
-			day.Location,
-			day.Location == WorkLocation.None ? null : day.Start,
-			day.Location == WorkLocation.None ? null : day.End)).ToList(),
+		Days.Select(HoursOf).Select(hours => new WorkDayRequest(hours.Day, hours.Location, hours.Start, hours.End)).ToList(),
 		CommuteMode,
 		CommuteMinutes ?? throw new InvalidOperationException("The commute was not filled in."),
 		ArrivalBufferMinutes,
@@ -175,23 +223,46 @@ public sealed class SleepForm
 
 	#region Private Helpers
 	/// <summary>
-	/// Builds the form of one weekday.
+	/// Lists the weekdays from Monday.
 	/// </summary>
-	/// <param name="day">The day of the week.</param>
-	/// <param name="profile">The saved profile, or <see langword="null"/>.</param>
-	/// <returns>The work day as saved, or a day without work when the profile has none.</returns>
-	private static WorkDayForm Weekday(DayOfWeek day, SleepProfileView? profile)
+	/// <returns>The seven weekdays.</returns>
+	private static IEnumerable<DayOfWeek> Week() => Enum.GetValues<DayOfWeek>().OrderBy(day => day == DayOfWeek.Sunday);
+
+	/// <summary>
+	/// Tells whether a new profile proposes to work on a day.
+	/// </summary>
+	/// <param name="day">The weekday.</param>
+	/// <returns><see langword="true"/> from Monday to Friday.</returns>
+	private static bool IsUsualWorkDay(DayOfWeek day) => day is not (DayOfWeek.Saturday or DayOfWeek.Sunday);
+
+	/// <summary>
+	/// Reads the saved week back as usual hours and exceptions. The server stores only the hours of each day, so the hours the
+	/// person entered as usual are kept where known, and otherwise the hours most days share are the usual ones. Hours with a
+	/// location this version does not know stay an exception, so that they never spread to another day.
+	/// </summary>
+	/// <param name="saved">The saved weekdays; a missing one is not worked.</param>
+	/// <param name="earlier">The form with the usual hours the person entered, or null.</param>
+	private void FillWorkWeek(IReadOnlyList<WorkHours> saved, SleepForm? earlier)
 	{
-		var saved = profile?.Settings.Days.FirstOrDefault(item => item.Day == day);
-		if (profile is not null)
+		var worked = saved.Where(hours => hours.Location != WorkLocation.None).ToDictionary(hours => hours.Day);
+		var usual = Week().Where(worked.ContainsKey).Select(day => worked[day])
+			.Where(hours => Enum.IsDefined(hours.Location))
+			.GroupBy(hours => (hours.Location, hours.Start, hours.End))
+			.OrderByDescending(group => earlier is not null && group.Key == (earlier.UsualLocation, earlier.UsualStart, earlier.UsualEnd))
+			.ThenByDescending(group => group.Count())
+			.FirstOrDefault();
+		if (usual is not null)
 		{
-			return new WorkDayForm { Day = day, Location = saved?.Location ?? WorkLocation.None, Start = saved?.Start, End = saved?.End };
+			(UsualLocation, UsualStart, UsualEnd) = usual.Key;
 		}
 
-		var isWeekend = day is DayOfWeek.Saturday or DayOfWeek.Sunday;
-		return isWeekend
-			? new WorkDayForm { Day = day }
-			: new WorkDayForm { Day = day, Location = WorkLocation.OnSite };
+		var days = Week().Select(day => new WorkDayForm { Day = day, IsWorked = worked.ContainsKey(day) }).ToList();
+		foreach (var day in days.Where(day => day.IsWorked && HoursOf(day) != worked[day.Day]))
+		{
+			day.UseOwnHours(worked[day.Day]);
+		}
+
+		Days = days;
 	}
 	#endregion
 }

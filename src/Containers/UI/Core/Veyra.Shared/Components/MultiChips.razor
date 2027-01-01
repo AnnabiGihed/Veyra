@@ -1,0 +1,14 @@
+@typeparam TValue
+
+<fieldset class="vy-choice @Class" disabled="@IsDisabled">
+	<legend>@Label</legend>
+	<div class="vy-chips @ChipsClass">
+		@foreach (var choice in Choices)
+		{
+			<label class="vy-chip" @key="choice.Value">
+				<input type="checkbox" checked="@Values.Contains(choice.Value)" aria-label="@Spoken?.Invoke(choice.Value)" @onchange="change => ChangeAsync(choice.Value, change.Value is true)" />
+				<span>@choice.Text</span>
+			</label>
+		}
+	</div>
+</fieldset>

@@ -1,49 +1,68 @@
 @page "/food/recipes"
 @inherits ScreenBase<OwnRecipesViewModel>
 
-<ScreenFrame Model="Model" Title="@T("Recipes.Title")" EmptyText="@T("Recipes.Empty")" AlwaysShowContent="true">
-	<label class="vy-field">@T("Recipes.Meal")<RadzenDropDown @bind-Value="Model.Meal" Data="Choices<MealKind>()" TextProperty="Text" ValueProperty="Value" /></label>
-	@foreach (var recipe in Model.Recipes)
+<ScreenFrame Model="Model" Title="@T("Recipes.Title")" Parent="food" EmptyText="@T("Recipes.Empty")" AlwaysShowContent="true">
+	@if (Model.Recipes.Count > 0)
 	{
-		<div class="vy-row" @key="recipe.Id">
-			<span>@Model.NameOf(recipe)</span>
-			<RadzenButton class="vy-log" Text="@T("Recipes.Log")" Disabled="Model.IsDemo" Click="() => Model.LogServingAsync(recipe, Cancel)" />
-			<RadzenButton class="vy-edit" Text="@T("Common.Edit")" ButtonStyle="ButtonStyle.Light" Click="() => Model.EditAsync(recipe, Cancel)" />
-			<RadzenButton Text="@T("Common.Remove")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(recipe.Id, Cancel)" />
-		</div>
+		<section class="vy-panel vy-tone-meals">
+			<ChoiceChips Label="@T("Recipes.Meal")" @bind-Value="Model.Meal" Choices="Choices<MealKind>()" />
+			<div class="vy-list">
+				@foreach (var recipe in Model.Recipes)
+				{
+					<div class="vy-item" @key="recipe.Id">
+						<span class="vy-item-text"><strong>@Model.NameOf(recipe)</strong></span>
+						<RadzenButton class="vy-log" Text="@T("Recipes.Log")" aria-label="@($"{T("Recipes.Log")}: {Model.NameOf(recipe)}")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsDemo" Click="() => Model.LogServingAsync(recipe, Cancel)" />
+						<div class="vy-icons">
+							<RadzenButton class="vy-edit vy-quiet" Icon="edit" aria-label="@F("Common.EditNamed", Model.NameOf(recipe))" ButtonStyle="ButtonStyle.Light" Click="() => Model.EditAsync(recipe, Cancel)" />
+							<RadzenButton class="vy-quiet" Icon="delete" aria-label="@F("Common.RemoveNamed", Model.NameOf(recipe))" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(recipe.Id, Cancel)" />
+						</div>
+					</div>
+				}
+			</div>
+		</section>
 	}
-	<fieldset>
-		<legend>@T(Model.Form.Id is null ? "Recipes.Add" : "Recipes.Change")</legend>
+	<Fold Title="@T(Model.Form.Id is null ? "Recipes.Add" : "Recipes.Change")" Icon="add_circle" Edited="@(Model.Form.Id is null ? null : Model.Form)" IsOpen="Model.Recipes.Count == 0">
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-recipe-name" @bind="Model.Form.Name" /></label>
-		<label class="vy-field">@T("Recipes.Cuisine")<RadzenDropDown Disabled="IsUnknown(Model.Form.Cuisine)" @bind-Value="Model.Form.Cuisine" Data="Choices<Cuisine>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<div class="vy-pair">
+			<NumberField Label="@T("Recipes.Servings")" @bind-Value="Model.Form.Servings" class="vy-recipe-servings" />
+			<label class="vy-field">@T("Recipes.Cuisine")<RadzenDropDown Disabled="IsUnknown(Model.Form.Cuisine)" @bind-Value="Model.Form.Cuisine" Data="Choices<Cuisine>()" TextProperty="Text" ValueProperty="Value" /></label>
+		</div>
 		<UpdateNotice When="IsUnknown(Model.Form.Cuisine)" />
-		<NumberField Label="@T("Recipes.Servings")" @bind-Value="Model.Form.Servings" class="vy-recipe-servings" />
-		<label class="vy-field">@T("Recipes.MealKinds")<RadzenDropDown Disabled="HasUnknown(Model.Form.MealKinds)" Multiple="true" @bind-Value="Model.Form.MealKinds" Data="Choices<MealKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<MultiChips Label="@T("Recipes.MealKinds")" IsDisabled="HasUnknown(Model.Form.MealKinds)" @bind-Values="Model.Form.MealKinds" Choices="Choices<MealKind>()" />
 		<UpdateNotice When="HasUnknown(Model.Form.MealKinds)" />
 		@foreach (var line in Model.Form.Lines)
 		{
-			<div class="vy-row">
+			<div class="vy-line-actions">
 				<NumberField Label="@($"{line.Name} ({N(line.Unit)})")" @bind-Value="line.Quantity" class="vy-ingredient-quantity" />
-				<RadzenButton Text="@T("Common.Remove")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveLine(line)" />
+				<RadzenButton class="vy-quiet" Icon="delete" aria-label="@F("Common.RemoveNamed", line.Name)" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveLine(line)" />
 			</div>
 		}
-		<label class="vy-field">@T("Recipes.Ingredient")<input type="search" maxlength="100" class="vy-ingredient" @bind="Model.Term" /></label>
-		<RadzenButton class="vy-find" Text="@T("Food.Search")" Click="() => Model.SearchAsync(Cancel)" />
-		@foreach (var found in Model.Found)
+		<div class="vy-line-actions">
+			<label class="vy-field">@T("Recipes.Ingredient")<input type="search" maxlength="100" class="vy-ingredient" @bind="Model.Term" /></label>
+			<RadzenButton class="vy-find" Icon="search" aria-label="@T("Food.Search")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SearchAsync(Cancel)" />
+		</div>
+		@if (Model.Found.Count > 0)
 		{
-			<RadzenButton class="vy-found" @key="found.Id" Text="@found.Name" ButtonStyle="ButtonStyle.Light" Click="() => Model.AddLine(found)" />
+			<div class="vy-actions">
+				@foreach (var found in Model.Found)
+				{
+					<RadzenButton class="vy-found" @key="found.Id" Text="@found.Name" Icon="add" ButtonStyle="ButtonStyle.Light" Click="() => Model.AddLine(found)" />
+				}
+			</div>
 		}
 		<label class="vy-field">@T("Recipes.Steps")<textarea rows="5" @bind="Model.Form.Steps"></textarea></label>
-		<NumberField Label="@T("Recipes.Prep")" @bind-Value="Model.Form.PrepMinutes" class="vy-prep" />
-		<NumberField Label="@T("Recipes.Active")" @bind-Value="Model.Form.ActiveCookMinutes" class="vy-active" />
-		<NumberField Label="@T("Recipes.Passive")" @bind-Value="Model.Form.PassiveCookMinutes" class="vy-passive" />
-		<NumberField Label="@T("Recipes.Cleaning")" @bind-Value="Model.Form.CleaningMinutes" class="vy-cleaning" />
-		<label class="vy-field">@T("Recipes.Equipment")<RadzenDropDown Disabled="HasUnknown(Model.Form.Equipment)" Multiple="true" @bind-Value="Model.Form.Equipment" Data="Choices<Equipment>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<div class="vy-pair">
+			<NumberField Label="@T("Recipes.Prep")" @bind-Value="Model.Form.PrepMinutes" class="vy-prep" />
+			<NumberField Label="@T("Recipes.Active")" @bind-Value="Model.Form.ActiveCookMinutes" class="vy-active" />
+			<NumberField Label="@T("Recipes.Passive")" @bind-Value="Model.Form.PassiveCookMinutes" class="vy-passive" />
+			<NumberField Label="@T("Recipes.Cleaning")" @bind-Value="Model.Form.CleaningMinutes" class="vy-cleaning" />
+		</div>
+		<MultiChips Label="@T("Recipes.Equipment")" IsDisabled="HasUnknown(Model.Form.Equipment)" @bind-Values="Model.Form.Equipment" Choices="Choices<Equipment>()" />
 		<UpdateNotice When="HasUnknown(Model.Form.Equipment)" />
-		<RadzenButton class="vy-save-recipe" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
+		<RadzenButton class="vy-save-recipe vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
 		@if (Model.Form.Id is not null)
 		{
-			<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.StartNew" />
+			<RadzenButton class="vy-wide" Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.StartNew" />
 		}
-	</fieldset>
+	</Fold>
 </ScreenFrame>
