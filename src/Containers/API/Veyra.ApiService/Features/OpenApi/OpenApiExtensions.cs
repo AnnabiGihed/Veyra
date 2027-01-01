@@ -41,6 +41,7 @@ public static class OpenApiExtensions
 
 				// The address depends on where the document is generated, so the committed contract names none.
 				document.Servers = [];
+				document.Paths = SortByAddress(document.Paths);
 				document.Components ??= new OpenApiComponents();
 				document.AddComponent(BearerScheme, new OpenApiSecurityScheme
 				{
@@ -57,6 +58,23 @@ public static class OpenApiExtensions
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Sorts the paths by character code. The framework sorts them by the culture of the machine, which would make the
+	/// committed contract differ between machines.
+	/// </summary>
+	/// <param name="paths">The paths in the order of the framework.</param>
+	/// <returns>The same paths, sorted.</returns>
+	private static OpenApiPaths SortByAddress(OpenApiPaths paths)
+	{
+		var sorted = new OpenApiPaths();
+		foreach (var (address, item) in paths.OrderBy(path => path.Key, StringComparer.Ordinal))
+		{
+			sorted.Add(address, item);
+		}
+
+		return sorted;
+	}
+
 	/// <summary>
 	/// Marks an operation as private unless it allows anonymous access.
 	/// </summary>
