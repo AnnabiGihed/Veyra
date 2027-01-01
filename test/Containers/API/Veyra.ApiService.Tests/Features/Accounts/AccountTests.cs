@@ -40,6 +40,37 @@ public sealed class AccountTests(PostgresServer server)
 	}
 	#endregion
 
+	#region Name Tests
+	/// <summary>
+	/// Verifies that a name is stored, exported and removed again with an empty text.
+	/// </summary>
+	/// <returns>A task that completes when the test finished.</returns>
+	[Fact]
+	public async Task ChangeName_SetThenEmptied_IsStoredExportedAndRemoved()
+	{
+		using var client = await server.Api.CreateSignedInClientAsync();
+		await client.SendAsync<AccountProfile>(HttpMethod.Put, "account/name", new { name = " Kim " });
+
+		Assert.Equal("Kim", (await client.GetAsync<AccountProfile>("account")).Name);
+		var export = await client.GetAsync<JsonElement>("account/export");
+		Assert.Equal("Kim", export.GetProperty("sections").GetProperty("account").GetProperty("account").GetProperty("name").GetString());
+
+		await client.SendAsync<AccountProfile>(HttpMethod.Put, "account/name", new { name = "" });
+		Assert.Null((await client.GetAsync<AccountProfile>("account")).Name);
+	}
+
+	/// <summary>
+	/// Verifies that a name over the limit is refused.
+	/// </summary>
+	/// <returns>A task that completes when the test finished.</returns>
+	[Fact]
+	public async Task ChangeName_TooLong_Returns400()
+	{
+		using var client = await server.Api.CreateSignedInClientAsync();
+		await client.AssertFailsAsync(HttpStatusCode.BadRequest, "Account.Name.Invalid", HttpMethod.Put, "account/name", new { name = new string('a', 61) });
+	}
+	#endregion
+
 	#region Export Tests
 	/// <summary>
 	/// Verifies that the export has the account section and no token hash.

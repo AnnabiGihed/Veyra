@@ -98,9 +98,20 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 	public bool HasSearchFailed { get; private set; }
 
 	/// <summary>
-	/// Gets a value indicating whether the phone is being asked for its position.
+	/// Gets a value indicating whether shops nearby are being looked for.
 	/// </summary>
 	public bool IsLocating { get; private set; }
+
+	/// <summary>
+	/// Gets the words for why the last search nearby failed, or null. They are shown by the button, because a message under
+	/// the heading is out of sight there.
+	/// </summary>
+	public string? NearbyProblem { get; private set; }
+
+	/// <summary>
+	/// Gets why the phone gave the last search no position, or null. The person can solve it in the phone's settings.
+	/// </summary>
+	public LocationProblem? PositionProblem { get; private set; }
 
 	/// <summary>
 	/// Gets or sets how the person shops.
@@ -175,30 +186,24 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 		IsLocating = true;
 		Notify();
 		var reading = await location.GetCoarsePositionAsync(cancellationToken).ConfigureAwait(false);
+
+		// When the person started typing meanwhile, those suggestions count and this search is dropped.
+		if (search == lastSearch)
+		{
+			await ShowNearbyAsync(reading, search, cancellationToken).ConfigureAwait(false);
+		}
+
 		IsLocating = false;
-		if (search != lastSearch)
-		{
-			// The person started typing meanwhile, and those suggestions count now.
-			Notify();
-			return;
-		}
-
-		if (reading.Position is not { } position)
-		{
-			Say($"Shopping.Location{reading.Problem}", isProblem: true);
-			return;
-		}
-
-		var result = await ChangeAsync(Endpoints.StoresNear(position.Latitude, position.Longitude, SearchRadiusKm), cancellationToken).ConfigureAwait(false);
-		if (search == lastSearch && result.Value is { } found)
-		{
-			Show(found.Stores);
-			IsNoneNearby = found.Stores.Count == 0;
-			HasMoreStores = found.HasMore;
-		}
-
 		Notify();
 	}
+
+	/// <summary>
+	/// Opens the phone's settings where the position can be allowed or switched on.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the settings were asked to open.</returns>
+	public Task OpenLocationSettingsAsync(CancellationToken cancellationToken) =>
+		PositionProblem is { } problem ? location.OpenSettingsAsync(problem, cancellationToken) : Task.CompletedTask;
 
 	/// <summary>
 	/// Suggests shops by name, municipality or postcode while the person types, without any position. A problem is shown by
@@ -291,11 +296,46 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 	private int StartSearch()
 	{
 		IsNoneNearby = false;
+		NearbyProblem = null;
+		PositionProblem = null;
 		IsNoneMatching = false;
 		HasMoreStores = false;
 		HasSearchFailed = false;
 		IsSearching = false;
 		return ++lastSearch;
+	}
+
+	/// <summary>
+	/// Shows the shops around a position, or why there are none to show.
+	/// </summary>
+	/// <param name="reading">What the phone told.</param>
+	/// <param name="search">The number of the search, which a newer one makes void.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the answer is kept for the screen.</returns>
+	private async Task ShowNearbyAsync(LocationReading reading, int search, CancellationToken cancellationToken)
+	{
+		if (reading.Position is not { } position)
+		{
+			PositionProblem = reading.Problem;
+			NearbyProblem = Localizer[$"Shopping.Location{reading.Problem}"];
+			return;
+		}
+
+		var result = await Services.Api.SendAsync(Endpoints.StoresNear(position.Latitude, position.Longitude, SearchRadiusKm), cancellationToken).ConfigureAwait(false);
+		if (search != lastSearch)
+		{
+			return;
+		}
+
+		if (result.Error is { } error)
+		{
+			NearbyProblem = Describe(error);
+			return;
+		}
+
+		Show(result.Value?.Stores ?? []);
+		IsNoneNearby = result.Value?.Stores.Count == 0;
+		HasMoreStores = result.Value?.HasMore == true;
 	}
 
 	/// <summary>

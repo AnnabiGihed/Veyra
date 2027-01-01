@@ -22,7 +22,8 @@ Each group of records has its own PostgreSQL schema:
 - **Accounts and privacy.** Account, verified external identity, session,
   device, purpose consent, feature and notification preference, export
   request and erasure state. One external issuer and subject identify one
-  personal account. Email is display or contact data.
+  personal account. Email is display or contact data. The name is optional
+  text that the person typed, and identifies nobody.
 - **Profile and health.** Profile revision, weight entry, goal, approved
   target, check-in preference, professional recommendation, supplement or
   medication log. Keep the formula or policy revision that produced a target.

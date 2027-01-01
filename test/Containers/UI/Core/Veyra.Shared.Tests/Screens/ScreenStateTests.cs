@@ -52,6 +52,7 @@ public sealed class ScreenStateTests : AppContext
 		[typeof(Guidance)] = Sample<IReadOnlyList<GuidanceView>>([], "p.vy-empty"),
 		[typeof(Activity)] = Sample(new ActivityDayView(Date, [], [], null, null, null, null), "p.vy-empty"),
 		[typeof(Supplements)] = Sample<IReadOnlyList<SupplementView>>([], "p.vy-empty"),
+		[typeof(Profile)] = Sample(new AccountProfile(Guid.NewGuid(), AppLanguage.English, "Europe/Brussels", DateTimeOffset.UnixEpoch, 1), "button.vy-save-name"),
 		[typeof(Settings)] = Sample(new AccountProfile(Guid.NewGuid(), AppLanguage.English, "Europe/Brussels", DateTimeOffset.UnixEpoch, 1), "button.vy-export"),
 	};
 	#endregion

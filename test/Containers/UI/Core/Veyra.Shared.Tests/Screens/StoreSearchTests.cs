@@ -37,6 +37,25 @@ public sealed class StoreSearchTests : AppContext
 	}
 
 	/// <summary>
+	/// Verifies that a server failure is shown at the button, without sending the person to the phone settings.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Find_ServerFails_SaysSoWithoutPhoneSettings()
+	{
+		UseFakes();
+		Phone.Position = new CoarsePosition(50.85, 4.35);
+		var screen = Render<ShoppingPreferences>();
+		var button = await screen.WaitForElementAsync("button.vy-find-stores");
+		Api.Failure = new ApiError(500, "Http.500", "Broken.");
+
+		await button.ClickAsync(new MouseEventArgs());
+
+		await screen.WaitForElementAsync("p.vy-nearby-problem[role=alert]");
+		Assert.Empty(screen.FindAll("button.vy-location-settings"));
+	}
+
+	/// <summary>
 	/// Without a position nothing is asked and the person is told why.
 	/// </summary>
 	/// <param name="problem">Why the phone gives no position.</param>
@@ -55,9 +74,11 @@ public sealed class StoreSearchTests : AppContext
 
 		await find.ClickAsync(new MouseEventArgs());
 
-		await screen.WaitForAssertionAsync(() => Assert.Contains(expected, screen.Markup, StringComparison.Ordinal));
+		await screen.WaitForAssertionAsync(() => Assert.Contains(expected, screen.Find(".vy-stores [role=alert]").TextContent, StringComparison.Ordinal));
 		Assert.DoesNotContain(Api.Calls, call => call.Contains("retail/stores", StringComparison.Ordinal));
 		Assert.Contains("search by name, town or postcode", screen.Markup, StringComparison.Ordinal);
+		await screen.Find("button.vy-location-settings").ClickAsync(new MouseEventArgs());
+		Assert.Equal(problem, Phone.OpenedSettings);
 	}
 
 	/// <summary>

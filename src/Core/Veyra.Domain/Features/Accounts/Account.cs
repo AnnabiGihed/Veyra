@@ -6,7 +6,7 @@ using Pivot.Framework.Domain.Shared;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Owns one person's identity link, language, home time zone and signed-in devices. It enforces the refresh
+/// Purpose     : Owns one person's identity link, name, language, home time zone and signed-in devices. It enforces the refresh
 ///               token rules of ADR-0016, and every private record hangs off its identifier.
 /// </summary>
 public sealed class Account : LightweightAggregateRoot<AccountId>
@@ -21,6 +21,11 @@ public sealed class Account : LightweightAggregateRoot<AccountId>
 	/// The most devices one account keeps signed in; the oldest ends when another one signs in.
 	/// </summary>
 	public const int MaximumDevices = 5;
+
+	/// <summary>
+	/// The longest name a person can give, in characters.
+	/// </summary>
+	public const int MaximumNameLength = 60;
 	#endregion
 
 	#region Static Instances
@@ -57,6 +62,12 @@ public sealed class Account : LightweightAggregateRoot<AccountId>
 	/// Gets the subject the issuer gave the person; with <see cref="Issuer"/> it identifies one account.
 	/// </summary>
 	public string Subject { get; private set; } = string.Empty;
+
+	/// <summary>
+	/// Gets the name the person wants to be called by, or <see langword="null"/>. It is what the person typed, never taken
+	/// from Google, and it identifies nobody.
+	/// </summary>
+	public string? Name { get; private set; }
 
 	/// <summary>
 	/// Gets the language of texts the server prepares for the person.
@@ -184,6 +195,26 @@ public sealed class Account : LightweightAggregateRoot<AccountId>
 	/// </summary>
 	/// <param name="familyId">The family of the device.</param>
 	public void EndSession(Guid familyId) => RevokeFamily(familyId);
+
+	/// <summary>
+	/// Changes what the person is called.
+	/// </summary>
+	/// <param name="name">The name; spaces around it are dropped, and an empty one removes it.</param>
+	/// <returns>Success, or a validation failure with <see cref="AccountErrors.NameInvalid"/>.</returns>
+	/// <exception cref="ArgumentNullException">The name is missing.</exception>
+	public Result ChangeName(string name)
+	{
+		ArgumentNullException.ThrowIfNull(name);
+		var trimmed = name.Trim();
+		if (trimmed.Length > MaximumNameLength || trimmed.Any(char.IsControl))
+		{
+			return Result.Failure(AccountErrors.NameInvalid);
+		}
+
+		Name = trimmed.Length == 0 ? null : trimmed;
+		Version++;
+		return Result.Success();
+	}
 
 	/// <summary>
 	/// Changes the language and the home zone.

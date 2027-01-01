@@ -37,6 +37,7 @@ public sealed class AccountConfiguration : IEntityTypeConfiguration<Account>, IE
 		builder.Property(account => account.Issuer).HasMaxLength(MaximumIdentityLength);
 		builder.Property(account => account.Subject).HasMaxLength(MaximumIdentityLength);
 		builder.HasIndex(account => new { account.Issuer, account.Subject }).IsUnique();
+		builder.Property(account => account.Name).HasMaxLength(Account.MaximumNameLength);
 		builder.Property(account => account.TimeZoneId).HasMaxLength(ChangePreferencesCommandValidator.MaximumTimeZoneLength);
 		builder.Property(account => account.Version).IsConcurrencyToken();
 		builder.HasMany(account => account.Sessions).WithOne().HasForeignKey("AccountId").IsRequired().OnDelete(DeleteBehavior.Cascade);

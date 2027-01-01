@@ -6,6 +6,7 @@ using Pivot.Framework.Application.Abstractions.Messaging;
 using Veyra.ApiService.Features.Hosting;
 using Veyra.ApiService.Features.Shared;
 using Veyra.Application.Features.Accounts;
+using Veyra.Application.Features.Accounts.ChangeName;
 using Veyra.Application.Features.Accounts.ChangePreferences;
 using Veyra.Application.Features.Accounts.DeleteAccount;
 using Veyra.Application.Features.Accounts.ExportAccount;
@@ -49,6 +50,21 @@ public sealed class AccountController(ISender sender) : VeyraController(sender)
 	[ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
 	public async Task<IActionResult> ChangePreferencesAsync(ChangePreferencesRequest request, CancellationToken cancellationToken) =>
 		HandleResult(await Sender.Send(new ChangePreferencesCommand(request.Language.GetValueOrDefault(), request.TimeZoneId), cancellationToken).ConfigureAwait(false));
+
+	/// <summary>
+	/// Changes or removes the name the person is called by.
+	/// </summary>
+	/// <param name="request">The new name.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>200 with the settings.</returns>
+	[HttpPut("name")]
+	[EndpointName("changeAccountName")]
+	[EndpointSummary("Change the name of the person")]
+	[ProducesResponseType<AccountProfile>(StatusCodes.Status200OK)]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+	public async Task<IActionResult> ChangeNameAsync(ChangeNameRequest request, CancellationToken cancellationToken) =>
+		HandleResult(await Sender.Send(new ChangeNameCommand(request.Name), cancellationToken).ConfigureAwait(false));
 
 	/// <summary>
 	/// Exports everything the server stores about the account, one section per module.

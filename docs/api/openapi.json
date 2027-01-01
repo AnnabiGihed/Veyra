@@ -389,6 +389,119 @@
         ]
       }
     },
+    "/api/v1/account/name": {
+      "put": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Changes or removes the name the person is called by.",
+        "operationId": "changeAccountName",
+        "requestBody": {
+          "description": "The new name.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeNameRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeNameRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/account/preferences": {
       "put": {
         "tags": [
@@ -20628,7 +20741,8 @@
           "language",
           "timeZoneId",
           "createdAtUtc",
-          "version"
+          "version",
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -20658,6 +20772,13 @@
             ],
             "description": "The number of changes to the account, which lets a client notice a newer state.",
             "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name the person wants to be called by, or `null`."
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Carries the account settings a person sees."
@@ -21517,6 +21638,19 @@
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Holds the choices for one kind of reminder."
+      },
+      "ChangeNameRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name to be called by, at most 60 characters; an empty text removes it."
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Carries a new name for the person."
       },
       "ChangePreferencesRequest": {
         "required": [

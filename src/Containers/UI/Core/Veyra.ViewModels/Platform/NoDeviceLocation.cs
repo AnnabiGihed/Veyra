@@ -11,5 +11,8 @@ public sealed class NoDeviceLocation : IDeviceLocation
 	/// <inheritdoc />
 	public Task<LocationReading> GetCoarsePositionAsync(CancellationToken cancellationToken) =>
 		Task.FromResult(LocationReading.Without(LocationProblem.SwitchedOff));
+
+	/// <inheritdoc />
+	public Task OpenSettingsAsync(LocationProblem problem, CancellationToken cancellationToken) => Task.CompletedTask;
 	#endregion
 }

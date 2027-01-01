@@ -12,7 +12,8 @@ using Veyra.Domain.Features.Accounts;
 /// <param name="TimeZoneId">The IANA identifier of the home zone.</param>
 /// <param name="CreatedAtUtc">The instant of the first sign-in.</param>
 /// <param name="Version">The number of changes to the account, which lets a client notice a newer state.</param>
-public sealed record AccountProfile(Guid AccountId, AppLanguage Language, string TimeZoneId, DateTimeOffset CreatedAtUtc, int Version)
+/// <param name="Name">The name the person wants to be called by, or <see langword="null"/>.</param>
+public sealed record AccountProfile(Guid AccountId, AppLanguage Language, string TimeZoneId, DateTimeOffset CreatedAtUtc, int Version, string? Name)
 {
 	#region Factory Methods
 	/// <summary>
@@ -23,7 +24,7 @@ public sealed record AccountProfile(Guid AccountId, AppLanguage Language, string
 	public static AccountProfile From(Account account)
 	{
 		ArgumentNullException.ThrowIfNull(account);
-		return new AccountProfile(account.Id.Value, account.Language, account.TimeZoneId, account.CreatedAtUtc, account.Version);
+		return new AccountProfile(account.Id.Value, account.Language, account.TimeZoneId, account.CreatedAtUtc, account.Version, account.Name);
 	}
 	#endregion
 }

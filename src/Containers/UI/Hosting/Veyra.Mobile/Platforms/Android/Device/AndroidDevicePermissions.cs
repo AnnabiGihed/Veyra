@@ -44,25 +44,25 @@ public sealed class AndroidDevicePermissions : IDevicePermissions
 
 	/// <inheritdoc />
 	public Task OpenExactAlarmSettingsAsync(CancellationToken cancellationToken) => OperatingSystem.IsAndroidVersionAtLeast(31)
-		? OpenAsync(new Intent(Settings.ActionRequestScheduleExactAlarm, PackageUri()))
-		: OpenAsync(DetailsIntent());
+		? SettingsPage.OpenAsync(new Intent(Settings.ActionRequestScheduleExactAlarm, SettingsPage.AddressOfApp()))
+		: SettingsPage.OpenAsync(SettingsPage.OfApp());
 
 	/// <inheritdoc />
 	public Task OpenFullScreenSettingsAsync(CancellationToken cancellationToken) => OperatingSystem.IsAndroidVersionAtLeast(34)
-		? OpenAsync(new Intent(Settings.ActionManageAppUseFullScreenIntent, PackageUri()))
-		: OpenAsync(DetailsIntent());
+		? SettingsPage.OpenAsync(new Intent(Settings.ActionManageAppUseFullScreenIntent, SettingsPage.AddressOfApp()))
+		: SettingsPage.OpenAsync(SettingsPage.OfApp());
 
 	/// <inheritdoc />
 	public Task OpenNotificationSettingsAsync(CancellationToken cancellationToken)
 	{
 		if (!OperatingSystem.IsAndroidVersionAtLeast(26))
 		{
-			return OpenAsync(DetailsIntent());
+			return SettingsPage.OpenAsync(SettingsPage.OfApp());
 		}
 
 		var intent = new Intent(Settings.ActionAppNotificationSettings);
 		intent.PutExtra(Settings.ExtraAppPackage, Android.App.Application.Context.PackageName);
-		return OpenAsync(intent);
+		return SettingsPage.OpenAsync(intent);
 	}
 
 	/// <summary>
@@ -106,38 +106,6 @@ public sealed class AndroidDevicePermissions : IDevicePermissions
 
 		return context.GetSystemService(Context.NotificationService) is NotificationManager manager && manager.CanUseFullScreenIntent();
 	}
-
-	/// <summary>
-	/// Names this app for a settings page.
-	/// </summary>
-	/// <returns>The package address.</returns>
-	private static Android.Net.Uri? PackageUri() =>
-		Android.Net.Uri.FromParts("package", Android.App.Application.Context.PackageName, null);
-
-	/// <summary>
-	/// The general settings page of the app, for versions without a narrower one.
-	/// </summary>
-	/// <returns>The intent.</returns>
-	private static Intent DetailsIntent() => new(Settings.ActionApplicationDetailsSettings, PackageUri());
-
-	/// <summary>
-	/// Opens a settings page, from the current activity when there is one.
-	/// </summary>
-	/// <param name="intent">The page.</param>
-	/// <returns>A task that completes when the page was asked to open.</returns>
-	private static Task OpenAsync(Intent intent) => MainThread.InvokeOnMainThreadAsync(() =>
-	{
-		intent.AddFlags(ActivityFlags.NewTask);
-		try
-		{
-			Android.App.Application.Context.StartActivity(intent);
-		}
-		catch (ActivityNotFoundException)
-		{
-			// Some phones have no such page; the permission stays reported as missing.
-			Android.App.Application.Context.StartActivity(DetailsIntent().AddFlags(ActivityFlags.NewTask));
-		}
-	});
 
 	/// <summary>
 	/// Says whether an alarm would make no sound.

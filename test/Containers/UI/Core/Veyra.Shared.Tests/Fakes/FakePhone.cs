@@ -29,6 +29,18 @@ public sealed class FakePhone : IContentProtector, IGoogleSignInProvider, IAlarm
 	/// <inheritdoc />
 	public Task<LocationReading> GetCoarsePositionAsync(CancellationToken cancellationToken) =>
 		Task.FromResult(Position is { } position ? LocationReading.At(position) : LocationReading.Without(LocationProblem));
+
+	/// <summary>
+	/// Gets the problem whose settings page was opened last, or null.
+	/// </summary>
+	public LocationProblem? OpenedSettings { get; private set; }
+
+	/// <inheritdoc />
+	public Task OpenSettingsAsync(LocationProblem problem, CancellationToken cancellationToken)
+	{
+		OpenedSettings = problem;
+		return Task.CompletedTask;
+	}
 	#endregion
 
 	#region Events

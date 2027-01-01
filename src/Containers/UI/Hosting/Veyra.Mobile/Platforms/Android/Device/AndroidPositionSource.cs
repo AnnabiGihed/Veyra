@@ -5,23 +5,17 @@ using Android.Content;
 using Android.Content.PM;
 using Android.Locations;
 using Android.OS;
+using Android.Provider;
 using Veyra.ViewModels.Platform;
 
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Reads one position from Android with coarse access only, through the fused or the network provider; the GPS
-///               provider answers coarse access from Android 12 on.
+/// Purpose     : Reads one position from Android with coarse access only. It asks the fused, the network and, from Android 12
+///               on, the GPS provider together, because each of them stays silent on some phones and in some places.
 /// </summary>
 public sealed class AndroidPositionSource : IPositionSource
 {
-	#region Static Instances
-	/// <summary>
-	/// How old a known position may be to still tell which shops are around.
-	/// </summary>
-	private static readonly TimeSpan RecentLimit = TimeSpan.FromHours(2);
-	#endregion
-
 	#region IPositionSource Implementation
 	/// <inheritdoc />
 	public bool IsSwitchedOn =>
@@ -51,23 +45,13 @@ public sealed class AndroidPositionSource : IPositionSource
 			return null;
 		}
 
-		try
-		{
-			var fix = await FixAsync(context, manager, cancellationToken).ConfigureAwait(false);
-			return fix is null ? null : new CoarsePosition(fix.Latitude, fix.Longitude);
-		}
-		catch (Java.Lang.SecurityException exception)
-		{
-			throw new InvalidOperationException("Android refused to read the position.", exception);
-		}
-		catch (Java.Lang.IllegalArgumentException exception)
-		{
-			throw new InvalidOperationException("Android has no such position provider.", exception);
-		}
+		var attempts = UsableProviders(manager)
+			.Select(provider => (Func<CancellationToken, Task<CoarsePosition?>>)(token => AskAsync(context, manager, provider, token)));
+		return await FirstPosition.FindAsync(attempts, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public CoarsePosition? FindRecent()
+	public CoarsePosition? FindRecent(TimeSpan maximumAge)
 	{
 		if (Android.App.Application.Context.GetSystemService(Context.LocationService) is not LocationManager manager)
 		{
@@ -79,7 +63,7 @@ public sealed class AndroidPositionSource : IPositionSource
 			var newest = UsableProviders(manager)
 				.Select(manager.GetLastKnownLocation)
 				.OfType<Location>()
-				.Where(location => AgeOf(location) <= RecentLimit)
+				.Where(location => AgeOf(location) <= maximumAge)
 				.MinBy(AgeOf);
 			return newest is null ? null : new CoarsePosition(newest.Latitude, newest.Longitude);
 		}
@@ -88,6 +72,10 @@ public sealed class AndroidPositionSource : IPositionSource
 			throw new InvalidOperationException("Android refused to read the last position.", exception);
 		}
 	}
+
+	/// <inheritdoc />
+	public Task OpenSettingsAsync(LocationProblem problem, CancellationToken cancellationToken) =>
+		SettingsPage.OpenAsync(problem == LocationProblem.NotAllowed ? SettingsPage.OfApp() : new Intent(Settings.ActionLocationSourceSettings));
 	#endregion
 
 	#region Private Helpers
@@ -108,7 +96,7 @@ public sealed class AndroidPositionSource : IPositionSource
 		TimeSpan.FromMilliseconds(SystemClock.ElapsedRealtime()) - TimeSpan.FromMicroseconds(location.ElapsedRealtimeNanos / 1000);
 
 	/// <summary>
-	/// Lists the enabled providers that work with coarse access, the best one first.
+	/// Lists the enabled providers that work with coarse access.
 	/// </summary>
 	/// <param name="manager">The location manager.</param>
 	/// <returns>Their names; none when location is off or the phone has none.</returns>
@@ -121,26 +109,31 @@ public sealed class AndroidPositionSource : IPositionSource
 	}
 
 	/// <summary>
-	/// Asks for one fix.
+	/// Asks one provider for a position.
 	/// </summary>
 	/// <param name="context">The context.</param>
 	/// <param name="manager">The location manager.</param>
+	/// <param name="provider">The provider.</param>
 	/// <param name="cancellationToken">A token to stop waiting.</param>
-	/// <returns>The fix, or null when there is none.</returns>
-	private static async Task<Location?> FixAsync(Context context, LocationManager manager, CancellationToken cancellationToken)
+	/// <returns>The position, or null when the provider has none.</returns>
+	/// <exception cref="InvalidOperationException">Android refused, or the provider is gone.</exception>
+	private static async Task<CoarsePosition?> AskAsync(Context context, LocationManager manager, string provider, CancellationToken cancellationToken)
 	{
-		var provider = UsableProviders(manager).FirstOrDefault();
-		if (provider is null)
+		try
 		{
-			return null;
+			var fix = OperatingSystem.IsAndroidVersionAtLeast(30)
+				? await CurrentFixAsync(context, manager, provider, cancellationToken).ConfigureAwait(false)
+				: await SingleUpdateAsync(manager, provider, cancellationToken).ConfigureAwait(false);
+			return fix is null ? null : new CoarsePosition(fix.Latitude, fix.Longitude);
 		}
-
-		if (OperatingSystem.IsAndroidVersionAtLeast(30))
+		catch (Java.Lang.SecurityException exception)
 		{
-			return await CurrentFixAsync(context, manager, provider, cancellationToken).ConfigureAwait(false);
+			throw new InvalidOperationException("Android refused to read the position.", exception);
 		}
-
-		return await SingleUpdateAsync(manager, provider, cancellationToken).ConfigureAwait(false);
+		catch (Java.Lang.IllegalArgumentException exception)
+		{
+			throw new InvalidOperationException("Android has no such position provider.", exception);
+		}
 	}
 
 	/// <summary>

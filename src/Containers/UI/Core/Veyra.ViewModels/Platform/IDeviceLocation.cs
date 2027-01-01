@@ -15,5 +15,13 @@ public interface IDeviceLocation
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
 	/// <returns>The position, or why there is none.</returns>
 	Task<LocationReading> GetCoarsePositionAsync(CancellationToken cancellationToken);
+
+	/// <summary>
+	/// Opens the page of the phone where the person can solve a problem.
+	/// </summary>
+	/// <param name="problem">Why there was no position.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the page was asked to open.</returns>
+	Task OpenSettingsAsync(LocationProblem problem, CancellationToken cancellationToken);
 	#endregion
 }

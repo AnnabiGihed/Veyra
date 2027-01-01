@@ -112,6 +112,31 @@ public sealed class CoarseDeviceLocationTests
 	}
 
 	/// <summary>
+	/// Verifies that a fresh known position is used at once, because Android may give no new one within ten minutes.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task GetCoarsePositionAsync_FreshPositionKnown_UsesItWithoutReading()
+	{
+		source.Recent = new CoarsePosition(50.846732, 4.352417);
+		source.RecentAge = TimeSpan.FromMinutes(10);
+		Assert.Equal(new CoarsePosition(50.85, 4.35), (await Location.GetCoarsePositionAsync(default)).Position);
+		Assert.Equal(0, source.Reads);
+	}
+
+	/// <summary>
+	/// Verifies that a position of days ago is not taken for the current one.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task GetCoarsePositionAsync_OnlyOldPositionKnown_IsNotFound()
+	{
+		source.Recent = new CoarsePosition(50.846732, 4.352417);
+		source.RecentAge = TimeSpan.FromDays(2);
+		Assert.Equal(LocationProblem.NotFound, (await Location.GetCoarsePositionAsync(default)).Problem);
+	}
+
+	/// <summary>
 	/// Verifies that a cancellation by the caller is passed on.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
@@ -156,6 +181,11 @@ public sealed class CoarseDeviceLocationTests
 		public CoarsePosition? Recent { get; set; }
 
 		/// <summary>
+		/// Gets or sets the age of the last known position.
+		/// </summary>
+		public TimeSpan RecentAge { get; set; } = TimeSpan.FromHours(1);
+
+		/// <summary>
 		/// Gets or sets what reading throws.
 		/// </summary>
 		public Exception? Failure { get; set; }
@@ -186,7 +216,10 @@ public sealed class CoarseDeviceLocationTests
 		}
 
 		/// <inheritdoc />
-		public CoarsePosition? FindRecent() => Recent;
+		public CoarsePosition? FindRecent(TimeSpan maximumAge) => RecentAge <= maximumAge ? Recent : null;
+
+		/// <inheritdoc />
+		public Task OpenSettingsAsync(LocationProblem problem, CancellationToken cancellationToken) => Task.CompletedTask;
 		#endregion
 	}
 	#endregion

@@ -1,0 +1,17 @@
+@inherits ScreenBase<ProfileViewModel>
+
+<Panel Title="@T("Profile.You")" Icon="badge">
+	@* Loading fills the field, so it would replace a name typed before it finished. *@
+	@if (Model.State == ScreenState.Loading)
+	{
+		<p role="status">@T("Common.Loading")</p>
+	}
+	else
+	{
+		<NameField Model="Model" Cancel="Cancel" />
+	}
+	@if (Model.HasProblem)
+	{
+		<p role="alert">@Model.Message</p>
+	}
+</Panel>

@@ -4,6 +4,11 @@
 
 ### Added
 
+- Add your name and change your birth date, height and weight on the new
+  Profile screen in the side menu. The guided setup asks for your name too, and
+  Today greets you with it.
+- Set or remove the name of the person at `PUT /api/v1/account/name`. The
+  account and its export contain the name.
 - Ask how much sleep you need at `/api/v1/sleep/recommendation`. The answer
   uses your age and, when you logged enough nights, how you sleep before work
   days and free days. The app shows the reasons and the sources.
@@ -44,8 +49,11 @@
 
 ### Fixed
 
-- "Find shops near me" uses the last known position when the phone finds no new
-  one, and says what to do when the location is off or not allowed.
+- "Find shops near me" finds your position. The app asks every location source
+  of the phone at once. Before, it waited for one source that may never answer.
+- "Find shops near me" uses a recent position when the phone has one. When it
+  has none, a message under the button says why, and a button opens the phone
+  settings.
 - The time between health check-ins stops at 24 months, the longest that the
   server accepts.
 - The warning that an alarm may not wake you disappears as soon as you allow

@@ -20,6 +20,16 @@
 		</div>
 	}
 	<label class="vy-field">@T("Shopping.StoreSearch")<input type="search" class="vy-store-search" maxlength="100" autocomplete="off" disabled="@Model.IsDemo" @bind="Model.Search" @bind:event="oninput" @bind:after="() => Model.SuggestAsync(Cancel)" /><small>@T("Shopping.StoreSearchNote")</small></label>
+	<RadzenButton class="vy-find-stores vy-wide" Text="@T(Model.IsLocating ? "Shopping.Locating" : "Shopping.FindStores")" Icon="my_location" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsLocating || Model.IsBusy || Model.IsDemo" Click="() => Model.FindNearbyAsync(Cancel)" />
+	<p class="vy-note">@T("Shopping.LocationUse")</p>
+	@if (Model.NearbyProblem is { } problem)
+	{
+		<p role="alert" class="vy-nearby-problem">@problem</p>
+	}
+	@if (Model.PositionProblem is not null)
+	{
+		<RadzenButton class="vy-location-settings vy-wide" Text="@T("Shopping.LocationSettings")" Icon="settings" ButtonStyle="ButtonStyle.Light" Click="() => Model.OpenLocationSettingsAsync(Cancel)" />
+	}
 	@if (Model.IsSearching)
 	{
 		<p role="status">@T("Shopping.Searching")</p>
@@ -48,8 +58,6 @@
 			<RadzenButton class="vy-choose" Text="@T("Common.Add")" aria-label="@($"{T("Common.Add")}: {store.Details.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Choose(store.Id)" />
 		</div>
 	}
-	<RadzenButton class="vy-find-stores vy-wide" Text="@T(Model.IsLocating ? "Shopping.Locating" : "Shopping.FindStores")" Icon="my_location" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsLocating || Model.IsBusy || Model.IsDemo" Click="() => Model.FindNearbyAsync(Cancel)" />
-	<p class="vy-note">@T("Shopping.LocationUse")</p>
 </Panel>
 <Panel Title="@T("Shopping.Reminders")" Icon="notifications" Tone="Tone.Shopping">
 	<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" class="vy-evening" @bind="Model.IsEveningSummaryOn" /><span class="vy-item-text"><strong>@T("Shopping.Evening")</strong><small>@T("Shopping.EveningNote")</small></span></label>

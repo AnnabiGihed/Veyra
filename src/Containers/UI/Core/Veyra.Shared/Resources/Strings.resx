@@ -907,7 +907,7 @@
   <data name="Shopping.Locating" xml:space="preserve"><value>Looking for your position…</value></data>
   <data name="Shopping.LocationNotAllowed" xml:space="preserve"><value>Veyra may not use your location. Allow it for Veyra in the settings of your phone, or search by name, town or postcode.</value></data>
   <data name="Shopping.LocationSwitchedOff" xml:space="preserve"><value>The location of your phone, or finding it with Wi-Fi and mobile networks, is switched off. Switch it on and try again, or search by name, town or postcode.</value></data>
-  <data name="Shopping.LocationNotFound" xml:space="preserve"><value>Your phone found no position. Try again near a window or outside, or search by name, town or postcode.</value></data>
+  <data name="Shopping.LocationNotFound" xml:space="preserve"><value>Your phone found no position. Switch on location accuracy in the settings of your phone, or try again near a window. You can also search by name, town or postcode.</value></data>
   <data name="Shopping.EveningNote" xml:space="preserve"><value>A message the evening before your trip, so that you can check the list.</value></data>
   <data name="Feature.Sleep" xml:space="preserve"><value>Plans your bedtime and wake-up around work and sets the alarm.</value></data>
   <data name="Feature.Routines" xml:space="preserve"><value>Tasks you do every morning or evening, in order, with a reminder. Needs “Sleep and alarms”.</value></data>
@@ -955,4 +955,17 @@
   <data name="ReminderNote.Water" xml:space="preserve"><value>Spread over your day, when you have drunk less than planned.</value></data>
   <data name="ReminderNote.WeighIn" xml:space="preserve"><value>On Monday at 08:00, to record your weight once a week.</value></data>
   <data name="ReminderNote.CheckIn" xml:space="preserve"><value>When it is time to talk to your doctor about a check-up, or when information is missing in Veyra.</value></data>
+  <data name="Shopping.LocationSettings" xml:space="preserve"><value>Open the phone settings</value></data>
+  <data name="Nav.Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="Profile.Intro" xml:space="preserve"><value>Your name and basic information</value></data>
+  <data name="Profile.You" xml:space="preserve"><value>About you</value></data>
+  <data name="Profile.Name" xml:space="preserve"><value>Your name</value></data>
+  <data name="Profile.NameNote" xml:space="preserve"><value>Veyra greets you with it. You can leave it empty. Other users do not see it.</value></data>
+  <data name="Profile.Body" xml:space="preserve"><value>Basic information</value></data>
+  <data name="Profile.BodyNote" xml:space="preserve"><value>Veyra uses this for your daily target, your portions and your sleep advice.</value></data>
+  <data name="Profile.BodyOff" xml:space="preserve"><value>Birth date, height and weight belong to the health profile, which is switched off. Switch it on in Settings to fill them in.</value></data>
+  <data name="Profile.LanguageAndZone" xml:space="preserve"><value>Language and time zone</value></data>
+  <data name="Profile.Saved" xml:space="preserve"><value>Your profile is saved.</value></data>
+  <data name="Today.Hello" xml:space="preserve"><value>Hello, {0}</value></data>
+  <data name="Error.Account.Name.Invalid" xml:space="preserve"><value>The name is too long. Use at most 60 characters on one line.</value></data>
 </root>

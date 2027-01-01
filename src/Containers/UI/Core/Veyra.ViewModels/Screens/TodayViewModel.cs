@@ -40,6 +40,11 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 	public AlarmReport? Alarms => alarms.Latest;
 
 	/// <summary>
+	/// Gets the name to greet the person by, or null when none was given.
+	/// </summary>
+	public string? PersonName { get; private set; }
+
+	/// <summary>
 	/// Gets the current day.
 	/// </summary>
 	public TodayView? Day { get; private set; }
@@ -123,6 +128,7 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 	{
 		Zone = await HomeZoneAsync(cancellationToken).ConfigureAwait(false);
 		Day = await ReadAsync(Endpoints.Today(), cancellationToken).ConfigureAwait(false);
+		PersonName = (await ReadAsync(Endpoints.Account(), cancellationToken).ConfigureAwait(false))?.Name;
 		pendingChecks = await PendingAsync(OfflineActionKind.RoutineCheckOff, cancellationToken).ConfigureAwait(false);
 		pendingWater = await PendingAsync(OfflineActionKind.AddWater, cancellationToken).ConfigureAwait(false);
 		await LoadSetupAsync(cancellationToken).ConfigureAwait(false);
