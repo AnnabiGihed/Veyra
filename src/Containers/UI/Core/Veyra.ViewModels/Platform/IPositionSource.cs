@@ -31,10 +31,19 @@ public interface IPositionSource
 	Task<CoarsePosition?> ReadAsync(CancellationToken cancellationToken);
 
 	/// <summary>
-	/// Finds the last position another app or the system asked for, without looking for a new one.
+	/// Finds the last position this app, another app or the system asked for, without looking for a new one.
 	/// </summary>
-	/// <returns>The position, or <see langword="null"/> when there is none from the last hours.</returns>
+	/// <param name="maximumAge">How old it may be.</param>
+	/// <returns>The position, or <see langword="null"/> when there is none that young.</returns>
 	/// <exception cref="InvalidOperationException">The platform refused to read it.</exception>
-	CoarsePosition? FindRecent();
+	CoarsePosition? FindRecent(TimeSpan maximumAge);
+
+	/// <summary>
+	/// Opens the page of the phone where the person can solve a problem.
+	/// </summary>
+	/// <param name="problem">Why there was no position.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the page was asked to open.</returns>
+	Task OpenSettingsAsync(LocationProblem problem, CancellationToken cancellationToken);
 	#endregion
 }

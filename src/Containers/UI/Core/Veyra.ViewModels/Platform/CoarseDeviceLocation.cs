@@ -18,9 +18,21 @@ public sealed class CoarseDeviceLocation(IPositionSource source, TimeProvider cl
 
 	#region Static Instances
 	/// <summary>
-	/// How long a fix may take; the permission question is not counted. Indoors a first fix often takes over ten seconds.
+	/// How long a fix may take; the permission question is not counted. Android itself gives up after thirty seconds.
 	/// </summary>
-	public static readonly TimeSpan FixLimit = TimeSpan.FromSeconds(20);
+	public static readonly TimeSpan FixLimit = TimeSpan.FromSeconds(30);
+
+	/// <summary>
+	/// How old a known position may be to be used at once. Android gives an app with approximate access a new position only
+	/// about every ten minutes, so a second search within that time would otherwise wait in vain.
+	/// </summary>
+	public static readonly TimeSpan FreshAge = TimeSpan.FromMinutes(15);
+
+	/// <summary>
+	/// How old a known position may be when no new one comes. The shops found show their town, so a position that is no
+	/// longer right is seen for what it is.
+	/// </summary>
+	public static readonly TimeSpan FallbackAge = TimeSpan.FromHours(24);
 	#endregion
 
 	#region IDeviceLocation Implementation
@@ -39,7 +51,9 @@ public sealed class CoarseDeviceLocation(IPositionSource source, TimeProvider cl
 
 		try
 		{
-			var found = await FindFixAsync(cancellationToken).ConfigureAwait(false) ?? source.FindRecent();
+			var found = source.FindRecent(FreshAge)
+				?? await FindFixAsync(cancellationToken).ConfigureAwait(false)
+				?? source.FindRecent(FallbackAge);
 			return found is null
 				? LocationReading.Without(LocationProblem.NotFound)
 				: LocationReading.At(new CoarsePosition(Math.Round(found.Latitude, Decimals), Math.Round(found.Longitude, Decimals)));
@@ -49,6 +63,10 @@ public sealed class CoarseDeviceLocation(IPositionSource source, TimeProvider cl
 			return LocationReading.Without(LocationProblem.NotFound);
 		}
 	}
+
+	/// <inheritdoc />
+	public Task OpenSettingsAsync(LocationProblem problem, CancellationToken cancellationToken) =>
+		source.OpenSettingsAsync(problem, cancellationToken);
 	#endregion
 
 	#region Private Helpers

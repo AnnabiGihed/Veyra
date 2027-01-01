@@ -141,7 +141,10 @@ This path is not proven on a real phone yet. Test it first.
 
 The app reads one approximate position when the user searches for stores
 nearby, and rounds it to about 1 km. It never asks for a precise position and
-never reads one in the background. The app and the server do not store it, and
+never reads one in the background. It asks all location sources of the phone
+at once and takes the first answer within 30 seconds. A known position of at
+most 15 minutes old is used at once, and one of at most 24 hours old when no
+new one comes. The app and the server do not store it, and
 the access log of the server leaves out the request address that contains it.
 
 When Android refuses the system-exempted service, a short service rings the
