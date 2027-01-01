@@ -1,10 +1,9 @@
 # API and integration design
 
-This is the pre-implementation design. The [HTTP ADR](../adr/0005-versioned-http-and-openapi.md)
-defines the planned protocol. Once endpoints exist, the generated OpenAPI
-document is the field- and status-level reference. Use
-`docs/api/openapi.yaml` or `docs/api/openapi.json` if the generator emits
-only JSON. No service is running yet.
+This page explains the design rules. The [HTTP ADR](../adr/0005-versioned-http-and-openapi.md)
+defines the protocol. The generated [OpenAPI document](../api/openapi.json) is
+the field- and status-level reference. To update it after a change, follow
+[Develop and verify](../how-to/develop-and-verify.md#update-the-api-contract).
 
 ## Contract rules
 
@@ -31,10 +30,12 @@ only JSON. No service is running yet.
   supported client against the new API and announce retirement before
   removing supported formats.
 
-## Planned capability groups
+## Capability groups
 
 - **Session and account.** Google sign-in exchange and session controls,
   preferences and consent, account export and deletion, device registrations.
+  `/api/v1/account-deletions` deletes an account without a session, for the
+  public deletion page.
 - **Today and profile.** Screen-ready Today, profile and goal edits, weight
   history, targets, health check preferences and professional guidance.
 - **Sleep, routines and alarms.** Schedule inputs, proposal and confirmation,
@@ -44,7 +45,8 @@ only JSON. No service is running yet.
 - **Hydration, activity and supplements.** Plans, logs, approved imports,
   summaries and preferences.
 - **Shopping.** Pantry, store lookup, shopping list and item actions, trips,
-  estimates and comparable baskets.
+  estimates and comparable baskets. A store lookup takes either a position or
+  a text that is part of the name or address, and never both.
 - **Administration.** Curation, product mappings, price observations, source
   status and import recovery controls. Require explicit roles and audit
   authorized admin mutations.

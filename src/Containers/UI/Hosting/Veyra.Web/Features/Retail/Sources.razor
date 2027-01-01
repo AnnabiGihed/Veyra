@@ -1,0 +1,40 @@
+@page "/sources"
+@inherits ListPageBase<SourceView>
+
+<PageTitle>Price sources</PageTitle>
+<h1>Price sources and grants</h1>
+<ErrorAlert Error="Error" />
+
+@if (Form is null)
+{
+	<RadzenDataGrid @key="ListVersion" TItem="SourceView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No price sources.">
+		<Columns>
+			<RadzenDataGridColumn TItem="SourceView" Property="Name" Title="Source" />
+			<RadzenDataGridColumn TItem="SourceView" Property="Rights" Title="Right of use" />
+			<RadzenDataGridColumn TItem="SourceView" Title="Imports">
+				<Template Context="row">@(row.IsEnabled ? "Allowed" : "Blocked")</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="SourceView" Title="Expires on" CssClass="whole">
+				<Template Context="row">@BelgianText.Format(row.ExpiresOn)</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="SourceView" Title="Actions">
+				<Template Context="row">
+					<RadzenButton Text="Record decision" Size="ButtonSize.Small" Click="() => Edit(row)" aria-label="@($"Record decision for {row.Name}")" />
+				</Template>
+			</RadzenDataGridColumn>
+		</Columns>
+	</RadzenDataGrid>
+}
+else
+{
+	<h2>Right of use of @Form.Name</h2>
+	<RadzenTemplateForm TItem="SourceGrantForm" Data="Form" Submit="SaveAsync">
+		<Field Label="Decision" For="Rights">
+			<RadzenDropDown TValue="RightsStatus" Name="Rights" InputAttributes="@(Id("Rights"))" aria-labelledby="RightsLabel" Data="EnumChoices.For<RightsStatus>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Rights" />
+		</Field>
+		<TextField Label="Where the evidence is kept" Name="EvidenceReference" @bind-Value="Form.EvidenceReference" MaxLength="500" />
+		<TextField Label="Terms address" Name="TermsUrl" @bind-Value="Form.TermsUrl" Pattern="@Catalog.FormText.AddressPattern" PatternText="@Catalog.FormText.AddressHint" />
+		<ValueField Label="Expires on" Name="ExpiresOn" @bind-Value="Form.ExpiresOn" />
+		<FormButtons IsBusy="IsBusy" Cancel="Close" />
+	</RadzenTemplateForm>
+}

@@ -1,0 +1,772 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav.Label" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="Nav.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Nav.Bar.Sleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="Nav.More" xml:space="preserve"><value>More</value></data>
+  <data name="Today.Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Shopping.BoughtAnyway" xml:space="preserve"><value>Bought anyway: {0}</value></data>
+  <data name="Health.LastWeight" xml:space="preserve"><value>Last recorded: {0} kg on {1}.</value></data>
+  <data name="Nav.Sleep" xml:space="preserve"><value>Sleep and routines</value></data>
+  <data name="Nav.Alarms" xml:space="preserve"><value>Alarms</value></data>
+  <data name="Nav.Water" xml:space="preserve"><value>Water</value></data>
+  <data name="Nav.Meals" xml:space="preserve"><value>Meals</value></data>
+  <data name="Nav.Food" xml:space="preserve"><value>Food log</value></data>
+  <data name="Nav.Shopping" xml:space="preserve"><value>Shopping</value></data>
+  <data name="Nav.Pantry" xml:space="preserve"><value>Pantry</value></data>
+  <data name="Nav.Health" xml:space="preserve"><value>Health</value></data>
+  <data name="Nav.Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Nav.Supplements" xml:space="preserve"><value>Supplements and medicines</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Common.Loading" xml:space="preserve"><value>Loading</value></data>
+  <data name="Common.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Common.Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Common.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Common.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Common.NameMissing" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="Common.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Common.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Common.Stale" xml:space="preserve"><value>You see a saved copy. The server did not answer.</value></data>
+  <data name="Common.FeatureOff" xml:space="preserve"><value>This feature is off.</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Plan sleep, routines, meals and shopping in one place.</value></data>
+  <data name="Welcome.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Welcome.Demo" xml:space="preserve"><value>Try the demo</value></data>
+  <data name="Welcome.DemoNote" xml:space="preserve"><value>The demo uses fictional data, works offline and asks for no permission.</value></data>
+  <data name="SignIn.Title" xml:space="preserve"><value>Sign in</value></data>
+  <data name="SignIn.Google" xml:space="preserve"><value>Sign in with Google</value></data>
+  <data name="SignIn.Ended" xml:space="preserve"><value>Your session has ended. Sign in again with the same account to send what still waits.</value></data>
+  <data name="SignIn.NotConfigured" xml:space="preserve"><value>Sign-in is not configured in this version of the app.</value></data>
+  <data name="SignIn.Cancelled" xml:space="preserve"><value>Sign-in was cancelled.</value></data>
+  <data name="SignIn.Failed" xml:space="preserve"><value>Sign-in did not work. Check the connection and try again.</value></data>
+  <data name="Onboarding.Title" xml:space="preserve"><value>Choose what you want</value></data>
+  <data name="Onboarding.Intro" xml:space="preserve"><value>Everything is off until you choose it. You can skip this and change it later in Settings.</value></data>
+  <data name="Onboarding.Done" xml:space="preserve"><value>Continue</value></data>
+  <data name="Privacy.Draft" xml:space="preserve"><value>Draft texts, pending legal review. Version</value></data>
+  <data name="Privacy.Accept" xml:space="preserve"><value>I agree</value></data>
+  <data name="Privacy.Withdraw" xml:space="preserve"><value>Withdraw consent</value></data>
+  <data name="Privacy.UpdateApp" xml:space="preserve"><value>Update the app to read the current text before you agree.</value></data>
+  <data name="Privacy.NeedsConsent" xml:space="preserve"><value>consent needed</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>Demo with fictional data. Nothing can be changed.</value></data>
+  <data name="Demo.Leave" xml:space="preserve"><value>Leave the demo</value></data>
+  <data name="Demo.Task.Stretch" xml:space="preserve"><value>Stretching</value></data>
+  <data name="Demo.Task.Lunchbox" xml:space="preserve"><value>Prepare the lunch box</value></data>
+  <data name="Demo.Meal.Porridge" xml:space="preserve"><value>Oat porridge with fruit</value></data>
+  <data name="Demo.Meal.Soup" xml:space="preserve"><value>Vegetable soup with bread</value></data>
+  <data name="Demo.Meal.Stew" xml:space="preserve"><value>Chickpea stew</value></data>
+  <data name="Demo.Item.Oats" xml:space="preserve"><value>Oats</value></data>
+  <data name="Demo.Item.Carrots" xml:space="preserve"><value>Carrots</value></data>
+  <data name="Demo.Item.Milk" xml:space="preserve"><value>Milk</value></data>
+  <data name="Today.Empty" xml:space="preserve"><value>Nothing is switched on yet.</value></data>
+  <data name="Today.ChooseFeatures" xml:space="preserve"><value>Choose features</value></data>
+  <data name="Today.NextReminder" xml:space="preserve"><value>Next reminder: {0} at {1}</value></data>
+  <data name="Today.NextAlarm" xml:space="preserve"><value>Next alarm</value></data>
+  <data name="Today.NoAlarm" xml:space="preserve"><value>No alarm</value></data>
+  <data name="Today.Routines" xml:space="preserve"><value>Routines</value></data>
+  <data name="Today.NothingPlanned" xml:space="preserve"><value>Nothing planned.</value></data>
+  <data name="Today.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Today.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Today.OpenLines" xml:space="preserve"><value>{0} items left to buy</value></data>
+  <data name="Sleep.Review" xml:space="preserve"><value>Review the proposal</value></data>
+  <data name="Sleep.Propose" xml:space="preserve"><value>Propose a plan</value></data>
+  <data name="Sleep.Wake" xml:space="preserve"><value>wake at {0}</value></data>
+  <data name="Sleep.AcceptConflicts" xml:space="preserve"><value>I accept the conflicts shown</value></data>
+  <data name="Sleep.Confirmed" xml:space="preserve"><value>The plan is confirmed.</value></data>
+  <data name="Sleep.PlanRange" xml:space="preserve"><value>From {0} to {1}</value></data>
+  <data name="Sleep.Tasks" xml:space="preserve"><value>Routine tasks</value></data>
+  <data name="Sleep.Duration" xml:space="preserve"><value>Duration in minutes</value></data>
+  <data name="Sleep.Required" xml:space="preserve"><value>Required</value></data>
+  <data name="Sleep.AddTask" xml:space="preserve"><value>Add task</value></data>
+  <data name="Sleep.TaskNameMissing" xml:space="preserve"><value>Enter the name of the task.</value></data>
+  <data name="Sleep.Profile" xml:space="preserve"><value>Work and sleep</value></data>
+  <data name="Sleep.WorkStart" xml:space="preserve"><value>Work starts</value></data>
+  <data name="Sleep.WorkEnd" xml:space="preserve"><value>Work ends</value></data>
+  <data name="Sleep.CommuteMode" xml:space="preserve"><value>Commute</value></data>
+  <data name="Sleep.Commute" xml:space="preserve"><value>Commute in minutes</value></data>
+  <data name="Sleep.ArrivalBuffer" xml:space="preserve"><value>Arrive early by (min)</value></data>
+  <data name="Sleep.Variability" xml:space="preserve"><value>Traffic margin (min)</value></data>
+  <data name="Sleep.Need" xml:space="preserve"><value>Sleep needed (min)</value></data>
+  <data name="Sleep.Onset" xml:space="preserve"><value>Time to fall asleep (min)</value></data>
+  <data name="Sleep.WindDown" xml:space="preserve"><value>Wind-down (min)</value></data>
+  <data name="Sleep.GetUp" xml:space="preserve"><value>Time to get up (min)</value></data>
+  <data name="Sleep.MorningBuffer" xml:space="preserve"><value>Spare morning time (min)</value></data>
+  <data name="Sleep.FreeDayWake" xml:space="preserve"><value>Wake time on free days</value></data>
+  <data name="Sleep.EarliestWake" xml:space="preserve"><value>Earliest wake time</value></data>
+  <data name="Sleep.LatestBedtime" xml:space="preserve"><value>Latest bedtime</value></data>
+  <data name="Alarms.Empty" xml:space="preserve"><value>No alarm in the next 14 days.</value></data>
+  <data name="Alarms.Off" xml:space="preserve"><value>Sleep planning is off, so no alarm is set.</value></data>
+  <data name="Alarms.NotificationsOff" xml:space="preserve"><value>Notifications are off. No alarm can reach you.</value></data>
+  <data name="Alarms.AllowNotifications" xml:space="preserve"><value>Allow notifications</value></data>
+  <data name="Alarms.ExactOff" xml:space="preserve"><value>Exact alarms are not allowed. You only get a notification that may come late.</value></data>
+  <data name="Alarms.AllowExact" xml:space="preserve"><value>Allow exact alarms</value></data>
+  <data name="Alarms.AllowFullScreen" xml:space="preserve"><value>Allow alarms on the lock screen</value></data>
+  <data name="Alarms.Test" xml:space="preserve"><value>Test the alarm in 10 seconds</value></data>
+  <data name="Alarms.TestScheduled" xml:space="preserve"><value>The test alarm rings in 10 seconds.</value></data>
+  <data name="Alarms.TestRefused" xml:space="preserve"><value>Android did not allow the test alarm.</value></data>
+  <data name="Water.Empty" xml:space="preserve"><value>No water information yet.</value></data>
+  <data name="Water.Progress" xml:space="preserve"><value>{0} of {1} ml</value></data>
+  <data name="Water.Amount" xml:space="preserve"><value>{0} ml</value></data>
+  <data name="Water.Custom" xml:space="preserve"><value>Other amount (ml)</value></data>
+  <data name="Water.Add" xml:space="preserve"><value>Add water</value></data>
+  <data name="Water.Week" xml:space="preserve"><value>This week</value></data>
+  <data name="Meals.Empty" xml:space="preserve"><value>No meals for this week.</value></data>
+  <data name="Meals.Propose" xml:space="preserve"><value>Propose meals</value></data>
+  <data name="Meals.Recipe" xml:space="preserve"><value>Recipe</value></data>
+  <data name="Meals.Swap" xml:space="preserve"><value>Swap</value></data>
+  <data name="Meals.SwapFor" xml:space="preserve"><value>Replace {0}</value></data>
+  <data name="Meals.Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Meals.Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="Food.Empty" xml:space="preserve"><value>Nothing logged today.</value></data>
+  <data name="Food.Total" xml:space="preserve"><value>{0} kcal eaten</value></data>
+  <data name="Food.Target" xml:space="preserve"><value>Target: {0} kcal</value></data>
+  <data name="Food.Search" xml:space="preserve"><value>Search food</value></data>
+  <data name="Food.Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Shopping.Empty" xml:space="preserve"><value>No shopping list is open.</value></data>
+  <data name="Shopping.Create" xml:space="preserve"><value>Make a list for this week</value></data>
+  <data name="Shopping.Compare" xml:space="preserve"><value>Compare shops</value></data>
+  <data name="Shopping.NoCompleteBasket" xml:space="preserve"><value>No shop has a complete, current price for the whole basket.</value></data>
+  <data name="Shopping.Missing" xml:space="preserve"><value>({0} items without price)</value></data>
+  <data name="Shopping.Paid" xml:space="preserve"><value>Amount paid (EUR)</value></data>
+  <data name="Shopping.ToPantry" xml:space="preserve"><value>Add bought items to the pantry</value></data>
+  <data name="Shopping.Complete" xml:space="preserve"><value>Trip done</value></data>
+  <data name="Shopping.Skip" xml:space="preserve"><value>Skip this trip</value></data>
+  <data name="Pantry.Empty" xml:space="preserve"><value>Nothing in the pantry yet.</value></data>
+  <data name="Pantry.Expires" xml:space="preserve"><value>expires {0}</value></data>
+  <data name="Pantry.ExpiryDate" xml:space="preserve"><value>Expiry date</value></data>
+  <data name="Pantry.Less" xml:space="preserve"><value>One less</value></data>
+  <data name="Pantry.More" xml:space="preserve"><value>One more</value></data>
+  <data name="Health.NoAdvice" xml:space="preserve"><value>Veyra gives no medical advice. Ask a doctor or dietitian.</value></data>
+  <data name="Health.NotReviewed" xml:space="preserve"><value>Not reviewed by a professional.</value></data>
+  <data name="Health.Targets" xml:space="preserve"><value>Daily targets</value></data>
+  <data name="Health.TargetValues" xml:space="preserve"><value>{0} kcal, {1} g protein, {2} ml water</value></data>
+  <data name="Health.NoTarget" xml:space="preserve"><value>No target yet.</value></data>
+  <data name="Health.Propose" xml:space="preserve"><value>Propose targets</value></data>
+  <data name="Health.Bmi" xml:space="preserve"><value>Body mass index {0}: {1}</value></data>
+  <data name="Health.Profile" xml:space="preserve"><value>Your details</value></data>
+  <data name="Health.BirthDate" xml:space="preserve"><value>Date of birth</value></data>
+  <data name="Health.Formula" xml:space="preserve"><value>Formula reference</value></data>
+  <data name="Health.Height" xml:space="preserve"><value>Height (cm)</value></data>
+  <data name="Health.Activity" xml:space="preserve"><value>Activity level</value></data>
+  <data name="Health.Concerns" xml:space="preserve"><value>Conditions</value></data>
+  <data name="Health.Weight" xml:space="preserve"><value>Weight</value></data>
+  <data name="Health.WeightKg" xml:space="preserve"><value>Weight (kg)</value></data>
+  <data name="Health.LogWeight" xml:space="preserve"><value>Record today's weight</value></data>
+  <data name="Health.Goal" xml:space="preserve"><value>Goal</value></data>
+  <data name="Health.GoalWeight" xml:space="preserve"><value>Target weight (kg)</value></data>
+  <data name="Health.GoalDate" xml:space="preserve"><value>Target date</value></data>
+  <data name="Activity.Empty" xml:space="preserve"><value>No activity today.</value></data>
+  <data name="Activity.Paused" xml:space="preserve"><value>Paused: {0}</value></data>
+  <data name="Activity.Log" xml:space="preserve"><value>Record what I did now</value></data>
+  <data name="Activity.Plan" xml:space="preserve"><value>Plan every week</value></data>
+  <data name="Activity.Weekday" xml:space="preserve"><value>Weekday</value></data>
+  <data name="Activity.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Supplements.Empty" xml:space="preserve"><value>Nothing listed yet.</value></data>
+  <data name="Supplements.Dose" xml:space="preserve"><value>Dose, as you were told</value></data>
+  <data name="Settings.Consents" xml:space="preserve"><value>Consents</value></data>
+  <data name="Settings.Features" xml:space="preserve"><value>Features</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings.Zone" xml:space="preserve"><value>Home time zone</value></data>
+  <data name="Settings.Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Settings.QuietFrom" xml:space="preserve"><value>Quiet from</value></data>
+  <data name="Settings.QuietTo" xml:space="preserve"><value>Quiet until</value></data>
+  <data name="Settings.Budget" xml:space="preserve"><value>Reminders per day at most</value></data>
+  <data name="Settings.AlarmsAndPermissions" xml:space="preserve"><value>Alarms and permissions</value></data>
+  <data name="Settings.Export" xml:space="preserve"><value>Export my data</value></data>
+  <data name="Settings.Exported" xml:space="preserve"><value>Your data was saved.</value></data>
+  <data name="Settings.SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Settings.Delete" xml:space="preserve"><value>Delete my account</value></data>
+  <data name="Settings.SignOutQuestion" xml:space="preserve"><value>Sign out on this phone? Alarms and reminders are removed.</value></data>
+  <data name="Settings.DeleteQuestion" xml:space="preserve"><value>Delete the account and all its records? This cannot be undone.</value></data>
+  <data name="Settings.Unsent" xml:space="preserve"><value>{0} actions have not been sent and will be lost.</value></data>
+  <data name="Settings.DeleteFailed" xml:space="preserve"><value>The account was not deleted. Check the connection and try again.</value></data>
+  <data name="Status.Offline" xml:space="preserve"><value>You are offline.</value></data>
+  <data name="Status.Pending" xml:space="preserve"><value>{0} actions wait to be sent</value></data>
+  <data name="Status.Send" xml:space="preserve"><value>Send now</value></data>
+  <data name="Status.Expiring" xml:space="preserve"><value>{0} actions expire within a day</value></data>
+  <data name="Status.Damaged" xml:space="preserve"><value>The saved actions could not be read and were removed.</value></data>
+  <data name="Status.Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Status.Refused" xml:space="preserve"><value>not accepted ({0})</value></data>
+  <data name="Outbox.NearCapacity" xml:space="preserve"><value>Many actions wait. Connect soon; no more are accepted after 200.</value></data>
+  <data name="Outbox.Full" xml:space="preserve"><value>200 actions wait already. Connect before adding more.</value></data>
+  <data name="Outbox.NotSignedIn" xml:space="preserve"><value>Sign in to record this.</value></data>
+  <data name="Outbox.NotStored" xml:space="preserve"><value>The phone could not save this. Free some space.</value></data>
+  <data name="Food.Quick" xml:space="preserve"><value>Quick entry</value></data>
+  <data name="Food.Kcal" xml:space="preserve"><value>Energy (kcal)</value></data>
+  <data name="Food.QuickMissing" xml:space="preserve"><value>Enter a name and the energy.</value></data>
+  <data name="Sleep.Suggestion" xml:space="preserve"><value>Possible: {0} ({1} min)</value></data>
+  <data name="Settings.ImportHealth" xml:space="preserve"><value>Import from Health Connect</value></data>
+  <data name="Settings.HealthDenied" xml:space="preserve"><value>Access to Health Connect was not granted.</value></data>
+  <data name="Settings.HealthUnreadable" xml:space="preserve"><value>Health Connect could not be read, so nothing was imported. This does not mean there is no data. Try again later.</value></data>
+  <data name="Common.ResetPhone" xml:space="preserve"><value>Reset Veyra on this phone</value></data>
+  <data name="Common.ResetConfirm" xml:space="preserve"><value>Actions that were not sent yet are lost. Alarms and reminders on this phone are removed. Your data on the server stays. You have to sign in again.</value></data>
+  <data name="Common.ResetFailed" xml:space="preserve"><value>The reset did not finish. You can safely try it again.</value></data>
+  <data name="Common.FillIn" xml:space="preserve"><value>Fill in the empty fields first. Nothing was saved.</value></data>
+  <data name="Common.NotANumber" xml:space="preserve"><value>This is not a number that can be used here. It will not be saved.</value></data>
+  <data name="Common.ResetNow" xml:space="preserve"><value>Yes, reset this phone</value></data>
+  <data name="Common.StorageUnreadable" xml:space="preserve"><value>The protected storage of this phone cannot be read right now. You are not signed out and nothing is deleted.</value></data>
+  <data name="Settings.HealthImported" xml:space="preserve"><value>The records were sent.</value></data>
+  <data name="Settings.ImportedCount" xml:space="preserve"><value>{0} new records</value></data>
+  <data name="Common.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Common.None" xml:space="preserve"><value>None</value></data>
+  <data name="Routines.Empty" xml:space="preserve"><value>No routine tasks yet.</value></data>
+  <data name="Routines.Optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="Routines.MoveUp" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="Routines.MoveDown" xml:space="preserve"><value>Move later</value></data>
+  <data name="Routines.EditTask" xml:space="preserve"><value>Edit task</value></data>
+  <data name="Routines.Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Routines.Placement" xml:space="preserve"><value>Part of the day</value></data>
+  <data name="Routines.Days" xml:space="preserve"><value>Weekdays</value></data>
+  <data name="Routines.After" xml:space="preserve"><value>After the task</value></data>
+  <data name="Routines.DaysMissing" xml:space="preserve"><value>Choose at least one day.</value></data>
+  <data name="Checklist.Title" xml:space="preserve"><value>Today's checklist</value></data>
+  <data name="Checklist.Empty" xml:space="preserve"><value>No routine planned today.</value></data>
+  <data name="Checklist.MinutesLate" xml:space="preserve"><value>Minutes late</value></data>
+  <data name="Checklist.RunningLate" xml:space="preserve"><value>I am running late</value></data>
+  <data name="Checklist.OnTime" xml:space="preserve"><value>You can still arrive on time.</value></data>
+  <data name="Checklist.NotOnTime" xml:space="preserve"><value>You will probably arrive late.</value></data>
+  <data name="Checklist.Arrival" xml:space="preserve"><value>Expected arrival: {0}</value></data>
+  <data name="Checklist.Skip" xml:space="preserve"><value>Skip: {0}</value></data>
+  <data name="Checklist.LateNight" xml:space="preserve"><value>I am going to bed late</value></data>
+  <data name="Checklist.NightResult" xml:space="preserve"><value>Wake at {0}: {1} min of sleep, {2} min less than planned.</value></data>
+  <data name="SleepLog.Title" xml:space="preserve"><value>Sleep log</value></data>
+  <data name="SleepLog.Empty" xml:space="preserve"><value>No nights recorded yet.</value></data>
+  <data name="SleepLog.ThisWeek" xml:space="preserve"><value>This week: {0} nights, average {1}, planned {2}</value></data>
+  <data name="SleepLog.LastWeek" xml:space="preserve"><value>Week before: {0} nights, average {1}, planned {2}</value></data>
+  <data name="SleepLog.WakeDate" xml:space="preserve"><value>Morning of</value></data>
+  <data name="SleepLog.Bedtime" xml:space="preserve"><value>Went to bed</value></data>
+  <data name="SleepLog.WakeTime" xml:space="preserve"><value>Woke up</value></data>
+  <data name="SleepLog.Quality" xml:space="preserve"><value>Quality (1 to 5)</value></data>
+  <data name="SleepLog.Future" xml:space="preserve"><value>A night cannot end in the future.</value></data>
+  <data name="Overrides.Title" xml:space="preserve"><value>Different days and holidays</value></data>
+  <data name="Overrides.Empty" xml:space="preserve"><value>No different days planned.</value></data>
+  <data name="Overrides.Date" xml:space="preserve"><value>Day</value></data>
+  <data name="Overrides.Kind" xml:space="preserve"><value>What is different</value></data>
+  <data name="Overrides.ExtraCommute" xml:space="preserve"><value>Extra travel minutes</value></data>
+  <data name="Overrides.Holidays" xml:space="preserve"><value>Public holidays</value></data>
+  <data name="Overrides.ProposeAgain" xml:space="preserve"><value>Saved. Propose a new plan to apply it.</value></data>
+  <data name="Food.Protein" xml:space="preserve"><value>Protein: {0} g</value></data>
+  <data name="Food.Remaining" xml:space="preserve"><value>Left today: {0} kcal</value></data>
+  <data name="Food.LowIntake" xml:space="preserve"><value>You have eaten much less than your target. Consider talking to a professional if this continues.</value></data>
+  <data name="Food.CopyYesterday" xml:space="preserve"><value>Copy yesterday</value></data>
+  <data name="Food.Copied" xml:space="preserve"><value>Yesterday was copied.</value></data>
+  <data name="Food.CopiedPartly" xml:space="preserve"><value>Copied; some entries are no longer available.</value></data>
+  <data name="Food.Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Food.Week" xml:space="preserve"><value>This week</value></data>
+  <data name="Food.DayTotal" xml:space="preserve"><value>{0} kcal, {1} g protein, {2} entries</value></data>
+  <data name="Food.Average" xml:space="preserve"><value>Daily average: {0} kcal</value></data>
+  <data name="Food.Change" xml:space="preserve"><value>Change from last week: {0} kcal</value></data>
+  <data name="Food.PerHundred" xml:space="preserve"><value>{0} kcal per 100 {1}</value></data>
+  <data name="Foods.Title" xml:space="preserve"><value>My foods</value></data>
+  <data name="Foods.Empty" xml:space="preserve"><value>You have no own foods yet.</value></data>
+  <data name="Foods.Add" xml:space="preserve"><value>New food</value></data>
+  <data name="Foods.Change" xml:space="preserve"><value>Change food</value></data>
+  <data name="Foods.Brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Foods.Barcode" xml:space="preserve"><value>Barcode</value></data>
+  <data name="Foods.Prefill" xml:space="preserve"><value>Fill in from the barcode</value></data>
+  <data name="Foods.Unit" xml:space="preserve"><value>Measured in</value></data>
+  <data name="Foods.Serving" xml:space="preserve"><value>One serving</value></data>
+  <data name="Foods.Protein" xml:space="preserve"><value>Protein per 100</value></data>
+  <data name="Foods.Carbohydrate" xml:space="preserve"><value>Carbohydrate per 100</value></data>
+  <data name="Foods.Fat" xml:space="preserve"><value>Fat per 100</value></data>
+  <data name="Foods.Allergens" xml:space="preserve"><value>Allergens</value></data>
+  <data name="Recipes.Title" xml:space="preserve"><value>My recipes</value></data>
+  <data name="Recipes.Empty" xml:space="preserve"><value>You have no own recipes yet.</value></data>
+  <data name="Recipes.Meal" xml:space="preserve"><value>Meal</value></data>
+  <data name="Recipes.Log" xml:space="preserve"><value>Log a serving</value></data>
+  <data name="Recipes.Logged" xml:space="preserve"><value>The serving was recorded.</value></data>
+  <data name="Recipes.Add" xml:space="preserve"><value>New recipe</value></data>
+  <data name="Recipes.Change" xml:space="preserve"><value>Change recipe</value></data>
+  <data name="Recipes.Cuisine" xml:space="preserve"><value>Cuisine</value></data>
+  <data name="Recipes.Servings" xml:space="preserve"><value>Servings</value></data>
+  <data name="Recipes.MealKinds" xml:space="preserve"><value>Suits</value></data>
+  <data name="Recipes.Ingredient" xml:space="preserve"><value>Ingredient</value></data>
+  <data name="Recipes.NoIngredient" xml:space="preserve"><value>Add at least one ingredient.</value></data>
+  <data name="Recipes.Steps" xml:space="preserve"><value>Steps, one per line</value></data>
+  <data name="Recipes.Prep" xml:space="preserve"><value>Preparation minutes</value></data>
+  <data name="Recipes.Active" xml:space="preserve"><value>Active cooking minutes</value></data>
+  <data name="Recipes.Passive" xml:space="preserve"><value>Passive cooking minutes</value></data>
+  <data name="Recipes.Cleaning" xml:space="preserve"><value>Cleaning minutes</value></data>
+  <data name="Recipes.Equipment" xml:space="preserve"><value>Equipment</value></data>
+  <data name="Meals.Times" xml:space="preserve"><value>Preparation {0}, cooking {1} + {2} unattended, cleaning {3} min</value></data>
+  <data name="Meals.Allergens" xml:space="preserve"><value>Allergens: {0}</value></data>
+  <data name="Meals.OrElse" xml:space="preserve"><value>or: {0}</value></data>
+  <data name="Meals.DoNotHave" xml:space="preserve"><value>I cannot get this</value></data>
+  <data name="Meals.Keeps" xml:space="preserve"><value>{0}: keeps {1} days</value></data>
+  <data name="Meals.Leftover" xml:space="preserve"><value>Leftovers</value></data>
+  <data name="Meals.LeftoverFrom" xml:space="preserve"><value>Leftovers from {0}</value></data>
+  <data name="Meals.CookExtra" xml:space="preserve"><value>Cook {0} servings; {1} for this meal.</value></data>
+  <data name="Meals.Substituted" xml:space="preserve"><value>{0} replaced by {1}</value></data>
+  <data name="Meals.Omitted" xml:space="preserve"><value>Left out: {0}</value></data>
+  <data name="Meals.Replace" xml:space="preserve"><value>Choose another meal: {0}</value></data>
+  <data name="Meals.EatOut" xml:space="preserve"><value>Eating out</value></data>
+  <data name="Meals.SkipMeal" xml:space="preserve"><value>Skip</value></data>
+  <data name="Meals.CookAgain" xml:space="preserve"><value>Cook after all</value></data>
+  <data name="Meals.Batch" xml:space="preserve"><value>Cooking in one go</value></data>
+  <data name="Meals.BatchSession" xml:space="preserve"><value>{0}: {1} recipes, {2} min active, {3} min unattended, {4} min cleaning</value></data>
+  <data name="Meals.Unavailable" xml:space="preserve"><value>Not available to you</value></data>
+  <data name="Meals.UnknownIngredient" xml:space="preserve"><value>An ingredient you marked</value></data>
+  <data name="Meals.HaveAgain" xml:space="preserve"><value>Available again</value></data>
+  <data name="Meals.Revised" xml:space="preserve"><value>The meals were adjusted.</value></data>
+  <data name="Activity.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Activity.Today" xml:space="preserve"><value>Planned today</value></data>
+  <data name="Activity.Estimate" xml:space="preserve"><value>about {0} kcal</value></data>
+  <data name="Activity.Steps" xml:space="preserve"><value>{0} steps</value></data>
+  <data name="Activity.Indoors" xml:space="preserve"><value>Indoors instead: {0}</value></data>
+  <data name="Activity.Reschedule" xml:space="preserve"><value>You missed {0}. You could do it on {1}.</value></data>
+  <data name="Activity.Kind" xml:space="preserve"><value>Activity</value></data>
+  <data name="Activity.Week" xml:space="preserve"><value>Weekly plan</value></data>
+  <data name="Activity.When" xml:space="preserve"><value>When</value></data>
+  <data name="Activity.Preparation" xml:space="preserve"><value>Preparation minutes</value></data>
+  <data name="Activity.Travel" xml:space="preserve"><value>Travel minutes</value></data>
+  <data name="Activity.Outdoor" xml:space="preserve"><value>Outdoors</value></data>
+  <data name="Activity.Alternative" xml:space="preserve"><value>In bad weather</value></data>
+  <data name="Activity.PauseTitle" xml:space="preserve"><value>Take a break</value></data>
+  <data name="Activity.PauseReason" xml:space="preserve"><value>Why</value></data>
+  <data name="Activity.Until" xml:space="preserve"><value>Until (optional)</value></data>
+  <data name="Activity.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Activity.Weather" xml:space="preserve"><value>{0} °C, {1} % chance of rain</value></data>
+  <data name="Health.Suggestion" xml:space="preserve"><value>Suggested new targets: {0}</value></data>
+  <data name="Health.SuggestionConfirm" xml:space="preserve"><value>Nothing changes until you ask for new targets and confirm them.</value></data>
+  <data name="Health.Trend" xml:space="preserve"><value>Weight trend: {0} kg</value></data>
+  <data name="Health.WeighInReminder" xml:space="preserve"><value>Remind me to weigh in</value></data>
+  <data name="Health.Progress" xml:space="preserve"><value>{0}% of your goal reached</value></data>
+  <data name="CheckIns.Title" xml:space="preserve"><value>Health check-ins</value></data>
+  <data name="CheckIns.Empty" xml:space="preserve"><value>Check-ins are not set up.</value></data>
+  <data name="CheckIns.Due" xml:space="preserve"><value>A check-in is due.</value></data>
+  <data name="CheckIns.Planned" xml:space="preserve"><value>Visit planned on {0}</value></data>
+  <data name="CheckIns.Preference" xml:space="preserve"><value>When to check in</value></data>
+  <data name="CheckIns.Enabled" xml:space="preserve"><value>Offer check-ins</value></data>
+  <data name="CheckIns.Interval" xml:space="preserve"><value>Every how many months</value></data>
+  <data name="CheckIns.Topics" xml:space="preserve"><value>Topics</value></data>
+  <data name="CheckIns.Answer" xml:space="preserve"><value>Answer a topic</value></data>
+  <data name="CheckIns.Topic" xml:space="preserve"><value>Topic</value></data>
+  <data name="CheckIns.Outcome" xml:space="preserve"><value>Your answer</value></data>
+  <data name="CheckIns.Date" xml:space="preserve"><value>Planned date</value></data>
+  <data name="CheckIns.Notes" xml:space="preserve"><value>Notes to prepare, one per line</value></data>
+  <data name="Guidance.Title" xml:space="preserve"><value>Professional guidance</value></data>
+  <data name="Guidance.Empty" xml:space="preserve"><value>No guidance recorded.</value></data>
+  <data name="Guidance.Suggest" xml:space="preserve"><value>A recognised dietitian can advise you. Write down the practical recommendations here.</value></data>
+  <data name="Guidance.Preview" xml:space="preserve"><value>Preview the effect</value></data>
+  <data name="Guidance.Revise" xml:space="preserve"><value>Revise</value></data>
+  <data name="Guidance.End" xml:space="preserve"><value>End</value></data>
+  <data name="Guidance.Current" xml:space="preserve"><value>Now: {0}</value></data>
+  <data name="Guidance.With" xml:space="preserve"><value>With this guidance: {0}</value></data>
+  <data name="Guidance.MealsNote" xml:space="preserve"><value>Applying also changes which meals and ingredients are proposed for your shopping.</value></data>
+  <data name="Guidance.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Guidance.OutOfBounds" xml:space="preserve"><value>These limits are outside what the app can apply safely. Talk to your professional.</value></data>
+  <data name="Guidance.Add" xml:space="preserve"><value>New guidance</value></data>
+  <data name="Guidance.Kind" xml:space="preserve"><value>From</value></data>
+  <data name="Guidance.ReceivedOn" xml:space="preserve"><value>Received on</value></data>
+  <data name="Guidance.MinKcal" xml:space="preserve"><value>Lowest kcal a day</value></data>
+  <data name="Guidance.MaxKcal" xml:space="preserve"><value>Highest kcal a day</value></data>
+  <data name="Guidance.MinProtein" xml:space="preserve"><value>Lowest protein a day (g)</value></data>
+  <data name="Guidance.MaxWater" xml:space="preserve"><value>Most water a day (ml)</value></data>
+  <data name="Guidance.Avoid" xml:space="preserve"><value>Leave out of meals</value></data>
+  <data name="Guidance.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Shopping.Preferences" xml:space="preserve"><value>Shopping preferences</value></data>
+  <data name="Shopping.PreferencesSaved" xml:space="preserve"><value>The preferences were saved.</value></data>
+  <data name="Shopping.Day" xml:space="preserve"><value>Usual day</value></data>
+  <data name="Shopping.Time" xml:space="preserve"><value>Usual time</value></data>
+  <data name="Shopping.Stores" xml:space="preserve"><value>Stores to compare</value></data>
+  <data name="Shopping.Channel" xml:space="preserve"><value>How you shop</value></data>
+  <data name="Shopping.Evening" xml:space="preserve"><value>Evening summary</value></data>
+  <data name="Shopping.EveningTime" xml:space="preserve"><value>Summary time</value></data>
+  <data name="Shopping.Nearby" xml:space="preserve"><value>Remind me near the store</value></data>
+  <data name="Shopping.Spent" xml:space="preserve"><value>Spent: {0}</value></data>
+  <data name="Shopping.GoOn" xml:space="preserve"><value>Suggested trip: {0} at {1}</value></data>
+  <data name="Shopping.FollowUp" xml:space="preserve"><value>Second chance: {0} at {1}</value></data>
+  <data name="Shopping.Packs" xml:space="preserve"><value>{0} × {1} {2}: {3}</value></data>
+  <data name="Shopping.LinePaid" xml:space="preserve"><value>Paid (€)</value></data>
+  <data name="Shopping.RemoveLine" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Shopping.PerPack" xml:space="preserve"><value>{0} per pack</value></data>
+  <data name="Shopping.PerUnit" xml:space="preserve"><value>{0} per {1}</value></data>
+  <data name="Shopping.Regenerate" xml:space="preserve"><value>Rebuild from meals and pantry</value></data>
+  <data name="Shopping.AddLine" xml:space="preserve"><value>Add your own item</value></data>
+  <data name="Shopping.Fallbacks" xml:space="preserve"><value>Meals you could cook instead</value></data>
+  <data name="Shopping.CookInstead" xml:space="preserve"><value>Cook {0} instead</value></data>
+  <data name="Shopping.FallbackGone" xml:space="preserve"><value>That meal is no longer planned.</value></data>
+  <data name="Shopping.FallbackUsed" xml:space="preserve"><value>The meal was changed.</value></data>
+  <data name="Pantry.Reason" xml:space="preserve"><value>Why a quantity changes</value></data>
+  <data name="Pantry.Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Pantry.ExpiresSoon" xml:space="preserve"><value>Use soon</value></data>
+  <data name="Pantry.LoadMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="Water.AmountsInvalid" xml:space="preserve"><value>Enter amounts in millilitres, separated by commas.</value></data>
+  <data name="Water.Earlier" xml:space="preserve"><value>Earlier week</value></data>
+  <data name="Water.Later" xml:space="preserve"><value>Later week</value></data>
+  <data name="Water.Settings" xml:space="preserve"><value>Water settings</value></data>
+  <data name="Water.HotDay" xml:space="preserve"><value>Today is a hot day</value></data>
+  <data name="Water.OwnTarget" xml:space="preserve"><value>My own daily target (ml)</value></data>
+  <data name="Water.OwnTargetNote" xml:space="preserve"><value>Leave empty for the calculated target. Only safe values are accepted.</value></data>
+  <data name="Water.QuickAmounts" xml:space="preserve"><value>One-tap amounts (ml)</value></data>
+  <data name="Water.Reminders" xml:space="preserve"><value>Water reminders</value></data>
+  <data name="Water.From" xml:space="preserve"><value>Awake from</value></data>
+  <data name="Water.To" xml:space="preserve"><value>Awake until</value></data>
+  <data name="Water.MaxReminders" xml:space="preserve"><value>Most reminders a day</value></data>
+  <data name="Common.UpdateApp" xml:space="preserve"><value>Update the app to change this. Nothing is saved.</value></data>
+  <data name="Common.Unknown" xml:space="preserve"><value>Unknown, update the app</value></data>
+  <data name="Common.CleanupPending" xml:space="preserve"><value>Some data of the previous account could not be removed yet. It is tried again when the app starts.</value></data>
+  <data name="Alarms.Missed" xml:space="preserve"><value>Missed alarm: {0} at {1}</value></data>
+  <data name="Notification.AlarmMissed.Title" xml:space="preserve"><value>Missed alarm</value></data>
+  <data name="Notification.AlarmMissed.Body" xml:space="preserve"><value>The {0} alarm did not sound.</value></data>
+  <data name="Error.App.Api.Unreadable" xml:space="preserve"><value>The server sent something this version cannot read. Update the app.</value></data>
+  <data name="Error.App.Session.RenewalUnavailable" xml:space="preserve"><value>Your sign-in could not be renewed just now. Try again later.</value></data>
+  <data name="MealPrefs.Title" xml:space="preserve"><value>Meal preferences</value></data>
+  <data name="MealPrefs.Allergies" xml:space="preserve"><value>Allergies</value></data>
+  <data name="MealPrefs.SavedAllergies" xml:space="preserve"><value>Saved allergies: {0}</value></data>
+  <data name="MealPrefs.NotSaved" xml:space="preserve"><value>NOT SAVED. Your changes did not reach the server. Meals are still planned with these allergies only: {0}. Try again.</value></data>
+  <data name="MealPrefs.UnknownAllergy" xml:space="preserve"><value>Your saved allergies contain one that this version of the app cannot show. Update the app. Do not rely on this list, and check every meal yourself until then.</value></data>
+  <data name="MealPrefs.Diets" xml:space="preserve"><value>Diets</value></data>
+  <data name="MealPrefs.Dislikes" xml:space="preserve"><value>Ingredients you do not like</value></data>
+  <data name="MealPrefs.UnnamedIngredient" xml:space="preserve"><value>Ingredient no longer in the catalogue</value></data>
+  <data name="MealPrefs.SearchIngredient" xml:space="preserve"><value>Search an ingredient</value></data>
+  <data name="MealPrefs.Budget" xml:space="preserve"><value>Weekly budget (euro, optional)</value></data>
+  <data name="MealPrefs.WeekdayMinutes" xml:space="preserve"><value>Preparation time on weekdays (minutes)</value></data>
+  <data name="MealPrefs.WeekendMinutes" xml:space="preserve"><value>Preparation time in the weekend (minutes)</value></data>
+  <data name="MealPrefs.Equipment" xml:space="preserve"><value>Kitchen equipment</value></data>
+  <data name="MealPrefs.Servings" xml:space="preserve"><value>Servings</value></data>
+  <data name="MealPrefs.EatingOut" xml:space="preserve"><value>Meals eaten out</value></data>
+  <data name="Common.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Food.Planned" xml:space="preserve"><value>Today's planned meals</value></data>
+  <data name="Food.Portions" xml:space="preserve"><value>Servings eaten</value></data>
+  <data name="Food.Ate" xml:space="preserve"><value>I ate this</value></data>
+  <data name="Food.QuantityMissing" xml:space="preserve"><value>Enter a quantity above zero.</value></data>
+  <data name="Supplements.Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Supplements.Origin" xml:space="preserve"><value>Advised by</value></data>
+  <data name="Supplements.TimeNumber" xml:space="preserve"><value>Time {0}</value></data>
+  <data name="Supplements.AddTime" xml:space="preserve"><value>Add a time</value></data>
+  <data name="Supplements.Remind" xml:space="preserve"><value>Remind me</value></data>
+  <data name="Shopping.FindStores" xml:space="preserve"><value>Find shops near me</value></data>
+  <data name="Shopping.LocationUse" xml:space="preserve"><value>Your approximate position is used once for this search and is not kept.</value></data>
+  <data name="Shopping.NoLocation" xml:space="preserve"><value>Your position is not available. Search by name, town or postcode instead, or allow location. Your chosen shops stay as they are.</value></data>
+  <data name="Shopping.StoreSearch" xml:space="preserve"><value>Shop name, town or postcode</value></data>
+  <data name="Shopping.SearchStores" xml:space="preserve"><value>Search shops</value></data>
+  <data name="Shopping.SearchTooShort" xml:space="preserve"><value>Type at least 2 characters.</value></data>
+  <data name="Shopping.NoneMatching" xml:space="preserve"><value>No known shop matches.</value></data>
+  <data name="Shopping.MoreStores" xml:space="preserve"><value>More shops match than are shown. Refine your search by name, town or postcode.</value></data>
+  <data name="Shopping.NoneNearby" xml:space="preserve"><value>No known shop within 10 km.</value></data>
+  <data name="Shopping.UnnamedStore" xml:space="preserve"><value>Shop without a name on this phone</value></data>
+  <data name="Shopping.Replace" xml:space="preserve"><value>Buy {0} instead</value></data>
+  <data name="Shopping.EditLine" xml:space="preserve"><value>Change the amount of {0}</value></data>
+  <data name="Shopping.NewQuantity" xml:space="preserve"><value>Amount of {0} ({1})</value></data>
+  <data name="Activity.AcceptReschedule" xml:space="preserve"><value>Move it to that day</value></data>
+  <data name="Error.Temporary" xml:space="preserve"><value>The server is not reachable now. Try again later.</value></data>
+  <data name="Error.App.Session.Ended" xml:space="preserve"><value>Your session has ended. Sign in again.</value></data>
+  <data name="Error.App.Demo.ReadOnly" xml:space="preserve"><value>The demo cannot be changed.</value></data>
+  <data name="Error.Privacy.Feature.Disabled" xml:space="preserve"><value>This feature is off.</value></data>
+  <data name="Error.Privacy.Consent.Required" xml:space="preserve"><value>Give the consent first.</value></data>
+  <data name="Error.Privacy.Consent.TextOutdated" xml:space="preserve"><value>Update the app to read the current consent text.</value></data>
+  <data name="Error.Operation.Expired" xml:space="preserve"><value>Older than seven days, not sent.</value></data>
+  <data name="Error.Schedule.Occurrence.Replaced" xml:space="preserve"><value>The plan changed; this task was replaced.</value></data>
+  <data name="Error.Schedule.Proposal.Expired" xml:space="preserve"><value>The proposal expired. Ask for a new one.</value></data>
+  <data name="Error.Schedule.Proposal.InputsChanged" xml:space="preserve"><value>Your details changed. Ask for a new proposal.</value></data>
+  <data name="Error.Schedule.Proposal.VersionMismatch" xml:space="preserve"><value>The proposal changed. Ask for a new one.</value></data>
+  <data name="Error.Shopping.List.NotFound" xml:space="preserve"><value>The list no longer exists.</value></data>
+  <data name="Error.Shopping.Line.NotFound" xml:space="preserve"><value>The item is no longer on the list.</value></data>
+  <data name="Notification.Alarm.Title" xml:space="preserve"><value>Time to get up</value></data>
+  <data name="Notification.Alarm.Body" xml:space="preserve"><value>Wake alarm for {0}</value></data>
+  <data name="Notification.Test.Title" xml:space="preserve"><value>Test alarm</value></data>
+  <data name="Reminder.Water" xml:space="preserve"><value>Drink some water</value></data>
+  <data name="Reminder.WeighIn" xml:space="preserve"><value>Record your weight</value></data>
+  <data name="Reminder.CheckIn" xml:space="preserve"><value>A health check-in is due</value></data>
+  <data name="Reminder.ShoppingTrip" xml:space="preserve"><value>Shopping trip</value></data>
+  <data name="Reminder.ShoppingEveningSummary" xml:space="preserve"><value>Shopping tomorrow</value></data>
+  <data name="Reminder.RoutineTask" xml:space="preserve"><value>Routine task</value></data>
+  <data name="Reminder.Meal.Breakfast" xml:space="preserve"><value>Breakfast</value></data>
+  <data name="Reminder.Meal.Lunch" xml:space="preserve"><value>Lunch</value></data>
+  <data name="Reminder.Meal.Dinner" xml:space="preserve"><value>Dinner</value></data>
+  <data name="Reminder.Meal.Snack" xml:space="preserve"><value>Snack</value></data>
+  <data name="Reminder.Dose.Supplement" xml:space="preserve"><value>Supplement</value></data>
+  <data name="Reminder.Dose.Medicine" xml:space="preserve"><value>Medicine</value></data>
+  <data name="Enum.PlanReason.OnSiteWork" xml:space="preserve"><value>work on site</value></data>
+  <data name="Enum.PlanReason.RemoteWork" xml:space="preserve"><value>work at home</value></data>
+  <data name="Enum.PlanReason.FreeDay" xml:space="preserve"><value>free day</value></data>
+  <data name="Enum.PlanReason.Holiday" xml:space="preserve"><value>public holiday</value></data>
+  <data name="Enum.PlanReason.Leave" xml:space="preserve"><value>leave</value></data>
+  <data name="Enum.PlanReason.Sick" xml:space="preserve"><value>illness</value></data>
+  <data name="Enum.PlanReason.OffWork" xml:space="preserve"><value>no work</value></data>
+  <data name="Enum.PlanReason.EarlyStart" xml:space="preserve"><value>early start</value></data>
+  <data name="Enum.PlanReason.LateStart" xml:space="preserve"><value>late start</value></data>
+  <data name="Enum.PlanReason.Disruption" xml:space="preserve"><value>travel disruption</value></data>
+  <data name="Enum.PlanReason.WorkOnHoliday" xml:space="preserve"><value>work on a holiday</value></data>
+  <data name="Enum.PlanReason.NoAlarm" xml:space="preserve"><value>no alarm</value></data>
+  <data name="Enum.PlanReason.RequiredTasksNotPlanned" xml:space="preserve"><value>required tasks not planned</value></data>
+  <data name="Enum.PlanSuggestionKind.MoveTask" xml:space="preserve"><value>move a task</value></data>
+  <data name="Enum.PlanSuggestionKind.DropOptionalTasks" xml:space="preserve"><value>leave out optional tasks</value></data>
+  <data name="Enum.PlanSuggestionKind.KeepAsIs" xml:space="preserve"><value>keep it as it is</value></data>
+  <data name="Enum.RoutineCategory.Hygiene" xml:space="preserve"><value>Hygiene</value></data>
+  <data name="Enum.RoutineCategory.Meal" xml:space="preserve"><value>Meal</value></data>
+  <data name="Enum.RoutineCategory.Preparation" xml:space="preserve"><value>Preparation</value></data>
+  <data name="Enum.RoutineCategory.Movement" xml:space="preserve"><value>Movement</value></data>
+  <data name="Enum.RoutineCategory.Household" xml:space="preserve"><value>Household</value></data>
+  <data name="Enum.RoutineCategory.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Enum.DayOverrideKind.Leave" xml:space="preserve"><value>Leave</value></data>
+  <data name="Enum.DayOverrideKind.Sick" xml:space="preserve"><value>Sick</value></data>
+  <data name="Enum.DayOverrideKind.OffWork" xml:space="preserve"><value>No work</value></data>
+  <data name="Enum.DayOverrideKind.RemoteWork" xml:space="preserve"><value>Work at home</value></data>
+  <data name="Enum.DayOverrideKind.EarlyStart" xml:space="preserve"><value>Early start</value></data>
+  <data name="Enum.DayOverrideKind.LateStart" xml:space="preserve"><value>Late start</value></data>
+  <data name="Enum.DayOverrideKind.Disruption" xml:space="preserve"><value>Travel disruption</value></data>
+  <data name="Enum.DayOverrideKind.WorkOnHoliday" xml:space="preserve"><value>Work on a holiday</value></data>
+  <data name="Enum.BelgianHoliday.NewYear" xml:space="preserve"><value>New Year's Day</value></data>
+  <data name="Enum.BelgianHoliday.EasterMonday" xml:space="preserve"><value>Easter Monday</value></data>
+  <data name="Enum.BelgianHoliday.LabourDay" xml:space="preserve"><value>Labour Day</value></data>
+  <data name="Enum.BelgianHoliday.Ascension" xml:space="preserve"><value>Ascension Day</value></data>
+  <data name="Enum.BelgianHoliday.WhitMonday" xml:space="preserve"><value>Whit Monday</value></data>
+  <data name="Enum.BelgianHoliday.NationalDay" xml:space="preserve"><value>National Day</value></data>
+  <data name="Enum.BelgianHoliday.Assumption" xml:space="preserve"><value>Assumption Day</value></data>
+  <data name="Enum.BelgianHoliday.AllSaints" xml:space="preserve"><value>All Saints' Day</value></data>
+  <data name="Enum.BelgianHoliday.Armistice" xml:space="preserve"><value>Armistice Day</value></data>
+  <data name="Enum.BelgianHoliday.Christmas" xml:space="preserve"><value>Christmas Day</value></data>
+  <data name="Enum.SleepSource.Manual" xml:space="preserve"><value>By hand</value></data>
+  <data name="Enum.SleepSource.HealthConnect" xml:space="preserve"><value>Health Connect</value></data>
+  <data name="Enum.Allergen.Gluten" xml:space="preserve"><value>Gluten</value></data>
+  <data name="Enum.Allergen.Crustaceans" xml:space="preserve"><value>Crustaceans</value></data>
+  <data name="Enum.Allergen.Eggs" xml:space="preserve"><value>Eggs</value></data>
+  <data name="Enum.Allergen.Fish" xml:space="preserve"><value>Fish</value></data>
+  <data name="Enum.Allergen.Peanuts" xml:space="preserve"><value>Peanuts</value></data>
+  <data name="Enum.Allergen.Soybeans" xml:space="preserve"><value>Soy</value></data>
+  <data name="Enum.Allergen.Milk" xml:space="preserve"><value>Milk</value></data>
+  <data name="Enum.Allergen.Nuts" xml:space="preserve"><value>Tree nuts</value></data>
+  <data name="Enum.Allergen.Celery" xml:space="preserve"><value>Celery</value></data>
+  <data name="Enum.Allergen.Mustard" xml:space="preserve"><value>Mustard</value></data>
+  <data name="Enum.Allergen.Sesame" xml:space="preserve"><value>Sesame</value></data>
+  <data name="Enum.Allergen.Sulphites" xml:space="preserve"><value>Sulphites</value></data>
+  <data name="Enum.Allergen.Lupin" xml:space="preserve"><value>Lupin</value></data>
+  <data name="Enum.Allergen.Molluscs" xml:space="preserve"><value>Molluscs</value></data>
+  <data name="Enum.Cuisine.Belgian" xml:space="preserve"><value>Belgian</value></data>
+  <data name="Enum.Cuisine.French" xml:space="preserve"><value>French</value></data>
+  <data name="Enum.Cuisine.Italian" xml:space="preserve"><value>Italian</value></data>
+  <data name="Enum.Cuisine.Mediterranean" xml:space="preserve"><value>Mediterranean</value></data>
+  <data name="Enum.Cuisine.Asian" xml:space="preserve"><value>Asian</value></data>
+  <data name="Enum.Cuisine.MiddleEastern" xml:space="preserve"><value>Middle Eastern</value></data>
+  <data name="Enum.Cuisine.Indian" xml:space="preserve"><value>Indian</value></data>
+  <data name="Enum.Cuisine.Mexican" xml:space="preserve"><value>Mexican</value></data>
+  <data name="Enum.Cuisine.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Enum.Equipment.Oven" xml:space="preserve"><value>Oven</value></data>
+  <data name="Enum.Equipment.Hob" xml:space="preserve"><value>Hob</value></data>
+  <data name="Enum.Equipment.Microwave" xml:space="preserve"><value>Microwave</value></data>
+  <data name="Enum.Equipment.Airfryer" xml:space="preserve"><value>Air fryer</value></data>
+  <data name="Enum.Equipment.Blender" xml:space="preserve"><value>Blender</value></data>
+  <data name="Enum.Equipment.SlowCooker" xml:space="preserve"><value>Slow cooker</value></data>
+  <data name="Enum.MealConstraint.NoRecipe" xml:space="preserve"><value>No suitable recipe</value></data>
+  <data name="Enum.MealConstraint.Equipment" xml:space="preserve"><value>Missing equipment</value></data>
+  <data name="Enum.MealConstraint.Time" xml:space="preserve"><value>Not enough time</value></data>
+  <data name="Enum.MealConstraint.Allergen" xml:space="preserve"><value>Allergen</value></data>
+  <data name="Enum.MealConstraint.Diet" xml:space="preserve"><value>Dietary rule</value></data>
+  <data name="Enum.MealConstraint.Disliked" xml:space="preserve"><value>Disliked ingredient</value></data>
+  <data name="Enum.MealConstraint.Unavailable" xml:space="preserve"><value>Ingredient not available</value></data>
+  <data name="Enum.MealConstraint.Guidance" xml:space="preserve"><value>Professional guidance</value></data>
+  <data name="Enum.MealConstraint.Repetition" xml:space="preserve"><value>Too often repeated</value></data>
+  <data name="Enum.MealConstraint.Withdrawn" xml:space="preserve"><value>Recipe withdrawn</value></data>
+  <data name="Enum.ActivityAnchor.AtTime" xml:space="preserve"><value>At a time</value></data>
+  <data name="Enum.ActivityAnchor.BeforeWork" xml:space="preserve"><value>Before work</value></data>
+  <data name="Enum.ActivityAnchor.AfterWork" xml:space="preserve"><value>After work</value></data>
+  <data name="Enum.CheckInTopic.DietaryRestrictions" xml:space="preserve"><value>Dietary restrictions</value></data>
+  <data name="Enum.CheckInTopic.BloodTest" xml:space="preserve"><value>Blood test</value></data>
+  <data name="Enum.CheckInTopic.Medication" xml:space="preserve"><value>Medication</value></data>
+  <data name="Enum.CheckInTopic.Allergies" xml:space="preserve"><value>Allergies</value></data>
+  <data name="Enum.CheckInTopic.GeneralCheckUp" xml:space="preserve"><value>General check-up</value></data>
+  <data name="Enum.CheckInOutcome.Discussed" xml:space="preserve"><value>Discussed</value></data>
+  <data name="Enum.CheckInOutcome.NotNow" xml:space="preserve"><value>Not now</value></data>
+  <data name="Enum.CheckInOutcome.Planned" xml:space="preserve"><value>Visit planned</value></data>
+  <data name="Enum.GuidanceKind.Dietitian" xml:space="preserve"><value>Dietitian</value></data>
+  <data name="Enum.GuidanceKind.Doctor" xml:space="preserve"><value>Doctor</value></data>
+  <data name="Enum.GuidanceKind.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Enum.GuidanceStatus.Draft" xml:space="preserve"><value>Not applied</value></data>
+  <data name="Enum.GuidanceStatus.Applied" xml:space="preserve"><value>Applied</value></data>
+  <data name="Enum.GuidanceStatus.Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="Enum.TripReason.PreferredDay" xml:space="preserve"><value>Your usual day</value></data>
+  <data name="Enum.TripReason.BeforePerishableUse" xml:space="preserve"><value>Before fresh food is needed</value></data>
+  <data name="Enum.TripReason.StoreClosed" xml:space="preserve"><value>The store is closed otherwise</value></data>
+  <data name="Enum.TripReason.AfterWork" xml:space="preserve"><value>After work</value></data>
+  <data name="Enum.TripReason.OpeningHours" xml:space="preserve"><value>Within opening hours</value></data>
+  <data name="Enum.TripReason.BeforeWork" xml:space="preserve"><value>Before work</value></data>
+  <data name="Enum.AdjustmentReason.Bought" xml:space="preserve"><value>Bought</value></data>
+  <data name="Enum.AdjustmentReason.Used" xml:space="preserve"><value>Used</value></data>
+  <data name="Enum.AdjustmentReason.Discarded" xml:space="preserve"><value>Thrown away</value></data>
+  <data name="Enum.AdjustmentReason.Corrected" xml:space="preserve"><value>Correction</value></data>
+  <data name="Enum.AdjustmentReason.Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Enum.DietTag.Vegetarian" xml:space="preserve"><value>Vegetarian</value></data>
+  <data name="Enum.DietTag.Vegan" xml:space="preserve"><value>Vegan</value></data>
+  <data name="Enum.DietTag.Pescatarian" xml:space="preserve"><value>Pescatarian</value></data>
+  <data name="Enum.DietTag.Halal" xml:space="preserve"><value>Halal</value></data>
+  <data name="Enum.DietTag.Kosher" xml:space="preserve"><value>Kosher</value></data>
+  <data name="Enum.DietTag.LactoseFree" xml:space="preserve"><value>Lactose free</value></data>
+  <data name="Enum.DietTag.GlutenFree" xml:space="preserve"><value>Gluten free</value></data>
+  <data name="Enum.AppLanguage.English" xml:space="preserve"><value>English</value></data>
+  <data name="Enum.AppLanguage.French" xml:space="preserve"><value>Français</value></data>
+  <data name="Enum.AppLanguage.Dutch" xml:space="preserve"><value>Nederlands</value></data>
+  <data name="Enum.VeyraFeature.Sleep" xml:space="preserve"><value>Sleep and alarms</value></data>
+  <data name="Enum.VeyraFeature.Routines" xml:space="preserve"><value>Routines</value></data>
+  <data name="Enum.VeyraFeature.Meals" xml:space="preserve"><value>Meal planning</value></data>
+  <data name="Enum.VeyraFeature.FoodTracking" xml:space="preserve"><value>Food log</value></data>
+  <data name="Enum.VeyraFeature.Hydration" xml:space="preserve"><value>Water</value></data>
+  <data name="Enum.VeyraFeature.Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Enum.VeyraFeature.HealthProfile" xml:space="preserve"><value>Health profile and targets</value></data>
+  <data name="Enum.VeyraFeature.ProfessionalGuidance" xml:space="preserve"><value>Professional guidance</value></data>
+  <data name="Enum.VeyraFeature.Supplements" xml:space="preserve"><value>Supplements and medicines</value></data>
+  <data name="Enum.VeyraFeature.Pantry" xml:space="preserve"><value>Pantry</value></data>
+  <data name="Enum.VeyraFeature.Shopping" xml:space="preserve"><value>Shopping</value></data>
+  <data name="Enum.VeyraFeature.HealthConnect" xml:space="preserve"><value>Import from Health Connect</value></data>
+  <data name="Enum.VeyraFeature.LocationReminders" xml:space="preserve"><value>Reminders near a shop</value></data>
+  <data name="Enum.ConsentPurpose.HealthData" xml:space="preserve"><value>Health-related data</value></data>
+  <data name="Enum.ConsentPurpose.HealthConnectImport" xml:space="preserve"><value>Health Connect import</value></data>
+  <data name="Enum.ConsentPurpose.LocationReminders" xml:space="preserve"><value>Location reminders</value></data>
+  <data name="Enum.ReminderCategory.Routine" xml:space="preserve"><value>Routines</value></data>
+  <data name="Enum.ReminderCategory.Water" xml:space="preserve"><value>Water</value></data>
+  <data name="Enum.ReminderCategory.Meal" xml:space="preserve"><value>Meals</value></data>
+  <data name="Enum.ReminderCategory.Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Enum.ReminderCategory.Supplement" xml:space="preserve"><value>Supplements</value></data>
+  <data name="Enum.ReminderCategory.Shopping" xml:space="preserve"><value>Shopping</value></data>
+  <data name="Enum.ReminderCategory.WeighIn" xml:space="preserve"><value>Weigh-in</value></data>
+  <data name="Enum.ReminderCategory.CheckIn" xml:space="preserve"><value>Health check-in</value></data>
+  <data name="Enum.DayDifferenceKind.Added" xml:space="preserve"><value>added</value></data>
+  <data name="Enum.DayDifferenceKind.Removed" xml:space="preserve"><value>removed</value></data>
+  <data name="Enum.DayDifferenceKind.WakeMoved" xml:space="preserve"><value>wake time moved</value></data>
+  <data name="Enum.DayDifferenceKind.Unchanged" xml:space="preserve"><value>unchanged</value></data>
+  <data name="Enum.ClockChange.None" xml:space="preserve"><value>no clock change</value></data>
+  <data name="Enum.ClockChange.Skipped" xml:space="preserve"><value>moved by the spring clock change</value></data>
+  <data name="Enum.ClockChange.Repeated" xml:space="preserve"><value>hour repeated by the autumn clock change</value></data>
+  <data name="Enum.PlanConflict.EarliestWakeExceeded" xml:space="preserve"><value>Wake time would be earlier than your limit.</value></data>
+  <data name="Enum.PlanConflict.LatestBedtimeExceeded" xml:space="preserve"><value>Bedtime would be later than your limit.</value></data>
+  <data name="Enum.PlanConflict.EveningOverlap" xml:space="preserve"><value>Evening tasks do not fit.</value></data>
+  <data name="Enum.RoutinePlacement.Morning" xml:space="preserve"><value>Morning</value></data>
+  <data name="Enum.RoutinePlacement.Evening" xml:space="preserve"><value>Evening</value></data>
+  <data name="Enum.RoutinePlacement.Either" xml:space="preserve"><value>Morning or evening</value></data>
+  <data name="Enum.WorkLocation.None" xml:space="preserve"><value>No work</value></data>
+  <data name="Enum.WorkLocation.OnSite" xml:space="preserve"><value>At the workplace</value></data>
+  <data name="Enum.WorkLocation.Remote" xml:space="preserve"><value>At home</value></data>
+  <data name="Enum.CommuteMode.None" xml:space="preserve"><value>None</value></data>
+  <data name="Enum.CommuteMode.Walk" xml:space="preserve"><value>On foot</value></data>
+  <data name="Enum.CommuteMode.Bike" xml:space="preserve"><value>Bike</value></data>
+  <data name="Enum.CommuteMode.Car" xml:space="preserve"><value>Car</value></data>
+  <data name="Enum.CommuteMode.PublicTransport" xml:space="preserve"><value>Public transport</value></data>
+  <data name="Enum.AlarmWarning.WindowEnding" xml:space="preserve"><value>The planned alarms end within three days. Open the app online.</value></data>
+  <data name="Enum.AlarmWarning.SnapshotStale" xml:space="preserve"><value>The alarms were not checked with the server for two days.</value></data>
+  <data name="Enum.AlarmWarning.NoFullScreen" xml:space="preserve"><value>The alarm cannot open over the lock screen.</value></data>
+  <data name="Enum.AlarmWarning.AlarmMissed" xml:space="preserve"><value>A planned alarm did not sound.</value></data>
+  <data name="Enum.AlarmWarning.RestoreRequired" xml:space="preserve"><value>Alarms must be restored. Open the app online.</value></data>
+  <data name="Enum.AlarmWarning.UpdateRequired" xml:space="preserve"><value>Update the app. It cannot read the new alarm information.</value></data>
+  <data name="Enum.AlarmWarning.SoundOff" xml:space="preserve"><value>The alarm volume is off or total silence is on. You would not hear an alarm.</value></data>
+  <data name="Enum.AlarmWarning.ExactAlarmsOff" xml:space="preserve"><value>Exact alarms are not allowed. Alarms arrive late, as notifications only.</value></data>
+  <data name="Shopping.Substituted" xml:space="preserve"><value>{0} is bought instead of {1}.</value></data>
+  <data name="Shopping.UndoReplace" xml:space="preserve"><value>Back to {0}</value></data>
+  <data name="Activity.Moved" xml:space="preserve"><value>Moved once from {0} to {1}.</value></data>
+  <data name="Activity.NoTime" xml:space="preserve"><value>This workout follows your working hours. If you do not work on {0}, it has no time and you get no reminder.</value></data>
+  <data name="Shopping.NotAllowed" xml:space="preserve"><value>Warning: do not buy {0}. It is no longer allowed for you, because of an allergy or food rule, or it was withdrawn.</value></data>
+  <data name="Shopping.NotNeeded" xml:space="preserve"><value>No meal needs {0} any more. You can remove it.</value></data>
+  <data name="Error.Shopping.List.VersionMismatch" xml:space="preserve"><value>The list changed in the meantime. It has been read again and your change was not saved. Check it and try again.</value></data>
+  <data name="Error.Shopping.Line.Changed" xml:space="preserve"><value>This line now asks for something else, so your tick was not recorded and it stays to buy. If you already bought it, add it to your pantry.</value></data>
+  <data name="Error.Shopping.Line.Checked" xml:space="preserve"><value>This line is already ticked off, so it was not changed. Untick it first.</value></data>
+  <data name="Error.Shopping.List.Closed" xml:space="preserve"><value>This shopping list is closed because its trip or period is over. Nothing was changed. Make a new list.</value></data>
+  <data name="Error.Shopping.List.WindowOver" xml:space="preserve"><value>This week is over. Nothing was changed. Make a new list.</value></data>
+  <data name="Shopping.AlreadyBought" xml:space="preserve"><value>bought</value></data>
+  <data name="Error.Shopping.Line.SubstituteNotAllowed" xml:space="preserve"><value>This substitute does not fit your allergies, diet or other food rules. Nothing was changed.</value></data>
+  <data name="Error.Shopping.Line.SubstituteNotOffered" xml:space="preserve"><value>This substitute is no longer offered for this line. Nothing was changed.</value></data>
+  <data name="Error.Shopping.Line.ProductNotSuitable" xml:space="preserve"><value>This product does not fit this line. Nothing was changed.</value></data>
+  <data name="Error.Activity.Reschedule.Stale" xml:space="preserve"><value>That suggestion was out of date, so nothing was moved. The screen has been read again.</value></data>
+  <data name="Enum.AlarmDeliveryStatus.Registered" xml:space="preserve"><value>Alarm set</value></data>
+  <data name="Enum.AlarmDeliveryStatus.FallbackNotification" xml:space="preserve"><value>Notification only</value></data>
+  <data name="Enum.AlarmDeliveryStatus.Missing" xml:space="preserve"><value>Not set</value></data>
+  <data name="Enum.MeasureUnit.Gram" xml:space="preserve"><value>g</value></data>
+  <data name="Enum.MeasureUnit.Millilitre" xml:space="preserve"><value>ml</value></data>
+  <data name="Enum.MeasureUnit.Piece" xml:space="preserve"><value>piece</value></data>
+  <data name="Enum.QuantityUnit.Gram" xml:space="preserve"><value>g</value></data>
+  <data name="Enum.QuantityUnit.Kilogram" xml:space="preserve"><value>kg</value></data>
+  <data name="Enum.QuantityUnit.Millilitre" xml:space="preserve"><value>ml</value></data>
+  <data name="Enum.QuantityUnit.Litre" xml:space="preserve"><value>l</value></data>
+  <data name="Enum.QuantityUnit.Piece" xml:space="preserve"><value>piece(s)</value></data>
+  <data name="Enum.MealKind.Breakfast" xml:space="preserve"><value>Breakfast</value></data>
+  <data name="Enum.MealKind.Lunch" xml:space="preserve"><value>Lunch</value></data>
+  <data name="Enum.MealKind.Dinner" xml:space="preserve"><value>Dinner</value></data>
+  <data name="Enum.MealKind.Snack" xml:space="preserve"><value>Snack</value></data>
+  <data name="Enum.SlotState.Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Enum.SlotState.EatingOut" xml:space="preserve"><value>Eating out</value></data>
+  <data name="Enum.SlotState.Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Enum.SlotState.Infeasible" xml:space="preserve"><value>No suitable meal</value></data>
+  <data name="Enum.Aisle.Produce" xml:space="preserve"><value>Fruit and vegetables</value></data>
+  <data name="Enum.Aisle.Dairy" xml:space="preserve"><value>Dairy</value></data>
+  <data name="Enum.Aisle.Meat" xml:space="preserve"><value>Meat</value></data>
+  <data name="Enum.Aisle.Fish" xml:space="preserve"><value>Fish</value></data>
+  <data name="Enum.Aisle.Bakery" xml:space="preserve"><value>Bakery</value></data>
+  <data name="Enum.Aisle.Pantry" xml:space="preserve"><value>Dry goods</value></data>
+  <data name="Enum.Aisle.Frozen" xml:space="preserve"><value>Frozen</value></data>
+  <data name="Enum.Aisle.Beverages" xml:space="preserve"><value>Drinks</value></data>
+  <data name="Enum.Aisle.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Enum.SalesChannel.Shelf" xml:space="preserve"><value>In the shop</value></data>
+  <data name="Enum.SalesChannel.Pickup" xml:space="preserve"><value>Pick-up</value></data>
+  <data name="Enum.SalesChannel.Delivery" xml:space="preserve"><value>Delivery</value></data>
+  <data name="Enum.StorageKind.Ambient" xml:space="preserve"><value>Cupboard</value></data>
+  <data name="Enum.StorageKind.Refrigerated" xml:space="preserve"><value>Fridge</value></data>
+  <data name="Enum.StorageKind.Frozen" xml:space="preserve"><value>Freezer</value></data>
+  <data name="Enum.ActivityKind.Walk" xml:space="preserve"><value>Walking</value></data>
+  <data name="Enum.ActivityKind.Run" xml:space="preserve"><value>Running</value></data>
+  <data name="Enum.ActivityKind.Cycle" xml:space="preserve"><value>Cycling</value></data>
+  <data name="Enum.ActivityKind.Strength" xml:space="preserve"><value>Strength</value></data>
+  <data name="Enum.ActivityKind.Swim" xml:space="preserve"><value>Swimming</value></data>
+  <data name="Enum.ActivityKind.Yoga" xml:space="preserve"><value>Yoga</value></data>
+  <data name="Enum.ActivityKind.TeamSport" xml:space="preserve"><value>Team sport</value></data>
+  <data name="Enum.ActivityKind.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Enum.PauseReason.Rest" xml:space="preserve"><value>rest</value></data>
+  <data name="Enum.PauseReason.Sick" xml:space="preserve"><value>illness</value></data>
+  <data name="Enum.PauseReason.Injury" xml:space="preserve"><value>injury</value></data>
+  <data name="Enum.TargetOutcome.Eligible" xml:space="preserve"><value>Targets proposed</value></data>
+  <data name="Enum.TargetOutcome.Ineligible" xml:space="preserve"><value>No automatic targets for you</value></data>
+  <data name="Enum.TargetOutcome.Infeasible" xml:space="preserve"><value>The goal cannot be reached safely</value></data>
+  <data name="Enum.TargetReason.Pregnancy" xml:space="preserve"><value>Pregnancy</value></data>
+  <data name="Enum.TargetReason.Breastfeeding" xml:space="preserve"><value>Breastfeeding</value></data>
+  <data name="Enum.TargetReason.KidneyCondition" xml:space="preserve"><value>Kidney condition</value></data>
+  <data name="Enum.TargetReason.HeartCondition" xml:space="preserve"><value>Heart condition</value></data>
+  <data name="Enum.TargetReason.Diabetes" xml:space="preserve"><value>Diabetes</value></data>
+  <data name="Enum.TargetReason.EatingDisorderHistory" xml:space="preserve"><value>History of an eating disorder</value></data>
+  <data name="Enum.TargetReason.OtherCondition" xml:space="preserve"><value>Other condition</value></data>
+  <data name="Enum.TargetReason.AgeOutsideRange" xml:space="preserve"><value>Age outside the covered range</value></data>
+  <data name="Enum.TargetReason.BmiOutsideRange" xml:space="preserve"><value>Body mass index outside the covered range</value></data>
+  <data name="Enum.TargetReason.BmiTooLowForLoss" xml:space="preserve"><value>Too light to lose weight</value></data>
+  <data name="Enum.TargetReason.GoalWeightTooLow" xml:space="preserve"><value>Target weight too low</value></data>
+  <data name="Enum.TargetReason.GoalTooFast" xml:space="preserve"><value>Goal too fast</value></data>
+  <data name="Enum.TargetReason.MinimumIntakeApplied" xml:space="preserve"><value>Minimum intake applied</value></data>
+  <data name="Enum.TargetReason.DeficitCapped" xml:space="preserve"><value>Reduction limited</value></data>
+  <data name="Enum.TargetReason.SurplusCapped" xml:space="preserve"><value>Increase limited</value></data>
+  <data name="Enum.TargetReason.ProfessionalLimitApplied" xml:space="preserve"><value>Professional limit applied</value></data>
+  <data name="Enum.TargetReason.TrendAboveExpected" xml:space="preserve"><value>Weight above the expected trend</value></data>
+  <data name="Enum.TargetReason.TrendBelowExpected" xml:space="preserve"><value>Weight below the expected trend</value></data>
+  <data name="Enum.TargetReason.GuidanceOutsideBounds" xml:space="preserve"><value>Guidance outside safe bounds</value></data>
+  <data name="Enum.BmiClass.Underweight" xml:space="preserve"><value>underweight</value></data>
+  <data name="Enum.BmiClass.Normal" xml:space="preserve"><value>normal weight</value></data>
+  <data name="Enum.BmiClass.Overweight" xml:space="preserve"><value>overweight</value></data>
+  <data name="Enum.BmiClass.Obese" xml:space="preserve"><value>obesity</value></data>
+  <data name="Enum.FormulaReference.Female" xml:space="preserve"><value>Female</value></data>
+  <data name="Enum.FormulaReference.Male" xml:space="preserve"><value>Male</value></data>
+  <data name="Enum.FormulaReference.Unspecified" xml:space="preserve"><value>Not specified</value></data>
+  <data name="Enum.ActivityLevel.Sedentary" xml:space="preserve"><value>Sedentary</value></data>
+  <data name="Enum.ActivityLevel.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Enum.ActivityLevel.Moderate" xml:space="preserve"><value>Moderate</value></data>
+  <data name="Enum.ActivityLevel.High" xml:space="preserve"><value>High</value></data>
+  <data name="Enum.HealthConcern.None" xml:space="preserve"><value>None</value></data>
+  <data name="Enum.HealthConcern.Pregnancy" xml:space="preserve"><value>Pregnancy</value></data>
+  <data name="Enum.HealthConcern.Breastfeeding" xml:space="preserve"><value>Breastfeeding</value></data>
+  <data name="Enum.HealthConcern.KidneyCondition" xml:space="preserve"><value>Kidney condition</value></data>
+  <data name="Enum.HealthConcern.HeartCondition" xml:space="preserve"><value>Heart condition</value></data>
+  <data name="Enum.HealthConcern.Diabetes" xml:space="preserve"><value>Diabetes</value></data>
+  <data name="Enum.HealthConcern.EatingDisorderHistory" xml:space="preserve"><value>History of an eating disorder</value></data>
+  <data name="Enum.HealthConcern.OtherCondition" xml:space="preserve"><value>Other condition</value></data>
+  <data name="Enum.WeightGoalKind.Lose" xml:space="preserve"><value>Lose weight</value></data>
+  <data name="Enum.WeightGoalKind.Maintain" xml:space="preserve"><value>Maintain</value></data>
+  <data name="Enum.WeightGoalKind.Gain" xml:space="preserve"><value>Gain weight</value></data>
+  <data name="Enum.DoseStatus.Taken" xml:space="preserve"><value>Taken</value></data>
+  <data name="Enum.DoseStatus.Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Enum.SupplementKind.Supplement" xml:space="preserve"><value>Supplement</value></data>
+  <data name="Enum.SupplementKind.Medicine" xml:space="preserve"><value>Medicine</value></data>
+  <data name="Enum.SupplementOrigin.SelfChosen" xml:space="preserve"><value>Chosen by me</value></data>
+  <data name="Enum.SupplementOrigin.Professional" xml:space="preserve"><value>From a professional</value></data>
+</root>

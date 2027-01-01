@@ -1,0 +1,9 @@
+@using Veyra.ViewModels.Privacy
+@inherits ScreenBase<PrivacyViewModel>
+
+<p>@ConsentTexts.PrivacyNotice(Words.Language)</p>
+@if (Model.Message is not null)
+{
+	<p role="alert">@Model.Message</p>
+}
+<FeatureChoices Model="Model" />

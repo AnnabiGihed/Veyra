@@ -1,0 +1,106 @@
+# BEGIN Veyra (ADR-0019)
+# Sites of Veyra on the shared Caddy (ADR-0019). provision.sh writes this block into the shared Caddyfile between these
+# marker lines; the rest of that file is never touched. The addresses are public and get Let's Encrypt certificates, so
+# their DNS records must point at the server.
+# The API and the back office trust X-Forwarded-* only on a request with the proxy key: provision.sh replaces the
+# proxy-key placeholder of each header_up line below with the key it holds in secrets/app/proxy_key when it writes the
+# block, so the key is never committed (the comment does not repeat the placeholder, so the key lands only there).
+# It likewise replaces each page placeholder line with the file of deploy/site (server/veyra_caddy_block.py), braces
+# escaped, and refuses a page that holds the heredoc marker. The placeholders and the markers sit in column 0 because a
+# heredoc body must carry its closing marker's indentation.
+
+(veyra_common) {
+	encode zstd gzip
+	# Deferred (">"), so it replaces an HSTS header the app already sends instead of adding a second one.
+	header >Strict-Transport-Security "max-age=31536000"
+	# Addresses of people who use a health application: no URI (it can hold a barcode or a position), no headers, and
+	# the client address only to its network.
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+				request>headers delete
+				resp_headers delete
+				request>remote_ip ip_mask {
+					ipv4 16
+					ipv6 32
+				}
+				request>client_ip ip_mask {
+					ipv4 16
+					ipv6 32
+				}
+			}
+		}
+	}
+}
+
+(veyra_unavailable) {
+	handle_errors 502 503 504 {
+		respond "Veyra: not deployed yet, or restarting." 503
+	}
+}
+
+(veyra_page) {
+	header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	header X-Content-Type-Options nosniff
+	header Referrer-Policy no-referrer
+	header Content-Type "text/html; charset=utf-8"
+}
+
+api.veyra.pivotsoftwares.com {
+	import veyra_common
+	request_body {
+		max_size 1MB
+	}
+	# Not for the internet: the back office calls the admin routes on the internal network, the contract and its viewer
+	# are for development, and only readiness is for the deployment gate.
+	@hidden {
+		path /api/v1/admin /api/v1/admin/* /openapi /openapi/* /scalar /scalar/* /health /health/*
+		not path /health/ready
+	}
+	# The API also accepts other spellings of the version, such as v1.0.
+	@hidden_admin path_regexp (?i)^/api/v[^/]+/admin(/|$)
+	route {
+		respond @hidden 404
+		respond @hidden_admin 404
+		reverse_proxy veyra-api:8080 {
+			header_up X-Veyra-Proxy-Key VEYRA_PROXY_KEY_PLACEHOLDER
+		}
+	}
+	import veyra_unavailable
+}
+
+admin.veyra.pivotsoftwares.com {
+	import veyra_common
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy veyra-web:8080 {
+		header_up X-Veyra-Proxy-Key VEYRA_PROXY_KEY_PLACEHOLDER
+	}
+	import veyra_unavailable
+}
+
+veyra.pivotsoftwares.com {
+	import veyra_common
+	handle /privacy {
+		import veyra_page
+		respond <<VEYRA_PAGE_END
+VEYRA_PRIVACY_NOTICE_PLACEHOLDER
+VEYRA_PAGE_END 200
+	}
+	handle /delete-account {
+		import veyra_page
+		respond <<VEYRA_PAGE_END
+VEYRA_ACCOUNT_DELETION_PLACEHOLDER
+VEYRA_PAGE_END 200
+	}
+	handle / {
+		redir * /privacy 302
+	}
+	handle {
+		respond 404
+	}
+}
+# END Veyra (ADR-0019)

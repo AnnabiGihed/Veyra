@@ -1,0 +1,111 @@
+@page "/"
+@inherits ScreenBase<TodayViewModel>
+
+<AlarmNotices Report="Model.Alarms" Only="Problems" />
+
+<ScreenFrame Model="Model" Title="@T("Nav.Today")" EmptyText="@T("Today.Empty")">
+	<Empty>
+		<RadzenLink Path="onboarding" Text="@T("Today.ChooseFeatures")" />
+	</Empty>
+	<ChildContent>
+		@if (Model.Day is { } day)
+		{
+			<p>@Day(day.Date)</p>
+			@if (day.NextReminder is { } reminder)
+			{
+				<p>@F("Today.NextReminder", N(reminder.Category), Clock(reminder.AtUtc, Model.Zone))</p>
+			}
+			@if (day.Sleep is { } sleep)
+			{
+				<RadzenCard class="vy-sleep">
+					<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Today.NextAlarm")</RadzenText>
+					<p>@(sleep.NextAlarm is { } alarm ? Clock(alarm.WakeLocal) : T("Today.NoAlarm"))</p>
+					<RadzenLink Path="alarms" Text="@T("Nav.Alarms")" />
+				</RadzenCard>
+			}
+			@if (day.Routines is { } routines)
+			{
+				<RadzenCard class="vy-routines">
+					<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Today.Routines")</RadzenText>
+					@foreach (var task in routines.Tasks)
+					{
+						var pending = Model.PendingCompletion(task.StableId);
+						var isDone = pending ?? task.CompletedAtUtc is not null;
+						<div class="vy-row vy-task" @key="task.StableId">
+							<span>@Clock(task.StartAtUtc, Model.Zone) @task.Name</span>
+							@if (isDone)
+							{
+								<span class="vy-done-state"><RadzenIcon Icon="check_circle" aria-hidden="true" /> @T("Today.Completed")</span>
+							}
+							@if (pending is not null)
+							{
+								<RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="@T("Common.Pending")" />
+							}
+							<RadzenButton class="vy-check" Text="@T(isDone ? "Today.Undo" : "Today.Done")" ButtonStyle="@(isDone ? ButtonStyle.Light : ButtonStyle.Primary)" Disabled="Model.IsDemo" Click="() => Model.CompleteTaskAsync(task, !isDone, Cancel)" />
+						</div>
+					}
+					@if (routines.Tasks.Count == 0)
+					{
+						<p>@T("Today.NothingPlanned")</p>
+					}
+				</RadzenCard>
+			}
+			@if (day.Meals is { } meals)
+			{
+				<RadzenCard class="vy-meals">
+					<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Nav.Meals")</RadzenText>
+					@foreach (var meal in meals.Meals)
+					{
+						<p @key="meal.StableId">@N(meal.Kind): @(meal.RecipeName ?? N(meal.State))</p>
+					}
+					@if (meals.Meals.Count == 0)
+					{
+						<p>@T("Today.NothingPlanned")</p>
+					}
+				</RadzenCard>
+			}
+			@if (day.Hydration?.Day is { } water)
+			{
+				<RadzenCard class="vy-water">
+					<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Nav.Water")</RadzenText>
+					<p>@F("Water.Progress", water.TotalMl + Model.PendingWaterMl, water.Target.TargetMl)</p>
+					<RadzenLink Path="water" Text="@T("Water.Add")" />
+				</RadzenCard>
+			}
+			@if (day.Food?.Day is { } food)
+			{
+				<RadzenCard>
+					<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Nav.Food")</RadzenText>
+					<p>@F("Food.Total", Amount(food.Total.Kcal))</p>
+				</RadzenCard>
+			}
+			@if (day.Activity?.Day is { } activity)
+			{
+				<RadzenCard>
+					<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Nav.Activity")</RadzenText>
+					@foreach (var plan in activity.Planned)
+					{
+						<p @key="plan.Id">@N(plan.Slot.Kind), @F("Common.Minutes", plan.Slot.Minutes)</p>
+					}
+				</RadzenCard>
+			}
+			@if (day.Supplements is { } supplements)
+			{
+				<RadzenCard>
+					<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Nav.Supplements")</RadzenText>
+					@foreach (var dose in supplements.Doses)
+					{
+						<p>@Clock(dose.Slot) @dose.Name</p>
+					}
+				</RadzenCard>
+			}
+			@if (day.Shopping is { } shopping)
+			{
+				<RadzenCard class="vy-shopping">
+					<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Nav.Shopping")</RadzenText>
+					<p>@F("Today.OpenLines", shopping.OpenLines)</p>
+				</RadzenCard>
+			}
+		}
+	</ChildContent>
+</ScreenFrame>

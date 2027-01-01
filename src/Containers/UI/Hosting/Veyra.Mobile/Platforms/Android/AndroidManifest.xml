@@ -1,4 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <!-- One approximate position, asked after a tap, to find shops nearby. -->
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <!-- Neither precise nor background location, also not through a library. -->
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+  <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
+  <!-- Phones without location can install the app; the coarse permission would otherwise require it. -->
+  <uses-feature android:name="android.hardware.location" android:required="false" />
+  <uses-feature android:name="android.hardware.location.network" android:required="false" />
+  <!-- Calls to the Veyra API and to Google sign-in. -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Shows the offline banner and sends waiting actions when a network returns. -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- Alarms and reminders are notifications (Android 13 asks the person). -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- Wake alarms must ring at the approved minute; the person allows it in the system settings. -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+  <!-- The ringing screen over the lock screen. -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <!-- Alarms and reminders are lost on a restart and are registered again. -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- The alarm keeps ringing while the app is closed. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+  <!-- Keeps the processor awake while an alarm rings. -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- The optional Health Connect import; read only, asked when the person starts an import. -->
+  <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+  <uses-permission android:name="android.permission.health.READ_SLEEP" />
+  <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+  <uses-permission android:name="android.permission.health.READ_STEPS" />
+  <!-- allowBackup stops cloud backup, but from Android 12 not a transfer between phones; the rules exclude both. -->
+  <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:supportsRtl="true" android:usesCleartextTraffic="false">
+    <!-- Android 14 refuses Health Connect permissions unless the app answers "why do you need this". -->
+    <activity-alias
+        android:name="com.annabigihed.veyra.HealthPermissionUsage"
+        android:targetActivity="com.annabigihed.veyra.HealthAccessActivity"
+        android:exported="true"
+        android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+        <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+      </intent-filter>
+    </activity-alias>
+  </application>
 </manifest>

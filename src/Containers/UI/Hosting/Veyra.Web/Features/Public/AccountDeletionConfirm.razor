@@ -1,0 +1,26 @@
+@page "/account-deletion/confirm"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout PublicLayout
+
+<PageTitle>@Text["ConfirmTitle"]</PageTitle>
+
+<h1>@Text["ConfirmTitle"]</h1>
+@if (email is null)
+{
+	<p>@Text["NothingToConfirm"]</p>
+	<p><a class="public-button" href="/account-deletion">@Text["StartAgain"]</a></p>
+}
+else
+{
+	<p><strong>@Text["SignedInAs", email]</strong></p>
+	<p>@Text["ConfirmWarning"]</p>
+	<p>@Text["Staff"]</p>
+	<form method="post" action="/account-deletion/delete" class="public-actions">
+		<AntiforgeryToken />
+		<input type="hidden" name="attempt" value="@attempt" />
+		<button type="submit" class="public-button public-danger" name="decision" value="delete">@Text["Delete"]</button>
+		<button type="submit" class="public-button public-secondary" name="decision" value="cancel">@Text["Cancel"]</button>
+	</form>
+	<p><a href="/account-deletion/start">@Text["OtherAccount"]</a></p>
+}

@@ -12,3 +12,9 @@ TestResults
 **/*.user
 **/*.binlog
 test
+**/appsettings.Development.json
+**/.env
+**/*.pem
+**/*.key
+**/*.jks
+**/*.keystore

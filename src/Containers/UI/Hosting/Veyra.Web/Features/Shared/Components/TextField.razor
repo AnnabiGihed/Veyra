@@ -1,0 +1,11 @@
+<Field Label="@Label" For="@Name">
+	<RadzenTextBox Name="@Name" id="@Name" @bind-Value:get="Value" @bind-Value:set="ValueChanged.InvokeAsync" MaxLength="MaxLength" Style="width:100%" />
+	@if (Required)
+	{
+		<RadzenRequiredValidator Component="@Name" Text="@($"{Label} is required.")" />
+	}
+	@if (Pattern is not null)
+	{
+		<RadzenRegexValidator Component="@Name" Pattern="@Pattern" Text="@PatternText" />
+	}
+</Field>

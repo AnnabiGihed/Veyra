@@ -1,0 +1,117 @@
+@page "/food"
+@inherits ScreenBase<FoodLogViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Nav.Food")" EmptyText="@T("Food.Empty")" AlwaysShowContent="true" ShowsContentOnFailure="true">
+	@if (Model.Day is { } day)
+	{
+		<p>@F("Food.Total", Amount(day.Total.Kcal))</p>
+		<p>@F("Food.Protein", Amount(day.Total.Protein))</p>
+		@if (day.TargetKcal is { } target)
+		{
+			<p>@F("Food.Target", target)</p>
+			<RadzenProgressBar Value="(double)day.Total.Kcal" Max="target" ShowValue="false" aria-label="@T("Nav.Food")" />
+		}
+		@if (day.RemainingKcal is { } remaining)
+		{
+			<p>@F("Food.Remaining", remaining)</p>
+		}
+		@if (day.Warnings.Contains("LowIntake", StringComparer.Ordinal))
+		{
+			<p role="alert">@T("Food.LowIntake")</p>
+		}
+	}
+	@foreach (var action in Model.Pending)
+	{
+		<div class="vy-row" @key="action.OperationId">
+			<span>@action.Label</span>
+			<RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="@T("Common.Pending")" />
+		</div>
+	}
+	@if (Model.Planned.Count > 0)
+	{
+		<fieldset>
+			<legend>@T("Food.Planned")</legend>
+			<NumberField Label="@T("Food.Portions")" @bind-Value="Model.Portions" class="vy-portions" />
+			@foreach (var slot in Model.Planned)
+			{
+				<div class="vy-row" @key="slot.StableId">
+					<span>@N(slot.Kind): @slot.RecipeName</span>
+					<RadzenButton class="vy-log-planned" Text="@T("Food.Ate")" aria-label="@($"{T("Food.Ate")}: {slot.RecipeName}")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.LogPlannedAsync(slot, Cancel)" />
+				</div>
+			}
+		</fieldset>
+	}
+	<fieldset>
+		<legend>@T("Food.Quick")</legend>
+		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-quick-name" @bind="Model.QuickName" /></label>
+		<NumberField Label="@T("Food.Kcal")" @bind-Value="Model.QuickKcal" class="vy-quick-kcal" />
+		<RadzenButton class="vy-quick-add" Text="@T("Common.Add")" Disabled="Model.IsDemo" Click="() => Model.AddQuickAsync(Cancel)" />
+	</fieldset>
+	<nav class="vy-row" aria-label="@T("Nav.Food")">
+		<RadzenLink Path="food/mine" Text="@T("Foods.Title")" />
+		<RadzenLink Path="food/recipes" Text="@T("Recipes.Title")" />
+	</nav>
+	<RadzenButton class="vy-copy" Text="@T("Food.CopyYesterday")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.CopyYesterdayAsync(Cancel)" />
+	@if (Model.Recent.Count > 0)
+	{
+		<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Food.Recent")</RadzenText>
+		@foreach (var entry in Model.Recent)
+		{
+			<div class="vy-row" @key='("recent", entry.Id)'>
+				<span>@entry.Name, @Amount(entry.Quantity) @N(entry.Unit)</span>
+				<RadzenButton class="vy-repeat" Text="@T("Common.Add")" Disabled="Model.IsDemo" Click="() => Model.RepeatAsync(entry, Cancel)" />
+			</div>
+		}
+	}
+	@if (Model.Week is { } week)
+	{
+		<RadzenText TextStyle="TextStyle.H6" TagName="TagName.H2">@T("Food.Week")</RadzenText>
+		@foreach (var total in week.Days)
+		{
+			<p @key="total.Date">@Day(total.Date): @F("Food.DayTotal", Amount(total.Kcal), Amount(total.ProteinGrams), total.EntryCount)</p>
+		}
+		@if (week.AverageKcal is { } average)
+		{
+			<p>@F("Food.Average", Amount(average))</p>
+		}
+		@if (week.ChangeKcal is { } change)
+		{
+			<p>@F("Food.Change", Amount(change))</p>
+		}
+	}
+	@if (Model.Day is { } shown)
+	{
+		@foreach (var entry in shown.Entries)
+		{
+			<div class="vy-row" @key='("logged", entry.Id)'>
+				<span>@N(entry.Meal): @entry.Name, @Amount(entry.Quantity) @N(entry.Unit)</span>
+				<RadzenButton class="vy-edit-entry" Text="@T("Common.Edit")" aria-label="@($"{T("Common.Edit")}: {entry.Name}")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsDemo" Click="() => Model.Edit(entry)" />
+				<RadzenButton aria-label="@($"{T("Common.Remove")}: {entry.Name}")" Text="@T("Common.Remove")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(entry.Id, Cancel)" />
+			</div>
+		}
+		@if (Model.Edited is { } edited)
+		{
+			<fieldset class="vy-edit-form">
+				<legend>@edited.Name</legend>
+				<NumberField Label="@($"{T("Food.Quantity")} ({N(edited.Unit)})")" @bind-Value="Model.EditedQuantity" class="vy-edited-quantity" />
+				<RadzenButton class="vy-save-entry" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveEditAsync(Cancel)" />
+				<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.CancelEdit" />
+			</fieldset>
+		}
+		@if (shown.Entries.Count == 0 && Model.Pending.Count == 0)
+		{
+			<p class="vy-empty">@T("Food.Empty")</p>
+		}
+		<label class="vy-field">@T("Food.Search")<input type="search" maxlength="100" @bind="Model.Term" /></label>
+		<RadzenButton class="vy-search" Text="@T("Food.Search")" Click="() => Model.SearchAsync(Cancel)" />
+		<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.Quantity" class="vy-quantity" />
+		<RadzenDropDown @bind-Value="Model.Meal" Data="Choices<MealKind>()" TextProperty="Text" ValueProperty="Value" />
+		@foreach (var food in Model.Results)
+		{
+			<div class="vy-row" @key="food.Id">
+				<span>@food.Name @food.Brand (@N(food.Unit))</span>
+				<RadzenButton class="vy-add" Text="@T("Common.Add")" Click="() => Model.AddAsync(food, Cancel)" />
+			</div>
+		}
+	}
+</ScreenFrame>

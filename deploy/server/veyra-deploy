@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Forced command of the veyra-deploy account (ADR-0019).
+#
+# The deploy key in ~veyra-deploy/.ssh/authorized_keys is `restrict`ed to this program, so whatever the client asks for
+# arrives in SSH_ORIGINAL_COMMAND. Only these commands pass, and they are handed to the root helper through the single
+# sudoers line provision.sh writes:
+#   deploy sha-<12 hex> [force] [drill]   deploy that release (force: inside the job window; drill: prove the rollback)
+#   rollback [force]                      go back to the previous release
+#   status                                print the releases, the health and whether the copies allow a public release
+#   public-ready                          exit 0 when the copies allow a public release, 5 when they do not
+# Anything else is refused with exit code 2, also `start` of veyra-deploy-root, which is for root on the server. provision.sh installs this file to /usr/local/bin.
+set -euo pipefail
+# A failure inside $(...) ends it. Errexit is still off in a condition, so a failure that matters is handled by hand.
+shopt -s inherit_errexit
+
+readonly ROOT_HELPER=/usr/local/sbin/veyra-deploy-root
+
+# Prints the accepted words of a command, one per line; returns 1 for anything not in the list above.
+parse_command() {
+	local command=$1
+	[[ $command =~ ^[a-z0-9\ -]{1,40}$ ]] || return 1
+	local -a words
+	read -r -a words <<<"$command"
+	case "${words[0]:-}" in
+		deploy)
+			((${#words[@]} >= 2 && ${#words[@]} <= 4)) || return 1
+			[[ ${words[1]} =~ ^sha-[0-9a-f]{12}$ ]] || return 1
+			local seen=" " option
+			for option in "${words[@]:2}"; do
+				[[ $option == force || $option == drill ]] || return 1
+				[[ $seen != *" $option "* ]] || return 1
+				seen+="$option "
+			done
+			;;
+		rollback)
+			((${#words[@]} == 1)) || [[ ${#words[@]} -eq 2 && ${words[1]} == force ]] || return 1
+			;;
+		status | public-ready)
+			((${#words[@]} == 1)) || return 1
+			;;
+		*)
+			return 1
+			;;
+	esac
+	printf '%s\n' "${words[@]}"
+}
+
+main() {
+	local -a args
+	if ! mapfile -t args < <(parse_command "${SSH_ORIGINAL_COMMAND:-}") || ((${#args[@]} == 0)); then
+		echo "veyra-deploy: refused. Use: deploy sha-<12 hex> [force] [drill] | rollback [force] | status | public-ready" >&2
+		exit 2
+	fi
+	exec sudo -n "$ROOT_HELPER" "${args[@]}"
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	main "$@"
+fi

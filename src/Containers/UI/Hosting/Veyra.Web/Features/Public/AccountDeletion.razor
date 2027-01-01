@@ -1,0 +1,25 @@
+@page "/account-deletion"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout PublicLayout
+
+<PageTitle>@Text["Title"]</PageTitle>
+
+<h1>@Text["Title"]</h1>
+@if (ProblemKey is not null)
+{
+	<p class="public-notice" role="status">@Text[ProblemKey]</p>
+}
+<p>@Text["Intro"]</p>
+<p>@Text["Effect"]</p>
+<p>@Text["Export"]</p>
+<p>@Text["Staff"]</p>
+@if (isAvailable)
+{
+	<p><a class="public-button" href="/account-deletion/start">@Text["Continue"]</a></p>
+}
+<p>@Text["InApp"]</p>
+<h2>@Text["KeptTitle"]</h2>
+<p>@Text["KeptRecord"]</p>
+<p>@Text["KeptServer"]</p>
+<p>@Text["KeptElsewhere"]</p>

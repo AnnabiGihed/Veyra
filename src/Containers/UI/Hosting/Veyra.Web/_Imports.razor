@@ -1,0 +1,17 @@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Radzen
+@using Radzen.Blazor
+@using Veyra.Web.Features.Authentication
+@using Veyra.Web.Features.Catalog
+@using Veyra.Web.Features.Layout
+@using Veyra.Web.Features.Shared.Api.Contracts
+@using Veyra.Web.Features.Shared.Components
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+
+@* Every page is staff only unless it allows anonymous visitors; the router inside an open circuit checks this, not the fallback policy of the host. *@
+@attribute [Authorize(Roles = StaffClaims.StaffRole)]

@@ -1,6 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <!--
+    The SDK restores the package that holds blazor.web.js only when it sees .razor files. The image restores from the
+    project files alone, so without this the published site has no Blazor script and its pages stay blank.
+  -->
+  <PropertyGroup>
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+  </PropertyGroup>
+
   <ItemGroup>
+    <PackageReference Include="Pivot.Framework.Authentication.Google" />
     <PackageReference Include="Radzen.Blazor" />
   </ItemGroup>
 

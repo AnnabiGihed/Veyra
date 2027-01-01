@@ -4,11 +4,108 @@
 
 ### Added
 
-- Scaffold the .NET 11 solution, host shells, shared libraries and empty test
-  projects for the approved Veyra architecture.
+- Create the .NET 11 solution with the API, the jobs worker, the admin web, the
+  Android app and their shared libraries.
+- Sign in with Google at `/api/v1/sessions`, with device sessions that you
+  can refresh and end.
+- Read, export and delete an account at `/api/v1/account`, and set its
+  language and home time zone.
+- Turn features on or off and give or withdraw consent at `/api/v1/privacy`.
+- Set up sleep, work hours and a commute at `/api/v1/sleep`, and routine tasks
+  at `/api/v1/routines/tasks`.
+- Propose a 14-day schedule at `/api/v1/schedule/proposals`, confirm it, and
+  read the resulting plan and alarms. The server never changes an alarm
+  without a confirmation.
+- Mark days as different from your usual week at `/api/v1/schedule/overrides`,
+  read Belgian holidays at `/api/v1/schedule/holidays`, and preview the effect
+  of running late or a late night before you change anything.
+- Log your nights at `/api/v1/sleep/logs` and read a weekly summary at
+  `/api/v1/sleep/weeks/{monday}`.
+- Keep a health profile, weight log and professional guidance at
+  `/api/v1/health`, and propose calorie and protein targets that apply after a
+  confirmation. The API refuses to calculate until a dietitian's approval of
+  the health policy is configured.
+- Set a weight goal, and read your weight trend and body mass index (BMI) at
+  `/api/v1/health`.
+- Turn on a check-in every few months about topics to discuss with a
+  professional at `/api/v1/health/check-ins`. You choose the topics and the
+  interval. It is off until you turn it on.
+- Track water, workouts, supplements and medicines, and import records from
+  Health Connect. Veyra never suggests a dose.
+- Plan a week of meals at `/api/v1/meals` from your diets, allergies, time and
+  equipment, then confirm it. You can swap, lock or regenerate meals.
+- Log food at `/api/v1/tracking` and add your own foods and recipes. An entry
+  keeps its nutrition when the catalogue changes later.
+- Maintain ingredients, foods and recipes at `/api/v1/admin/catalog` as staff.
+  Every staff change is written to an audit log.
+- Keep a pantry at `/api/v1/pantry` and build shopping lists from the confirmed
+  meal plan at `/api/v1/shopping`. A list compares stores and names a cheapest
+  one only when every line has a recent price there.
+- Change or replace a line of a shopping list. The list offers only
+  substitutes that your allergies and diet allow, and marks a line that is no
+  longer allowed.
+- Find stores near a position, or by name or address, at
+  `/api/v1/retail/stores`.
+- Accept a suggested new time for a missed workout, and look up ingredients by
+  ID at `/api/v1/ingredients/by-id`.
+- Maintain stores, products, source permissions and prices at
+  `/api/v1/admin/retail` as staff.
+- Import Open Prices data and clean up expired records in the `Veyra.Jobs`
+  worker. The import and the Open Food Facts barcode lookup are off by default.
+- List the terms that professional guidance can exclude at
+  `/api/v1/health/guidance/exclusions`. Guidance with an unknown term is
+  refused, so that an exclusion is never ignored in silence.
+- Read the day at `/api/v1/today` and the coming reminders at
+  `/api/v1/reminders`. Choose quiet hours, categories and a daily limit at
+  `/api/v1/notifications/settings`.
+- Register a device for push hints. No push provider is connected yet, so
+  nothing is sent.
+- Publish the API, worker and admin images from `main` and deploy them to the
+  shared server, with a database dump before each migration and a return to
+  the previous release when a health check fails.
+- Build the signed Android app from `main` and publish it as a GitHub release
+  after the server runs the same commit. Releases stay drafts until
+  `VEYRA_RELEASE_CHANNEL` is `public`.
+- Back up the database, encrypted, to storage outside the server.
+- Publish the generated API contract at `docs/api/openapi.json`. A test fails
+  when it differs from the served contract.
+- Manage the catalogue, stores, prices, imports and the audit log in the admin
+  web, after a Google sign-in with a staff account.
+- Use the Android app in English, French or Dutch. It covers all the areas
+  above, shows your plan offline and has a demo without an account.
+- Add water from a widget on the Android home screen.
+- Ring wake alarms on the phone without a connection. The app warns when a
+  setting would silence an alarm and reports an alarm that was missed.
+- Record food, water, routine tasks and shopping items offline. The app sends
+  them when the connection returns.
+- Reset Veyra on a phone when the app cannot read its storage.
+- Delete your account without the app at `/account-deletion` in the admin web.
+  You prove your Google account and confirm. The page is available in English,
+  French and Dutch.
+- Report liveness at `/health/live` and readiness at `/health/ready` in the API
+  and the admin web. API readiness includes a query to the database.
+- Start PostgreSQL through the Aspire AppHost. Local startup now needs Docker.
 
 ### Security
 
+- Refuse to start when the token signing key is missing outside Development
+  or is not a P-256 private key.
+- Leave exception text out of API answers outside Development.
+- Trust a forwarded client address only on a request that carries the key in
+  `ReverseProxy:Key`. The API and the admin web do not start in Production
+  without it.
+- Refuse accounts without staff access in the admin web before storing anything
+  about them, and end a staff session as soon as the API refuses its rights.
+- Call the API from the admin web directly, never through a proxy configured on
+  the machine.
+- Read secrets from files in `/run/secrets`, and refuse a file with unexpected
+  control characters.
+- Serve the detailed `/health` report only in Development.
+- Refuse dates outside the years 1900 to 2199 in request bodies with a 400.
+- Refuse the zero character in request text with a 400 instead of failing in
+  the database.
+- Serve the API reference and contract only in Development.
+- Exclude all app data from Android cloud backup and phone-to-phone transfer.
 - Explicitly disallow cleartext network traffic in the Android app ([#4]).
 
 [#4]: https://github.com/AnnabiGihed/Veyra/pull/4

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Uw Veyra-account verwijderen</value></data>
+  <data name="Intro" xml:space="preserve"><value>U meldt u aan met het Google-account dat u voor Veyra gebruikt, controleert het e-mailadres en bevestigt daarna. Aanmelden verwijdert niets.</value></data>
+  <data name="Effect" xml:space="preserve"><value>Bij het verwijderen verdwijnen uw account en de bijbehorende persoonlijke gegevens en worden alle apparaten afgemeld. Dit kan niet ongedaan worden gemaakt.</value></data>
+  <data name="Staff" xml:space="preserve"><value>Personeelsleden verliezen ook hun sessie op de beheerwebsite.</value></data>
+  <data name="Export" xml:space="preserve"><value>Wilt u een kopie bewaren, exporteer dan eerst uw gegevens in de privacy-instellingen van de Veyra-app.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Doorgaan met Google</value></data>
+  <data name="InApp" xml:space="preserve"><value>U kunt uw account ook in de Veyra-app verwijderen: meld u aan, open de privacy-instellingen, kies om uw account te verwijderen en bevestig.</value></data>
+  <data name="KeptTitle" xml:space="preserve"><value>Wat overblijft na een verwijdering</value></data>
+  <data name="KeptRecord" xml:space="preserve"><value>Veyra registreert de verwijdering met een intern accountnummer en het tijdstip. Daarmee wordt het account opnieuw verwijderd wanneer een back-up wordt teruggezet.</value></data>
+  <data name="KeptServer" xml:space="preserve"><value>Back-ups op de server van vóór de verwijdering kunnen uw gegevens nog bevatten. Ze worden tot 30 dagen bewaard; de nieuwste blijft langer staan wanneer er geen nieuwere back-up kan worden gemaakt.</value></data>
+  <data name="KeptElsewhere" xml:space="preserve"><value>Versleutelde back-upkopieën bij een andere aanbieder kunnen uw gegevens nog bevatten tot ze vervallen.</value></data>
+  <data name="ProblemCancelled" xml:space="preserve"><value>U hebt geannuleerd. Er is niets verwijderd. Meld u op een gedeelde computer nu af bij Google.</value></data>
+  <data name="ProblemSignIn" xml:space="preserve"><value>Het aanmelden bij Google is niet voltooid. Er is niets verwijderd. U kunt het opnieuw proberen.</value></data>
+  <data name="ProblemExpired" xml:space="preserve"><value>Die bevestiging kan niet meer worden gebruikt. Ze is na vijf minuten verlopen of al gebruikt. Weet u niet zeker of het account is verwijderd, begin dan opnieuw: twee keer verwijderen kan geen kwaad.</value></data>
+  <data name="ProblemUnconfirmed" xml:space="preserve"><value>Veyra heeft de verwijdering niet bevestigd. Begin opnieuw: twee keer verwijderen kan geen kwaad.</value></data>
+  <data name="ProblemReplaced" xml:space="preserve"><value>Die pagina toont niet uw laatste aanmelding bij Google en heeft daarom niets gewijzigd. Begin opnieuw.</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Verwijdering bevestigen</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Google-account: {0}</value></data>
+  <data name="ConfirmWarning" xml:space="preserve"><value>Hiermee verwijdert u het Veyra-account van dit Google-account, als er een is. Dit kan niet ongedaan worden gemaakt.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Mijn account verwijderen</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="OtherAccount" xml:space="preserve"><value>Een ander account gebruiken</value></data>
+  <data name="NothingToConfirm" xml:space="preserve"><value>Er is niets te bevestigen. Een bevestiging is vijf minuten geldig en werkt één keer.</value></data>
+  <data name="StartAgain" xml:space="preserve"><value>Opnieuw beginnen</value></data>
+  <data name="DoneTitle" xml:space="preserve"><value>Verwijdering voltooid</value></data>
+  <data name="DoneStatement" xml:space="preserve"><value>Als er een Veyra-account bestond voor dit Google-account, is het verwijderd.</value></data>
+  <data name="DoneShared" xml:space="preserve"><value>Meld u op een gedeelde computer nu af bij Google.</value></data>
+</root>

@@ -1,0 +1,136 @@
+@page "/recipes"
+@inherits CatalogPageBase<RecipeRecordView>
+
+<PageTitle>Recipes</PageTitle>
+<h1>Recipes</h1>
+<ErrorAlert Error="Error" />
+
+@if (Form is null)
+{
+	<CatalogToolbar @bind-Search="Search" @bind-Status="Status" Apply="ResetList" New="CreateAsync" />
+	<RadzenDataGrid @key="ListVersion" TItem="RecipeRecordView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No recipes match.">
+		<Columns>
+			<RadzenDataGridColumn TItem="RecipeRecordView" Title="Name">
+				<Template Context="row">@row.Content.Name.En</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="RecipeRecordView" Property="Status" Title="State" />
+			<RadzenDataGridColumn TItem="RecipeRecordView" Title="Content version">
+				<Template Context="row">@Versions(row.Number, row.PublishedNumber)</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="RecipeRecordView" Title="Actions">
+				<Template Context="row">
+					<div class="row-actions">
+						<RadzenButton Text="Edit" Size="ButtonSize.Small" Click="() => EditAsync(row.Id)" aria-label="@($"Edit {row.Content.Name.En}")" />
+						@if (CanPublish(row))
+						{
+							<RadzenButton Text="Publish" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Success" Disabled="IsBusy" Click="() => PublishAsync(row.Id)" aria-label="@($"Publish {row.Content.Name.En}")" />
+						}
+						@if (CanWithdraw(row.Status))
+						{
+							<RadzenButton Text="Withdraw" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Warning" Disabled="IsBusy" Click="() => WithdrawAsync(row.Id)" aria-label="@($"Withdraw {row.Content.Name.En}")" />
+						}
+					</div>
+				</Template>
+			</RadzenDataGridColumn>
+		</Columns>
+	</RadzenDataGrid>
+}
+else
+{
+	<h2>@(Form.Id is null ? "New recipe" : "Edit recipe")</h2>
+	@if (Form.Id is not null)
+	{
+		<p>Content version: @Versions(Form.Number, Form.PublishedNumber)</p>
+		<PublishedNutrition Recipe="Published" />
+	}
+	<IngredientSearch Directory="directory" />
+	<RadzenTemplateForm TItem="RecipeForm" Data="Form" Submit="SubmitAsync">
+		<LocalizedTextFields Value="Form.Name" />
+		<Field Label="Cuisine" For="Cuisine">
+			<RadzenDropDown TValue="Cuisine" Name="Cuisine" InputAttributes="@(Id("Cuisine"))" aria-labelledby="CuisineLabel" Data="EnumChoices.For<Cuisine>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Cuisine" />
+		</Field>
+		<ValueField Label="Servings" Name="Servings" @bind-Value="Form.Servings" />
+		<fieldset>
+			<legend>Meals</legend>
+			<RadzenCheckBoxList TValue="MealKind" Name="MealKinds" Data="EnumChoices.For<MealKind>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.MealKinds" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" />
+		</fieldset>
+		<fieldset>
+			<legend>Equipment</legend>
+			<RadzenCheckBoxList TValue="Equipment" Name="Equipment" Data="EnumChoices.For<Equipment>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Equipment" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" />
+		</fieldset>
+
+		<fieldset>
+			<legend>Ingredient lines</legend>
+			@for (var index = 0; index < Form.Lines.Count; index++)
+			{
+				var line = Form.Lines[index];
+				var key = $"Line{index}";
+				var position = index + 1;
+				<RadzenStack @key="line" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.End">
+					<Field Label="@($"Ingredient {position}")" For="@($"{key}Ingredient")">
+						<RadzenDropDown TValue="Guid?" Name="@($"{key}Ingredient")" InputAttributes="@(Id($"{key}Ingredient"))" aria-labelledby="@($"{key}IngredientLabel")" Data="directory.Choices" TextProperty="Text" ValueProperty="Value" AllowFiltering="true" @bind-Value="line.IngredientId" />
+						<RadzenRequiredValidator Component="@($"{key}Ingredient")" Text="Choose the ingredient." />
+					</Field>
+					<ValueField Label="Quantity" Name="@($"{key}Quantity")" @bind-Value="line.Quantity" Required="true" />
+					<Field Label="Unit" For="@($"{key}Unit")">
+						<RadzenDropDown TValue="MeasureUnit" Name="@($"{key}Unit")" InputAttributes="@(Id($"{key}Unit"))" aria-labelledby="@($"{key}UnitLabel")" Data="EnumChoices.For<MeasureUnit>()" TextProperty="Text" ValueProperty="Value" @bind-Value="line.Unit" />
+					</Field>
+					<Field Label="Optional" For="@($"{key}Optional")">
+						<RadzenCheckBox TValue="bool" Name="@($"{key}Optional")" InputAttributes="@(Id($"{key}Optional"))" @bind-Value="line.IsOptional" />
+					</Field>
+					<Field Label="Substitutes" For="@($"{key}Substitutes")">
+						<RadzenDropDown TValue="IEnumerable<Guid>" Name="@($"{key}Substitutes")" InputAttributes="@(Id($"{key}Substitutes"))" aria-labelledby="@($"{key}SubstitutesLabel")" Data="directory.Choices" TextProperty="Text" ValueProperty="Value" Multiple="true" AllowFiltering="true" @bind-Value="line.SubstituteIds" />
+					</Field>
+					<RadzenButton ButtonType="ButtonType.Button" Icon="delete" ButtonStyle="ButtonStyle.Light" Click="() => Form.Lines.Remove(line)" aria-label="@($"Remove ingredient {position}")" />
+				</RadzenStack>
+			}
+			<RadzenButton ButtonType="ButtonType.Button" Text="Add ingredient" Icon="add" ButtonStyle="ButtonStyle.Light" Click="() => Form.Lines.Add(new RecipeLineForm())" />
+		</fieldset>
+
+		<fieldset>
+			<legend>Steps</legend>
+			@for (var index = 0; index < Form.Steps.Count; index++)
+			{
+				var step = Form.Steps[index];
+				var key = $"Step{index}";
+				var position = index + 1;
+				<div @key="step">
+					<LocalizedTextFields Label="@($"Step {position}")" Prefix="@key" Value="step.Text" />
+					<ValueField Label="Minutes" Name="@($"{key}Minutes")" @bind-Value="step.Minutes" />
+					<Field Label="The cook is busy" For="@($"{key}Active")">
+						<RadzenCheckBox TValue="bool" Name="@($"{key}Active")" InputAttributes="@(Id($"{key}Active"))" @bind-Value="step.IsActive" />
+					</Field>
+					<RadzenButton ButtonType="ButtonType.Button" Text="@($"Remove step {position}")" ButtonStyle="ButtonStyle.Light" Click="() => Form.Steps.Remove(step)" />
+				</div>
+			}
+			<RadzenButton ButtonType="ButtonType.Button" Text="Add step" Icon="add" ButtonStyle="ButtonStyle.Light" Click="() => Form.Steps.Add(new RecipeStepForm())" />
+		</fieldset>
+
+		<fieldset>
+			<legend>Times in minutes</legend>
+			<ValueField Label="Preparation" Name="PrepMinutes" @bind-Value="Form.PrepMinutes" />
+			<ValueField Label="Active cooking" Name="ActiveCookMinutes" @bind-Value="Form.ActiveCookMinutes" />
+			<ValueField Label="Passive cooking" Name="PassiveCookMinutes" @bind-Value="Form.PassiveCookMinutes" />
+			<ValueField Label="Cleaning" Name="CleaningMinutes" @bind-Value="Form.CleaningMinutes" />
+		</fieldset>
+
+		<fieldset>
+			<legend>Storage</legend>
+			@for (var index = 0; index < Form.StorageRules.Count; index++)
+			{
+				var rule = Form.StorageRules[index];
+				var key = $"Storage{index}";
+				var position = index + 1;
+				<RadzenStack @key="rule" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.End">
+					<Field Label="@($"Place {position}")" For="@($"{key}Kind")">
+						<RadzenDropDown TValue="StorageKind" Name="@($"{key}Kind")" InputAttributes="@(Id($"{key}Kind"))" aria-labelledby="@($"{key}KindLabel")" Data="EnumChoices.For<StorageKind>()" TextProperty="Text" ValueProperty="Value" @bind-Value="rule.Kind" />
+					</Field>
+					<ValueField Label="Days" Name="@($"{key}Days")" @bind-Value="rule.Days" />
+					<RadzenButton ButtonType="ButtonType.Button" Icon="delete" ButtonStyle="ButtonStyle.Light" Click="() => Form.StorageRules.Remove(rule)" aria-label="@($"Remove storage place {position}")" />
+				</RadzenStack>
+			}
+			<RadzenButton ButtonType="ButtonType.Button" Text="Add storage place" Icon="add" ButtonStyle="ButtonStyle.Light" Click="() => Form.StorageRules.Add(new StorageRuleForm())" />
+		</fieldset>
+		<FormButtons IsBusy="IsBusy" Cancel="Close" />
+	</RadzenTemplateForm>
+}

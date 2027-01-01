@@ -3,6 +3,8 @@
   <ItemGroup>
     <PackageReference Include="Pivot.Framework.Infrastructure.Persistence.EntityFrameworkCore" />
     <PackageReference Include="Pivot.Framework.Infrastructure.Persistence.PostgreSQL" />
+    <PackageReference Include="Pivot.Framework.Tools.DependencyInjection" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

@@ -3,6 +3,9 @@
 /.agents/** text=auto eol=lf
 /.claude/** text=auto eol=lf
 /.codex/** text=auto eol=lf
+/.github/** text=auto eol=lf
+/deploy/** text=auto eol=lf
 /src/** text=auto eol=lf
 /test/** text=auto eol=lf
+/tools/** text=auto eol=lf
 *.slnx text eol=lf

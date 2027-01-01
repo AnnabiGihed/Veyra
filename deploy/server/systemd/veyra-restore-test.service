@@ -1,0 +1,9 @@
+# Monthly restore test of a fresh dump (ADR-0019); started by veyra-restore-test.timer.
+[Unit]
+Description=Veyra monthly restore test
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/veyra-backup restore-test

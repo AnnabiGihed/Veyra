@@ -1,9 +1,8 @@
 # Develop and verify Veyra
 
-The repository contains the initial
-[solution and project boundaries](../../Veyra.slnx). API, admin web and jobs
-start as server shells. The Android MAUI app starts independently. There are
-no application feature implementations, migrations or committed API contract.
+The [solution](../../Veyra.slnx) holds the API, the admin web, the jobs worker
+and the Android app. The three server hosts run with PostgreSQL. The Android
+app starts on its own.
 See the [contributor guide](../../CONTRIBUTING.md) for SDK and restore setup.
 
 ## Solution layout
@@ -12,56 +11,57 @@ See the [contributor guide](../../CONTRIBUTING.md) for SDK and restore setup.
   Application depends inward on the other two. They have no host reference.
 - `src/Infrastructure/` contains Infrastructure and
   Persistence.EntityFrameworkCore. Both depend on application contracts.
-- `src/Containers/` contains the API, jobs, admin web, Android MAUI shell,
-  shared UI and view-model libraries, and local Aspire orchestration.
-- `test/` mirrors the source structure and includes an end-to-end project.
-  The xUnit projects are empty. The platform-neutral mobile test shell
-  deliberately has no reference to the Android executable.
+- `src/Containers/` contains the API, jobs, admin web, Android app, shared UI
+  and view-model libraries, and local Aspire orchestration.
+- `test/` mirrors the source structure.
 
-## Run the scaffold
+Some test projects hold no tests yet:
 
-1. Use the [README](../../README.md) to start Aspire. It starts the API,
-   admin web and worker. The scaffold needs no PostgreSQL or other hosted
-   service to start. The API reference is available in Development.
+- **Persistence and ServiceDefaults.** The API and Jobs tests cover them against
+  a real PostgreSQL.
+- **Mobile.** The Shared and ViewModels tests cover the logic of the app. Check
+  the Android code [on a phone](test-on-a-phone.md).
+- **IntegrationEvents.** The project has no events yet.
+- **AppHost and end-to-end.** No automated test covers them.
+
+## Run the solution
+
+1. Start Docker, then use the [README](../../README.md) to start Aspire. It
+   starts PostgreSQL, the API, the admin web and the worker. The API reference
+   is available in Development.
 1. Build or run `Veyra.Mobile` separately with an installed Android
    workload and a configured emulator or device. The launcher package ID
    is provisional for local development.
 1. Run `python .agent-kit/verify.py` from the root to build the solution
-   and invoke test discovery. No application tests are present yet.
+   and run every test. The database tests start their own PostgreSQL
+   containers, so Docker must be running.
+
+## Update the API contract
+
+A test compares the served contract with `docs/api/openapi.json`. After an
+intended change, rewrite the file and commit it with the change:
+
+```powershell
+$env:VEYRA_UPDATE_CONTRACT = "1"
+dotnet test test/Containers/API/Veyra.ApiService.Tests --filter OpenApiContractTests
+Remove-Item Env:VEYRA_UPDATE_CONTRACT
+```
 
 ## Before implementing a feature
 
-1. Read the [release scope](../reference/release-scope.md) and review the
-   ADRs that affect the slice.
-1. Verify the pinned .NET 11 SDK, Android workload, Radzen integration and
-   chosen Pivot dependencies. Test install and restore together. Confirm
-   published package identity, version and license and the intended
-   distribution terms. The sibling Pivot source at revision `ca36761`
-   indicates .NET 11, Google token verification and PostgreSQL support.
-   Source inspection does not establish a published package or build pin.
-1. Use synthetic fixtures with separate development credentials. Record the
-   actual restore, migration, run and test commands once projects exist.
-1. Plan the vertical slice around one observable outcome. Include its API
-   contract, accessibility, data ownership, tests and docs in the same work.
-
-## Delivery sequence
-
-1. Validate the highest-risk paths first. Exercise native alarm permissions
-   and locked-device behavior. Confirm real store coverage and usage rights
-   for the initial two chains.
-1. Establish the modular service, Google-only identity, consent, demo,
-   feature controls and basic Today response.
-1. Deliver profile and safety, confirmed sleep plans, alarms and checklists.
-   Exercise plan conflicts, calendar handling and versioned re-sync.
-1. Deliver recipes, meal planning, shopping and the source and admin jobs.
-   Integrate pantry and credible price comparison.
-1. Complete nutrition, hydration, exercise, professional guidance and
-   supplement tracking, Health Connect, widget, location and weather.
-   Exercise feature opt-out and applicable offline actions in each slice.
-1. Re-estimate delivery from verified dependencies and approve the release
-   evidence before distribution.
+1. Read the [release scope](../reference/release-scope.md) and the
+   [architecture decision records](../adr/README.md) that affect the feature.
+1. Before you add a package, confirm its published version, its license and
+   that it restores with the pinned .NET 11 SDK.
+1. Use invented data and separate development credentials in tests.
+1. Plan the work around one observable outcome. Include its API contract,
+   accessibility, data ownership, tests and docs in the same change.
+1. Test that the feature can be turned off, and that its offline actions
+   replay once.
 
 ## Release evidence
+
+Collect this evidence before you distribute the app:
 
 - **Domain and API:** approved rule fixtures, unit and PostgreSQL
   integration tests, concurrent replay, access-denial and stale version

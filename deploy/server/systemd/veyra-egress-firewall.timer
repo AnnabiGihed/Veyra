@@ -1,0 +1,11 @@
+# Puts the egress firewall back within 5 minutes after anything rewrote the chains.
+[Unit]
+Description=Veyra egress firewall, applied again every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

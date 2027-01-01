@@ -1,0 +1,94 @@
+/* The pages that need no sign-in. Colours and font come from the theme of the back office, so both stay alike. */
+body {
+	margin: 0;
+	background-color: var(--rz-body-background-color);
+	color: var(--rz-text-color);
+	font-family: var(--rz-text-font-family);
+	line-height: 1.5;
+}
+
+.public-header {
+	padding: 1rem;
+	background-color: var(--rz-header-background-color, var(--rz-base-background-color));
+	color: var(--rz-header-color, var(--rz-text-color));
+	border-bottom: 1px solid var(--rz-base-300);
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.public-main {
+	box-sizing: border-box;
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 1.5rem 1rem;
+	overflow-wrap: anywhere;
+}
+
+.public-main h1 {
+	font-size: 1.75rem;
+	line-height: 1.25;
+}
+
+.public-main a {
+	color: var(--rz-primary);
+}
+
+.public-main .public-button {
+	display: inline-block;
+	padding: 0.625rem 1.25rem;
+	border-radius: var(--rz-border-radius);
+	background-color: var(--rz-primary);
+	color: var(--rz-on-primary);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.public-main .public-button:hover,
+.public-main .public-button:focus-visible {
+	background-color: var(--rz-primary-dark);
+}
+
+.public-main h2 {
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+
+.public-main button.public-button {
+	border: 0;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* White on the theme's plain danger red has a contrast below 4.5:1, so the button starts one shade darker. */
+.public-main button.public-danger {
+	background-color: var(--rz-danger-dark);
+	color: var(--rz-on-danger);
+}
+
+.public-main button.public-danger:hover,
+.public-main button.public-danger:focus-visible {
+	background-color: var(--rz-danger-darker);
+}
+
+.public-main button.public-secondary {
+	background-color: var(--rz-base-200);
+	color: var(--rz-text-color);
+}
+
+.public-main button.public-secondary:hover,
+.public-main button.public-secondary:focus-visible {
+	background-color: var(--rz-base-300);
+}
+
+.public-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.public-notice {
+	padding: 0.75rem 1rem;
+	border-left: 4px solid var(--rz-warning);
+	background-color: var(--rz-base-100);
+}

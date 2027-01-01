@@ -1,0 +1,57 @@
+/* Keeps every value and action of the back office readable at any width; loaded after the theme it adjusts. */
+
+/* Columns take the room their values need; a table that is too wide scrolls inside itself, never the page. */
+.rz-data-grid .rz-grid-table {
+	table-layout: auto;
+}
+
+.rz-data-grid .rz-grid-table td .rz-cell-data,
+.rz-data-grid .rz-grid-table th .rz-column-title,
+.rz-data-grid .rz-grid-table th .rz-column-title-content {
+	overflow: visible;
+	white-space: normal;
+	text-overflow: clip;
+}
+
+/* Barcodes, times, amounts and identifiers are read as one piece. */
+.rz-data-grid .rz-grid-table td.whole .rz-cell-data {
+	white-space: nowrap;
+}
+
+.row-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	min-width: 11rem;
+}
+
+/* The counts stand next to their names. */
+.overview-counts {
+	display: grid;
+	grid-template-columns: max-content max-content;
+	gap: 0.25rem 1.5rem;
+}
+
+.overview-counts dd {
+	margin: 0;
+	text-align: end;
+}
+
+.rz-body {
+	overflow-x: hidden;
+}
+
+fieldset {
+	min-width: 0;
+}
+
+@media (max-width: 768px) {
+	/* The header has room for the menu, the title and the sign-out. */
+	.signed-in-name {
+		display: none;
+	}
+
+	.rz-body main {
+		padding: 0.5rem !important;
+	}
+}

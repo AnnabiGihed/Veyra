@@ -1,0 +1,36 @@
+@page "/pantry"
+@inherits ScreenBase<PantryViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Nav.Pantry")" EmptyText="@T("Pantry.Empty")" AlwaysShowContent="true">
+	<label class="vy-field">@T("Pantry.Reason")<RadzenDropDown @bind-Value="Model.Reason" Data="Choices<AdjustmentReason>().Where(choice => choice.Value != AdjustmentReason.Planned)" TextProperty="Text" ValueProperty="Value" /></label>
+	@foreach (var item in Model.Items)
+	{
+		<div class="vy-row" @key="item.Id">
+			<span>@item.Name, @Amount(item.Quantity) @N(item.Unit), @N(item.Storage) @(item.ExpiresOn is { } expiry ? F("Pantry.Expires", Day(expiry)) : string.Empty)</span>
+			@if (Model.ExpiryWarning(item) is { } warning)
+			{
+				<RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="@T(warning)" />
+			}
+			<RadzenButton class="vy-edit" Text="@T("Common.Edit")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Edit(item)" />
+			<div class="vy-actions">
+				<RadzenButton Icon="remove" aria-label="@T("Pantry.Less")" ButtonStyle="ButtonStyle.Light" Click="() => Model.AdjustAsync(item.Id, -1, Cancel)" />
+				<RadzenButton Icon="add" aria-label="@T("Pantry.More")" ButtonStyle="ButtonStyle.Light" Click="() => Model.AdjustAsync(item.Id, 1, Cancel)" />
+			</div>
+			<RadzenButton Text="@T("Common.Remove")" ButtonStyle="ButtonStyle.Light" Click="() => Model.RemoveAsync(item.Id, Cancel)" />
+		</div>
+	}
+	@if (Model.Items.Count < Model.Total)
+	{
+		<RadzenButton class="vy-more" Text="@T("Pantry.LoadMore")" Disabled="Model.IsBusy" Click="() => Model.LoadMoreAsync(Cancel)" />
+	}
+	<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" @bind="Model.NewName" /></label>
+	<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.NewQuantity" class="vy-pantry-quantity" />
+	<RadzenDropDown @bind-Value="Model.NewUnit" Data="Choices<QuantityUnit>()" TextProperty="Text" ValueProperty="Value" />
+	<RadzenDropDown @bind-Value="Model.NewStorage" Data="Choices<StorageKind>()" TextProperty="Text" ValueProperty="Value" />
+	<label class="vy-field">@T("Pantry.ExpiryDate")<input type="date" @bind="Model.NewExpiry" /></label>
+	<RadzenButton class="vy-add" Text="@T(Model.Editing is null ? "Common.Add" : "Common.Save")" Disabled="Model.IsBusy" Click="() => Model.AddAsync(Cancel)" />
+	@if (Model.Editing is not null)
+	{
+		<RadzenButton Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.StartNew" />
+	}
+</ScreenFrame>

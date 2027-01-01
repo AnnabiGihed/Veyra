@@ -1,0 +1,44 @@
+# shellcheck shell=bash
+# The throw-away PostgreSQL of veyra-backup restore-test and of the rehearsal of veyra-restore, and the clean-up of what a
+# killed run of either leaves behind (ADR-0019). Source it; it runs nothing by itself. provision.sh installs this file to /usr/local/sbin, next to the programs that source it.
+
+# start_scratch_database <name> <image> [more `docker run` options]; fails when it does not become ready.
+# It has no network, so trust authentication reaches nothing but this database.
+start_scratch_database() {
+	local name=$1 image=$2 tries=0
+	shift 2
+	docker run -d --name "$name" --network none --memory 256m --user postgres --cap-drop ALL \
+		--security-opt no-new-privileges:true --log-driver none -e POSTGRES_HOST_AUTH_METHOD=trust "$@" "$image" >/dev/null ||
+		return 1
+	# TCP answers only once the start-up server of the image has been replaced by the real one.
+	until docker exec "$name" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; do
+		((++tries < 60)) || return 1
+		sleep 2
+	done
+}
+
+# Removes the container, when a name is given. It never ends a script, but it says when a copy of the data stays behind.
+remove_scratch_database() {
+	[[ -n ${1:-} ]] || return 0
+	# -v: the image declares a volume, which would otherwise keep a full unencrypted copy of the database.
+	docker rm -fv "$1" >/dev/null 2>&1 ||
+		echo "WARNING: the throw-away database $1 could not be removed; remove it with: docker rm -fv $1" >&2
+}
+
+# Succeeds when the process that named a container still runs a veyra program.
+owner_alive() {
+	grep -qa veyra- "/proc/$1/cmdline" 2>/dev/null
+}
+
+# sweep_leftovers <app folder>: removes what a killed or rebooted run left: the private copies of veyra-restore (decrypted
+# data) and the throw-away containers with their volumes. The caller holds the deploy lock, so no veyra-restore runs; a
+# restore test does not take it, so a container whose program still runs stays. Only Veyra's own names are touched.
+sweep_leftovers() {
+	local app=$1 names name
+	rm -rf -- "$app"/backups/.restore.*
+	names=$(docker ps -a --format '{{.Names}}') || return 1
+	while IFS= read -r name; do
+		[[ $name =~ ^veyra-restore-(rehearsal|migrator|test)-([0-9]+)$ ]] || continue
+		owner_alive "${BASH_REMATCH[2]}" || remove_scratch_database "$name"
+	done <<<"$names"
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Supprimer votre compte Veyra</value></data>
+  <data name="Intro" xml:space="preserve"><value>Vous vous connectez avec le compte Google utilisé pour Veyra, vous vérifiez l’adresse e-mail, puis vous confirmez. La connexion ne supprime rien.</value></data>
+  <data name="Effect" xml:space="preserve"><value>La suppression efface votre compte et ses données privées et déconnecte tous les appareils. Elle est définitive.</value></data>
+  <data name="Staff" xml:space="preserve"><value>Les membres du personnel perdent aussi leur session sur le site d’administration.</value></data>
+  <data name="Export" xml:space="preserve"><value>Pour garder une copie, exportez d’abord vos données dans les réglages de confidentialité de l’application Veyra.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continuer avec Google</value></data>
+  <data name="InApp" xml:space="preserve"><value>Vous pouvez aussi supprimer votre compte dans l’application Veyra : connectez-vous, ouvrez les réglages de confidentialité, choisissez de supprimer votre compte et confirmez.</value></data>
+  <data name="KeptTitle" xml:space="preserve"><value>Ce qui reste après une suppression</value></data>
+  <data name="KeptRecord" xml:space="preserve"><value>Veyra enregistre la suppression avec un numéro de compte interne et l’heure. Cet enregistrement sert à supprimer à nouveau le compte quand une sauvegarde est restaurée.</value></data>
+  <data name="KeptServer" xml:space="preserve"><value>Les sauvegardes du serveur faites avant la suppression peuvent encore contenir vos données. Elles sont conservées jusqu’à 30 jours ; la plus récente reste plus longtemps quand aucune nouvelle sauvegarde ne peut être faite.</value></data>
+  <data name="KeptElsewhere" xml:space="preserve"><value>Des copies de sauvegarde chiffrées, conservées chez un autre prestataire, peuvent encore contenir vos données jusqu’à leur expiration.</value></data>
+  <data name="ProblemCancelled" xml:space="preserve"><value>Vous avez annulé. Rien n’a été supprimé. Sur un ordinateur partagé, déconnectez-vous de Google maintenant.</value></data>
+  <data name="ProblemSignIn" xml:space="preserve"><value>La connexion à Google n’a pas abouti. Rien n’a été supprimé. Vous pouvez réessayer.</value></data>
+  <data name="ProblemExpired" xml:space="preserve"><value>Cette confirmation n’est plus utilisable. Elle a expiré après cinq minutes ou a déjà servi. Si vous n’êtes pas certain que le compte est supprimé, recommencez : supprimer deux fois est sans risque.</value></data>
+  <data name="ProblemUnconfirmed" xml:space="preserve"><value>Veyra n’a pas confirmé la suppression. Recommencez : supprimer deux fois est sans risque.</value></data>
+  <data name="ProblemReplaced" xml:space="preserve"><value>Cette page ne montre pas votre dernière connexion Google, elle n’a donc rien modifié. Recommencez.</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Confirmer la suppression</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Compte Google : {0}</value></data>
+  <data name="ConfirmWarning" xml:space="preserve"><value>Cette action supprime le compte Veyra de ce compte Google, s’il en existe un. Elle est définitive.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer mon compte</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="OtherAccount" xml:space="preserve"><value>Utiliser un autre compte</value></data>
+  <data name="NothingToConfirm" xml:space="preserve"><value>Il n’y a rien à confirmer. Une confirmation est valable cinq minutes et ne sert qu’une fois.</value></data>
+  <data name="StartAgain" xml:space="preserve"><value>Recommencer</value></data>
+  <data name="DoneTitle" xml:space="preserve"><value>Suppression terminée</value></data>
+  <data name="DoneStatement" xml:space="preserve"><value>Si un compte Veyra existait pour ce compte Google, il est supprimé.</value></data>
+  <data name="DoneShared" xml:space="preserve"><value>Sur un ordinateur partagé, déconnectez-vous de Google maintenant.</value></data>
+</root>

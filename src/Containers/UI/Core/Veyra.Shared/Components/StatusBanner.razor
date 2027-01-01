@@ -1,0 +1,41 @@
+@inherits ScreenBase<StatusViewModel>
+
+<div role="status">
+	@if (Model.IsOffline)
+	{
+		<RadzenAlert AlertStyle="AlertStyle.Warning" Shade="Shade.Lighter" AllowClose="false">@T("Status.Offline")</RadzenAlert>
+	}
+	@if (Model.Queue is { } queue)
+	{
+		@if (queue.PendingCount > 0)
+		{
+			<div class="vy-row vy-pending">
+				<span>@F("Status.Pending", queue.PendingCount)</span>
+				<RadzenButton class="vy-send" Text="@T("Status.Send")" Size="ButtonSize.Small" Click="() => Model.RetryNowAsync(Cancel)" />
+			</div>
+		}
+		@if (queue.IsNearCapacity)
+		{
+			<p>@T("Outbox.NearCapacity")</p>
+		}
+		@if (queue.ExpiringSoonCount > 0)
+		{
+			<p>@F("Status.Expiring", queue.ExpiringSoonCount)</p>
+		}
+		@if (queue.WasDamaged)
+		{
+			<p>@T("Status.Damaged")</p>
+		}
+		@foreach (var action in Model.Attention())
+		{
+			<div class="vy-row vy-attention" @key="action.OperationId">
+				<span>@action.Label: @Reason(action.Code)</span>
+				@if (action.Code != Veyra.ViewModels.Offline.OfflinePolicy.ExpiredCode)
+				{
+					<RadzenButton Text="@T("Common.Retry")" Size="ButtonSize.Small" Click="() => Model.RetryAsync(action.OperationId, Cancel)" />
+				}
+				<RadzenButton class="vy-discard" Text="@T("Status.Discard")" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="() => Model.DiscardAsync(action.OperationId, Cancel)" />
+			</div>
+		}
+	}
+</div>

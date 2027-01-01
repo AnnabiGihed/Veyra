@@ -1,0 +1,20 @@
+@using Veyra.ViewModels.Alarms
+
+@if (Report is { } report)
+{
+	@foreach (var warning in report.Warnings.Where(warning => Only is null || Only.Contains(warning)))
+	{
+		<div role="alert" class="vy-alarm-warning">
+			<RadzenAlert AlertStyle="AlertStyle.Warning" Shade="Shade.Lighter" AllowClose="false">@Words.Name(warning)</RadzenAlert>
+		</div>
+	}
+	@if (report.Missed.Count > 0)
+	{
+		<ul class="vy-missed">
+			@foreach (var missed in report.Missed.OrderByDescending(alarm => alarm.RingAtUtc))
+			{
+				<li @key="missed.StableId">@Words.Format("Alarms.Missed", When(missed), missed.WakeLocal.ToString("t", Words.Culture))</li>
+			}
+		</ul>
+	}
+}

@@ -1,7 +1,8 @@
 # Architecture decision records
 
-These records capture the accepted technical decisions for the first release.
-Use them with the [approved release scope](../reference/release-scope.md).
+These records capture the technical decisions for the first release. A record
+with the status Proposed still needs the owner's approval. Use the records with
+the [approved release scope](../reference/release-scope.md).
 The implementation checks in the design documentation still apply.
 
 | ADR | Decision | Status |
@@ -20,6 +21,12 @@ The implementation checks in the design documentation still apply.
 | [0012][adr-0012] | Verify contracts, devices and recovery before release | Accepted |
 | [0013][adr-0013] | Expose a development API reference | Proposed |
 | [0014][adr-0014] | Preserve Pivot region spacing in host bootstraps | Accepted |
+| [0015][adr-0015] | Extend the region spacing waiver to all C# source | Accepted |
+| [0016][adr-0016] | Bind API sessions to devices and rotate refresh tokens | Proposed |
+| [0017][adr-0017] | Save operation receipts with their effects | Proposed |
+| [0018][adr-0018] | Resolve clock changes for wake times | Proposed |
+| [0019][adr-0019] | Publish on the shared server through GitHub Actions | Proposed |
+| [0020][adr-0020] | Delete accounts from the web with a single-purpose Google check | Proposed |
 
 [adr-0001]: 0001-modular-monolith-and-pivot.md
 [adr-0002]: 0002-postgresql-and-relational-read-models.md
@@ -35,3 +42,9 @@ The implementation checks in the design documentation still apply.
 [adr-0012]: 0012-release-verification.md
 [adr-0013]: 0013-expose-a-development-api-reference.md
 [adr-0014]: 0014-preserve-pivot-region-spacing.md
+[adr-0015]: 0015-extend-the-region-spacing-waiver.md
+[adr-0016]: 0016-bind-api-sessions-to-devices.md
+[adr-0017]: 0017-save-operation-receipts-with-effects.md
+[adr-0018]: 0018-resolve-clock-changes-for-wake-times.md
+[adr-0019]: 0019-publish-on-the-shared-server-through-github-actions.md
+[adr-0020]: 0020-delete-accounts-from-the-web.md

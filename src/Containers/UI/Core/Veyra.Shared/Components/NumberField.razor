@@ -1,0 +1,7 @@
+@typeparam TValue
+
+<label class="vy-field">@Label<input @attributes="Attributes" type="text" inputmode="@(IsWhole ? "numeric" : "decimal")" value="@text" aria-invalid="@(isInvalid ? "true" : null)" @onchange="ChangeAsync" /></label>
+@if (isInvalid)
+{
+	<p class="vy-update vy-not-a-number" role="alert">@Words["Common.NotANumber"]</p>
+}

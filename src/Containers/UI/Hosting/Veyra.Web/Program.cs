@@ -1,15 +1,14 @@
 namespace Veyra.Web;
 
-using Radzen;
 using Veyra.ServiceDefaults;
-using Veyra.Web.Components;
+using Veyra.Web.Features.Hosting;
 
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
 /// Purpose     : Starts the interactive Radzen admin host.
 /// </summary>
-internal static class Program
+public static class Program
 {
 	#region Public Methods
 	/// <summary>
@@ -19,15 +18,11 @@ internal static class Program
 	public static void Main(string[] args)
 	{
 		var builder = WebApplication.CreateBuilder(args);
-		builder.AddServiceDefaults();
-		builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-		builder.Services.AddRadzenComponents();
+		builder.Configuration.AddVeyraSecretFiles();
+		var isConfigured = builder.AddVeyraWeb();
 
 		var app = builder.Build();
-		app.UseAntiforgery();
-		app.MapStaticAssets();
-		app.MapHealthChecks(ServiceDefaultsExtensions.HealthPath);
-		app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+		app.UseVeyraWeb(isConfigured);
 		app.Run();
 	}
 	#endregion

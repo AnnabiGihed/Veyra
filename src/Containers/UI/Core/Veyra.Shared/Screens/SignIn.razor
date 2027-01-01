@@ -1,0 +1,11 @@
+@inherits ScreenBase<SignInViewModel>
+
+<ScreenFrame Model="Model" Title="@T("SignIn.Title")">
+	@if (Model.IsSessionEnded)
+	{
+		<p>@T("SignIn.Ended")</p>
+	}
+	<p>@Privacy</p>
+	<RadzenButton class="vy-google" Text="@T("SignIn.Google")" Icon="login" Disabled="Model.IsBusy || isWorking" Click="SignInAsync" />
+	<RadzenButton Text="@T("Welcome.Demo")" ButtonStyle="ButtonStyle.Light" Click="Model.StartDemo" />
+</ScreenFrame>

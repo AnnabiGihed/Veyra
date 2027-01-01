@@ -1,9 +1,9 @@
 flowchart LR
   mobile[Android app<br/>MAUI Hybrid and Radzen]
   staff([👤 Staff])
-  storage[(Encrypted off-VPS backups)]
-  subgraph eu[EU OVH VPS]
-    proxy[HTTPS reverse proxy]
+  storage[(Encrypted backups<br/>with another provider)]
+  proxy[Shared Caddy reverse proxy]
+  subgraph eu[Veyra on the shared EU OVH VPS]
     web[Admin web and public deletion page]
     api[ASP.NET Core API<br/>Pivot modular monolith]
     jobs[Scheduled worker<br/>Imports and sync delivery]
@@ -22,5 +22,5 @@ flowchart LR
   classDef internal fill:#cfe2f3,stroke:#2c5aa0,stroke-width:1px,color:#000
   classDef external fill:#e8e8e8,stroke:#666,stroke-width:1px,color:#000
   class staff person
-  class mobile,proxy,web,api,jobs,database internal
-  class storage external
+  class mobile,web,api,jobs,database internal
+  class storage,proxy external

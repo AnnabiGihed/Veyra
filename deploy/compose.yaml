@@ -1,0 +1,248 @@
+# Veyra on the shared server (ADR-0019), deployed by veyra-deploy.
+#
+# The file travels inside the migrator image (/deploy) and is checked by veyra_compose_check.py before every deployment.
+# The check is an allow-list: only the keys used here pass, every service names a non-root user, runs read-only with all
+# capabilities dropped and no-new-privileges, joins only the networks listed for it, mounts only its own volume and reads
+# secrets only from the project's postgres and app secret folders. A new key here needs the check changed first.
+#
+# Variables, written by veyra-deploy-root into the release's .env:
+#   API_IMAGE, JOBS_IMAGE, WEB_IMAGE, MIGRATOR_IMAGE  images by digest
+#   RELEASE        the release tag (sha-<12>); the worker names its Hangfire server after it
+#   VEYRA_SECRETS  folder of the secret files (/opt/apps/veyra/secrets on the server)
+#
+# Memory while running: postgres 256 + api 256 + jobs 256 + web 160 = 928 MB; the migrator's 128 MB only during a
+# deployment (ADR-0019, the server is shared).
+name: veyra
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  # A noisy container must not fill the disk that the other applications of the server also use.
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+# The application services carry the project's name: a service name is also a DNS name on the shared network, where a
+# bare `api` or `web` must never resolve to Veyra.
+services:
+  postgres:
+    <<: *hardened
+    # postgres:17 (Debian, so that the secret files belong to uid 999)
+    image: postgres@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    # Started as postgres from the beginning, so the entrypoint needs no capability to switch users.
+    user: postgres
+    restart: unless-stopped
+    # The last two options keep statements, which can hold health data or a password, out of the server log.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=48MB
+      - -c
+      - max_connections=40
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_min_error_statement=panic
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+      - veyra_owner_password
+      - veyra_api_password
+      - veyra_jobs_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    tmpfs:
+      - /var/run/postgresql
+      - /tmp
+    networks:
+      data:
+        # Not the service name: hosts that also join the shared network must not resolve a neighbour's database.
+        aliases: [veyra-db]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrator:
+    <<: *hardened
+    image: ${MIGRATOR_IMAGE:?MIGRATOR_IMAGE is not set}
+    # The .NET images' non-root app user, stated so that the check does not depend on the image's USER line.
+    user: "1654:1654"
+    profiles: [migrate]
+    restart: "no"
+    environment:
+      VEYRA_CONNECTION_FILE: /run/secrets/veyra_connection
+      # The bundle is a single-file executable that unpacks itself; the root file system is read-only.
+      DOTNET_BUNDLE_EXTRACT_BASE_DIR: /tmp
+    secrets:
+      - source: migrator_connection
+        target: veyra_connection
+    tmpfs:
+      - /tmp
+    networks: [data]
+    mem_limit: 128m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  veyra-api:
+    <<: *hardened
+    image: ${API_IMAGE:?API_IMAGE is not set}
+    user: "1654:1654"
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      DOTNET_gcServer: "0"
+      DOTNET_GCConserveMemory: "7"
+      Tokens__Issuer: https://api.veyra.pivotsoftwares.com
+      ReverseProxy__KeyHeaderName: X-Veyra-Proxy-Key
+    # Each secret is one file under /run/secrets whose name is the configuration key.
+    secrets:
+      - source: api_connection
+        target: ConnectionStrings__Veyra
+      - source: token_signing_key_current
+        target: Tokens__SigningKeyPem
+      - source: token_signing_key_previous
+        target: Tokens__PreviousSigningKeyPem
+      - source: proxy_key
+        target: ReverseProxy__Key
+      - source: google_staff_subject
+        target: Google__StaffSubjects__0
+      - source: google_client_id
+        target: Google__ClientIds__0
+      - source: google_web_client_id
+        target: Google__StaffClientIds__0
+    tmpfs:
+      - /tmp
+    networks:
+      web:
+        aliases: [veyra-api]
+      # The alias the web host calls.
+      app:
+        aliases: [veyra-api-app]
+      data: {}
+    mem_limit: 256m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  veyra-jobs:
+    <<: *hardened
+    image: ${JOBS_IMAGE:?JOBS_IMAGE is not set}
+    user: "1654:1654"
+    restart: unless-stopped
+    # Longer than the default 10 s, so a running job can stop cleanly instead of being repeated later.
+    stop_grace_period: 40s
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      DOTNET_gcServer: "0"
+      DOTNET_GCConserveMemory: "7"
+      # The Hangfire server name; veyra-deploy-root gates the release on a heartbeat of this name.
+      Jobs__ServerName: jobs-${RELEASE:?RELEASE is not set}
+    secrets:
+      - source: jobs_connection
+        target: ConnectionStrings__Veyra
+    tmpfs:
+      - /tmp
+    # data: PostgreSQL; egress: HTTPS to public addresses only (veyra-egress-firewall). No inbound network.
+    networks: [data, egress]
+    mem_limit: 256m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # The back office. It reaches the API on the internal network and never the database.
+  veyra-web:
+    <<: *hardened
+    image: ${WEB_IMAGE:?WEB_IMAGE is not set}
+    user: "1654:1654"
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      DOTNET_gcServer: "0"
+      DOTNET_GCConserveMemory: "7"
+      Api__BaseAddress: http://veyra-api-app:8080/
+      DataProtection__KeysPath: /keys
+    secrets:
+      - source: proxy_key
+        target: ReverseProxy__Key
+      - source: google_web_client_id
+        target: Authentication__Google__ClientId
+      - source: google_web_client_secret
+        target: Authentication__Google__ClientSecret
+    volumes:
+      - web-keys:/keys
+    tmpfs:
+      - /tmp
+    networks:
+      web:
+        aliases: [veyra-web]
+      app: {}
+    mem_limit: 160m
+    depends_on:
+      veyra-api:
+        condition: service_started
+
+# Compose secrets are plain bind mounts outside Swarm: each file is owned by the user of the container that reads it
+# (999 for postgres, 1654 for the .NET images) with mode 0400, as provision.sh creates them.
+secrets:
+  postgres_password:
+    file: ${VEYRA_SECRETS:?VEYRA_SECRETS is not set}/postgres/postgres_password
+  veyra_owner_password:
+    file: ${VEYRA_SECRETS}/postgres/veyra_owner_password
+  veyra_api_password:
+    file: ${VEYRA_SECRETS}/postgres/veyra_api_password
+  veyra_jobs_password:
+    file: ${VEYRA_SECRETS}/postgres/veyra_jobs_password
+  migrator_connection:
+    file: ${VEYRA_SECRETS}/app/migrator_connection
+  api_connection:
+    file: ${VEYRA_SECRETS}/app/api_connection
+  jobs_connection:
+    file: ${VEYRA_SECRETS}/app/jobs_connection
+  token_signing_key_current:
+    file: ${VEYRA_SECRETS}/app/token_signing_key_current.pem
+  token_signing_key_previous:
+    file: ${VEYRA_SECRETS}/app/token_signing_key_previous.pem
+  proxy_key:
+    file: ${VEYRA_SECRETS}/app/proxy_key
+  google_staff_subject:
+    file: ${VEYRA_SECRETS}/app/google_staff_subject
+  google_client_id:
+    file: ${VEYRA_SECRETS}/app/google_client_id
+  google_web_client_id:
+    file: ${VEYRA_SECRETS}/app/google_web_client_id
+  google_web_client_secret:
+    file: ${VEYRA_SECRETS}/app/google_web_client_secret
+
+volumes:
+  pgdata:
+    name: veyra-pgdata
+  # The back office's Data Protection keys (cookie and antiforgery protection), so they survive a release.
+  web-keys:
+    name: veyra-web-keys
+
+networks:
+  # The shared Caddy's network; it exists on the server.
+  web:
+    external: true
+  # Web to API only.
+  app:
+    internal: true
+  data:
+    internal: true
+  # Outbound only, for the worker. provision.sh creates it on the bridge veyra-egress without IPv6, and
+  # veyra-egress-firewall limits that bridge to HTTPS on public addresses.
+  egress:
+    external: true
+    name: veyra-egress

@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1
+# Build context: the repository root.
+#   docker build -f src/Infrastructure/Veyra.Persistence.EntityFrameworkCore/Dockerfile.migrator \
+#     --secret id=pivot_credentials,env=NuGetPackageSourceCredentials_pivot -t veyra-migrator .
+# The image holds the EF Core migration bundle and the deployment folder; it runs once per release (ADR-0019). It reads
+# the connection string from the file named by VEYRA_CONNECTION_FILE.
+
+# mcr.microsoft.com/dotnet/sdk:11.0.101
+FROM mcr.microsoft.com/dotnet/sdk@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
+WORKDIR /workspace
+COPY global.json Directory.Build.props Directory.Packages.props nuget.config .editorconfig stylecop.json ./
+COPY .config/dotnet-tools.json .config/
+RUN dotnet tool restore
+COPY src/Core/Veyra.Application/Veyra.Application.csproj src/Core/Veyra.Application/
+COPY src/Core/Veyra.Domain/Veyra.Domain.csproj src/Core/Veyra.Domain/
+COPY src/Core/Veyra.IntegrationEvents/Veyra.IntegrationEvents.csproj src/Core/Veyra.IntegrationEvents/
+COPY src/Infrastructure/Veyra.Persistence.EntityFrameworkCore/Veyra.Persistence.EntityFrameworkCore.csproj src/Infrastructure/Veyra.Persistence.EntityFrameworkCore/
+RUN --mount=type=secret,id=pivot_credentials,env=NuGetPackageSourceCredentials_pivot \
+    dotnet restore "src/Infrastructure/Veyra.Persistence.EntityFrameworkCore/Veyra.Persistence.EntityFrameworkCore.csproj" -r linux-x64
+COPY src/ src/
+# Building the bundle creates the context once to read its model, so the design-time factory needs a connection string;
+# this one is a placeholder that is never connected to.
+RUN --mount=type=secret,id=pivot_credentials,env=NuGetPackageSourceCredentials_pivot \
+    ConnectionStrings__Veyra="Host=bundle-build;Database=veyra" \
+    dotnet ef migrations bundle \
+        --project src/Infrastructure/Veyra.Persistence.EntityFrameworkCore/Veyra.Persistence.EntityFrameworkCore.csproj \
+        --self-contained -r linux-x64 --output /app/efbundle --force
+# The server orders releases by this number (the workflow's run number), so that the grants of an older release never
+# replace those of a newer one. Last, so that it does not invalidate the cached bundle.
+ARG RELEASE_ORDER=0
+RUN printf '%s\n' "$RELEASE_ORDER" >/release-order
+
+# mcr.microsoft.com/dotnet/runtime-deps:11.0.1-resolute-chiseled-extra (ICU, no shell, no package manager)
+FROM mcr.microsoft.com/dotnet/runtime-deps@sha256:f1d332168cb99b8c15449961c44b9336f76784ac6410cc19f772757f25f64f6d
+WORKDIR /app
+COPY --from=build /app/efbundle /app/efbundle
+# The Compose file and the SQL travel with the migrator, so a release is deployed with the files of its own commit.
+COPY deploy/ /deploy/
+COPY --from=build /release-order /deploy/release-order
+# The non-root "app" user of the image (uid 1654).
+USER 1654
+ENTRYPOINT ["/app/efbundle"]

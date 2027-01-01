@@ -1,0 +1,53 @@
+@page "/shopping/preferences"
+@inherits ScreenBase<ShoppingPreferencesViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Shopping.Preferences")">
+	<label class="vy-field">@T("Shopping.Day")<RadzenDropDown Disabled="IsUnknown(Model.ShoppingDay)" @bind-Value="Model.ShoppingDay" Data="Weekdays" TextProperty="Text" ValueProperty="Value" /></label>
+	<UpdateNotice When="IsUnknown(Model.ShoppingDay)" />
+	<label class="vy-field">@T("Shopping.Time")<input type="time" @bind="Model.ShoppingTime" /></label>
+	<fieldset class="vy-stores">
+		<legend>@T("Shopping.Stores")</legend>
+		@foreach (var id in Model.StoreIds)
+		{
+			var name = Model.Stores.FirstOrDefault(store => store.Id == id)?.Details.Name ?? T("Shopping.UnnamedStore");
+			<div class="vy-row" @key="id">
+				<span>@name</span>
+				<RadzenButton class="vy-unchoose" Text="@T("Common.Remove")" aria-label="@($"{T("Common.Remove")}: {name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Unchoose(id)" />
+			</div>
+		}
+		<div class="vy-group">
+			<label class="vy-field">@T("Shopping.StoreSearch")<input type="search" class="vy-store-search" maxlength="100" @bind="Model.Search" /></label>
+			<RadzenButton class="vy-search-stores" Text="@T("Shopping.SearchStores")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SearchAsync(Cancel)" />
+			@if (Model.IsNoneMatching)
+			{
+				<p role="status">@T("Shopping.NoneMatching")</p>
+			}
+		</div>
+		<p>@T("Shopping.LocationUse")</p>
+		<RadzenButton class="vy-find-stores" Text="@T("Shopping.FindStores")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.FindNearbyAsync(Cancel)" />
+		@if (Model.IsNoneNearby)
+		{
+			<p role="status">@T("Shopping.NoneNearby")</p>
+		}
+		@if (Model.HasMoreStores)
+		{
+			<p role="status">@T("Shopping.MoreStores")</p>
+		}
+		@foreach (var store in Model.Stores.Where(store => !Model.StoreIds.Contains(store.Id)))
+		{
+			<div class="vy-row" @key="store.Id">
+				<span>@store.Details.Name, @store.Details.Address@(store.DistanceKm is { } distance ? $", {Amount(distance)} km" : string.Empty)</span>
+				<RadzenButton class="vy-choose" Text="@T("Common.Add")" aria-label="@($"{T("Common.Add")}: {store.Details.Name}")" Click="() => Model.Choose(store.Id)" />
+			</div>
+		}
+	</fieldset>
+	<label class="vy-field">@T("Shopping.Channel")<RadzenDropDown Disabled="IsUnknown(Model.Channel)" @bind-Value="Model.Channel" Data="Choices<SalesChannel>()" TextProperty="Text" ValueProperty="Value" /></label>
+	<UpdateNotice When="IsUnknown(Model.Channel)" />
+	<label class="vy-check-row"><input type="checkbox" class="vy-evening" @bind="Model.IsEveningSummaryOn" /><span>@T("Shopping.Evening")</span></label>
+	@if (Model.IsEveningSummaryOn)
+	{
+		<label class="vy-field">@T("Shopping.EveningTime")<input type="time" @bind="Model.EveningSummaryTime" /></label>
+	}
+	<label class="vy-check-row"><input type="checkbox" @bind="Model.IsLocationReminderOn" /><span>@T("Shopping.Nearby")</span></label>
+	<RadzenButton class="vy-save-preferences" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
+</ScreenFrame>

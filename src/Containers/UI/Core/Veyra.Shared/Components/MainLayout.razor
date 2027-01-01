@@ -1,0 +1,38 @@
+@using Veyra.ViewModels.Sessions
+@inherits LayoutComponentBase
+
+<div class="vy-shell">
+	@if (Sessions.State == SessionState.Demo)
+	{
+		<div class="vy-demo-bar">
+			<RadzenButton class="vy-leave-demo" Text="@Words["Demo.Leave"]" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="Sessions.StopDemo" />
+		</div>
+	}
+	<StatusBanner />
+	<main class="vy-main">
+		@Body
+	</main>
+	<nav class="vy-nav" aria-label="@Words["Nav.Label"]">
+		@if (isMoreOpen)
+		{
+			<ul class="vy-more-panel" id="vy-more-panel">
+				@foreach (var destination in More)
+				{
+					<li><a href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)" @onclick="Close"><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.Key]</span></a></li>
+				}
+			</ul>
+		}
+		<div class="vy-bar">
+			@foreach (var destination in Bar)
+			{
+				<a class="vy-bar-item" href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)" @onclick="Close"><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.Key]</span></a>
+			}
+			@if (More.Any())
+			{
+				<button type="button" class="vy-bar-item vy-more-toggle" aria-expanded="@(isMoreOpen ? "true" : "false")" aria-controls="vy-more-panel" aria-current="@(More.Any(IsCurrent) ? "true" : null)" @onclick="Toggle">
+					<RadzenIcon Icon="more_horiz" aria-hidden="true" /><span>@Words["Nav.More"]</span>
+				</button>
+			}
+		</div>
+	</nav>
+</div>

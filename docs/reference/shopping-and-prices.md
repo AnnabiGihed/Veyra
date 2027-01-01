@@ -8,6 +8,60 @@ measure and explicit yield or pack size. Round up to purchasable packs.
 Display the product, pack, quantity, aisle and substitution hints. Keep
 amounts in decimal EUR and distinguish unit price from cost per pack.
 
+A list offers only substitutes that the user's allergies, diet, dislikes and
+professional exclusions allow at that moment. The server checks again when the
+user chooses one. A line whose ingredient is no longer allowed stays on the
+list with a clear mark. This also applies when the Meals feature is off.
+
+A recomputed list keeps the quantity, product and substitute that the user
+chose. It shows the new need next to them. A substitute that is no longer
+allowed goes back to the planned ingredient. These rules also apply:
+
+- A bought line keeps its amount and price. When the need grows, the rest
+  becomes a second line for the same ingredient.
+- A check records the amount and packs that the user saw. When the line needs
+  more by the time the check arrives, the rest stays open.
+- A check for a line that now holds another ingredient is refused with 409 and
+  the code `Shopping.Line.Changed`. When only the product differs, the amount
+  is recorded without product and packs.
+- A second check keeps the recorded price unless it names a new one. To remove
+  a price, uncheck the line.
+- A lowered amount stands for the difference that the user chose at that
+  moment. A later need is added to the list.
+- A computed line that the user removed returns only when its need grows. It
+  then shows only the difference.
+- A bought substitute that is no longer allowed stays on the list with a mark.
+  The list then asks for the planned ingredient again.
+- A list whose period is over cannot be recomputed. The API returns 409 with
+  the code `Shopping.List.WindowOver`.
+
+### How the list estimates what is left
+
+The list asks for the planned meals from today on, minus the food that should
+be left:
+
+1. It starts from the current pantry entries, each from its last change, and
+   from the bought lines that are not in the pantry yet.
+2. An amount added to the pantry on or after the day of a purchase counts as
+   that purchase, so the same food never counts twice.
+3. Planned meals of past days use this food in day order, pantry first. A meal
+   of today still has to come. Meals between today and the first day of the
+   list also use food, but the list does not ask for them.
+
+A purchase counts from the moment the user checked the line on the phone
+(`recordedAtUtc`), also when the phone sends it later. When the information is
+unclear, the list asks for too much rather than too little.
+
+The list can still ask for too little in these cases:
+
+- The user deletes the pantry entry of bought food instead of setting it to
+  zero. The purchase then counts again.
+- The user changes a pantry amount after using food without recording it.
+- Bought food is eaten or thrown away without a planned meal, before it is in
+  the pantry.
+- The user adds bought food to the pantry a day or more before checking the
+  line. Both then count.
+
 Schedule trips around the user's shopping day, work and activity, store
 hours, stock and perishables. Offer an opt-in location reminder, evening
 summary, at most one follow-up when incomplete, and an in-store checklist.
@@ -46,6 +100,18 @@ Reimporting the same observation never increases its freshness.
 - **Stale estimate:** age from 72 hours to under seven days. Exclude from
   cheapest-basket rankings.
 - **Unavailable:** age of seven days or more or no usable observation.
+
+### Import runs
+
+- A staff retry is stored as a pending run and answers 202. The jobs worker
+  picks up pending runs every five minutes.
+- A run ends as succeeded or failed, also when it is interrupted. A run that
+  still claims to be running after two hours counts as failed.
+- An observation with an unknown barcode stays in quarantine until staff add
+  the product. It is then judged again with its original dates.
+- A zone price names its retail chain and never prices another chain's store.
+
+### Comparison rules
 
 Use the source's observed or explicitly confirmed time, not job time.
 Respect a promotion's end and verify minimum quantity, loyalty or other

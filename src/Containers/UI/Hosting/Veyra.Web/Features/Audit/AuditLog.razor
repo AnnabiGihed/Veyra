@@ -1,0 +1,18 @@
+@page "/audit"
+@inherits ListPageBase<AuditEntryView>
+
+<PageTitle>Audit log</PageTitle>
+<h1>Audit log</h1>
+<ErrorAlert Error="Error" />
+
+<RadzenDataGrid @key="ListVersion" TItem="AuditEntryView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No staff action is recorded yet.">
+	<Columns>
+		<RadzenDataGridColumn TItem="AuditEntryView" Title="When" CssClass="whole">
+			<Template Context="row">@BelgianText.Utc(row.OccurredAtUtc)</Template>
+		</RadzenDataGridColumn>
+		<RadzenDataGridColumn TItem="AuditEntryView" Property="Action" Title="Action" />
+		<RadzenDataGridColumn TItem="AuditEntryView" Property="SubjectType" Title="Kind" />
+		<RadzenDataGridColumn TItem="AuditEntryView" Property="SubjectId" Title="Record" />
+		<RadzenDataGridColumn TItem="AuditEntryView" Property="ActorId" Title="Staff account" />
+	</Columns>
+</RadzenDataGrid>

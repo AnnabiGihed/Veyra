@@ -10,6 +10,16 @@ compliance.
 - Validate Google sign-in server-side, map the verified provider identity
   to an internal account, issue app-specific sessions and support revocation.
   Google and Android account information does not grant admin access.
+- Refuse an account without staff access on the admin web before anything is
+  stored. End a staff session when the API refuses its rights.
+- Keep the API tokens of staff on the web server. The browser holds only a
+  protected cookie. Its Content Security Policy allows no inline script.
+- End a staff session after at most eight hours. Open pages check the session
+  every minute.
+- Answer 401 to a visitor without a session when the browser says that the
+  request is not for a page. Other requests lead to the sign-in page. The
+  admin web does not follow redirects from the API and ignores any proxy
+  configured on the machine, so a token cannot reach another host.
 - Keep personal, operator and public deletion paths separately authorized.
   Restrict the admin audience and roles at the API boundary, audit privileged
   changes, and use distinct deployment and job credentials.
@@ -39,6 +49,32 @@ approved deletion and backup-retention schedule. An off-VPS recovery record
 must let operators reapply accepted deletions, withdrawals and opt-outs
 before restoring service. Minimize data in that record and approve its
 retention. Provide localized account access, export and deletion semantics.
+
+People can delete their account without the app at `/account-deletion` of the
+admin web. [ADR-0020](../adr/0020-delete-accounts-from-the-web.md) explains the
+design. These rules apply:
+
+- The visitor proves the Google account, sees its e-mail address and confirms.
+  Google sign-in alone deletes nothing.
+- The attempt gives no session of the admin web or the API, and it expires
+  after five minutes.
+- The API accepts only an unused challenge that was issued for a deletion.
+- The confirmation deletes only the account that the page shows. After another
+  sign-in in the same browser, an older page changes nothing.
+- The limit on deletion attempts is counted apart from sign-in, so visitors
+  cannot block staff.
+- The answer is the same when no Veyra account exists.
+
+Anyone who can use an open Google session can delete that Veyra account. The
+page therefore reminds people to sign out of Google on a shared computer.
+
+**Release blocker:** a restore from an older backup brings a deleted account
+back unless the newer deletions are applied to it. The server copies
+deletions, withdrawals and opt-outs to storage with another provider every five
+minutes, and the restore command applies them before Veyra starts. Set up that
+storage and pass a restore drill before the first public release. A deletion of
+the last five minutes can be missing. See
+[deployment and recovery](../how-to/deploy-and-recover.md).
 
 ## Health-content approval
 

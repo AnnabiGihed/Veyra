@@ -1,0 +1,97 @@
+/* The host page sets no font, so text outside Radzen controls would fall back to the browser's serif. */
+body { margin: 0; font-family: var(--rz-text-font-family); }
+/* Long names and translations must wrap instead of pushing the page wider than the phone. */
+.vy-screen, .vy-nav { overflow-wrap: anywhere; }
+/* Lines that belong together sit close; the wider gap separates one group from the next. */
+.vy-screen { display: flex; flex-direction: column; gap: 1.25rem; padding: 1rem; }
+.vy-screen p { margin: 0; }
+.vy-screen h2 { margin: 0 0 -.75rem; }
+.vy-screen .rz-card { display: flex; flex-direction: column; gap: .5rem; }
+.vy-screen .rz-card h2 { margin: 0; }
+.vy-group { display: flex; flex-direction: column; gap: .5rem; }
+.vy-screen fieldset { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+/* The text of a row takes the width that is left, so buttons wrap below it. */
+.vy-row > span:not([class]) { flex: 1 1 8rem; }
+.vy-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+/* Rows and buttons that follow each other would otherwise touch, which invites a wrong tap. */
+.vy-row + .vy-row { margin-top: .75rem; }
+.vy-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.vy-screen .rz-card .rz-button + .rz-button { margin-top: 0; }
+/* A chosen value must stay readable in large text, so dropdowns grow instead of cutting it off. */
+.vy-screen .rz-dropdown { height: auto; min-height: 3rem; }
+.vy-screen .rz-dropdown-label { white-space: normal; text-overflow: clip; }
+.vy-screen button, .vy-screen input { min-height: 3rem; }
+.vy-screen button { min-width: 3rem; }
+/* The whole line of a checkbox, name included, is its touch area. */
+.vy-check-row { display: flex; align-items: center; gap: .75rem; min-height: 3rem; cursor: pointer; }
+.vy-check-row input[type="checkbox"] { flex: none; width: 1.5rem; min-height: 1.5rem; height: 1.5rem; margin: 0; }
+.vy-check-row span { flex: 1; min-width: 0; }
+.vy-field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.vy-field input, .vy-field select { box-sizing: border-box; width: 100%; min-width: 0; }
+/* Radzen buttons keep their label on one line; large text needs it to wrap. */
+.vy-screen .rz-button { height: auto; max-width: 100%; white-space: normal; }
+
+/* One border around everything of a shopping line shows which button belongs to it. */
+.vy-card { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 1px solid var(--rz-base-600); border-radius: 8px; }
+/* In large text the buttons go under the price field, which would otherwise shrink until nothing can be read in it. */
+.vy-line-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
+.vy-line-actions .vy-field { flex: 1 1 8rem; }
+.vy-screen select { min-height: 3rem; font: inherit; }
+/* One accent colour for what can be tapped, and underlined so that a link does not depend on it. */
+.vy-screen .rz-link, .vy-screen .rz-link:hover { color: var(--rz-primary); text-decoration: underline; }
+.vy-edit-form { display: flex; flex-direction: column; gap: .5rem; }
+.vy-done-state { display: inline-flex; align-items: center; gap: .25rem; font-weight: 700; color: var(--rz-success-darker); }
+
+.vy-allergy-alert {
+	border: 3px solid var(--rz-danger-dark);
+	background: var(--rz-danger-lighter);
+	color: #1b1b1b;
+	border-radius: 4px;
+	padding: 0.75rem;
+	font-weight: 700;
+}
+
+.vy-alert {
+	display: flex;
+	align-items: flex-start;
+	gap: .5rem;
+	border: 3px solid var(--rz-danger-dark);
+	background: var(--rz-danger-lighter);
+	color: #1b1b1b;
+	border-radius: 4px;
+	padding: .75rem;
+	font-weight: 700;
+}
+
+.vy-alert .rzi { flex: none; color: var(--rz-danger-darker); }
+
+.vy-update {
+	color: var(--rz-danger-darker);
+	font-weight: 700;
+}
+
+/* These notices stand outside a screen, so they need its side space themselves. */
+.vy-storage, .vy-cleanup, .vy-alarm-warning { padding: 1rem 1rem 0; }
+.vy-missed { margin: 0; padding: 1rem 1rem 0 2.25rem; }
+
+/* The bar stays at the bottom of the window and keeps its place in the page, so it never hides the last content. */
+.vy-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.vy-main { flex: 1; }
+.vy-demo-bar { display: flex; justify-content: flex-end; padding: .5rem 1rem 0; }
+.vy-demo-bar .rz-button { min-height: 3rem; }
+.vy-nav { position: sticky; bottom: 0; z-index: 5; background: var(--rz-base-background-color, #fff); border-top: 1px solid var(--rz-base-600); padding-bottom: env(safe-area-inset-bottom, 0); }
+.vy-bar { display: flex; flex-wrap: wrap; }
+.vy-bar-item { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; min-width: 48px; padding: 4px; border: 0; border-top: 4px solid transparent; background: none; color: inherit; font: inherit; font-size: .75rem; line-height: 1.2; text-decoration: none; cursor: pointer; }
+/* Android's large text also enlarges an icon, which is a letter of a font, but not a width given in pixels, rem or em: its
+   box has to follow the letter, or the icon covers the label under or beside it. A browser keeps the 24 pixels. */
+.vy-bar-item .rzi { font-size: 24px; }
+html:root .vy-bar-item .rzi, html:root .vy-more-panel .rzi, html:root .rz-alert .rzi, html:root .rz-dropdown .rzi { width: auto; height: auto; line-height: 1; }
+/* The bar, the weight and the underline mark the current section, so that it does not depend on colour. */
+.vy-bar-item[aria-current] { border-top-color: var(--rz-primary); font-weight: 700; text-decoration: underline; }
+.vy-more-panel { list-style: none; margin: 0; padding: .5rem; max-height: 60vh; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .5rem; border-bottom: 1px solid var(--rz-base-600); }
+.vy-more-panel a { display: flex; align-items: center; gap: .5rem; min-height: 3rem; padding: 0 .5rem; color: inherit; text-decoration: none; border-left: 4px solid transparent; }
+.vy-more-panel a[aria-current] { border-left-color: var(--rz-primary); font-weight: 700; text-decoration: underline; }
+/* Content that gets the keyboard focus is scrolled clear of the bar. */
+html { scroll-padding-bottom: 6rem; }
+/* The theme writes a light notice in its own accent colour, at 1.9 to 3 to 1; dark text keeps every kind above 4.5 to 1. */
+html:root .rz-alert.rz-shade-lighter { --rz-alert-color: #1b1b1b; --rz-alert-title-color: #1b1b1b; --rz-alert-icon-color: #1b1b1b; }

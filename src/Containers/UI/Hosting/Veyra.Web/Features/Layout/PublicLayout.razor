@@ -1,0 +1,13 @@
+@inherits LayoutComponentBase
+
+<HeadContent>
+	<link rel="stylesheet" href="css/public.css" />
+</HeadContent>
+
+@* Links load a whole page: an enhanced navigation to the sign-in would follow it to Google, which the content security policy blocks. *@
+<div data-enhance-nav="false">
+	<header class="public-header">Veyra</header>
+	<main class="public-main">
+		@Body
+	</main>
+</div>

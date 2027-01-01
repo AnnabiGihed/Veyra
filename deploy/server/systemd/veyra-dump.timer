@@ -1,0 +1,11 @@
+# Twice a day, outside the job window, so that an off-server dump is never older than 14 hours.
+[Unit]
+Description=Veyra database dump at 01:15 and 13:15 Brussels time
+
+[Timer]
+OnCalendar=*-*-* 01:15:00 Europe/Brussels
+OnCalendar=*-*-* 13:15:00 Europe/Brussels
+Persistent=true
+
+[Install]
+WantedBy=timers.target

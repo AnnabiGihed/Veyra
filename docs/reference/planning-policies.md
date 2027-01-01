@@ -34,9 +34,27 @@ may promote a proposal into durable approved state.
   up to 15 minutes can auto-apply only when alarm times and nutrition
   targets stay unchanged.
 
-Before marking fixtures stable, settle whether hygiene occurs within or
-before wind-down, how time gaps and overlaps are resolved on clock changes,
-and how routine and water daily caps interact.
+The implementation also applies these rules:
+
+- The weekdays of a task refer to the date of the plan. Evening tasks of that
+  plan run the evening before.
+- A free day without a wake time has no alarm and no tasks. The plan says so
+  when required tasks are left out. A day with illness has only required
+  tasks.
+- A new plan keeps today's alarm, tasks and completed tasks when the proposal
+  starts later. You cannot confirm a proposal once its first wake time has
+  passed.
+- A new proposal removes earlier ones that you did not confirm.
+- You can change a day from 31 days in the past to 366 days ahead.
+- An evening task cannot depend on a morning task.
+- A proposal with a conflict or a clock change needs an explicit acceptance
+  when you confirm it.
+- A completed task stays completed when a new plan keeps it on the same date.
+- [ADR-0018](../adr/0018-resolve-clock-changes-for-wake-times.md) proposes how
+  a wake time is resolved when the clock changes.
+
+Two rules are provisional until the owner decides: hygiene ends before the
+wind-down starts, and the total daily reminder budget also covers water.
 
 ## Meals and shopping
 
@@ -48,6 +66,23 @@ pack rounding, pantry expiry, leftovers, and permitted storage in the
 owning modules. Keep a locked entry when regenerating other entries.
 Provide an actionable explanation when ingredient, budget or nutrition
 constraints leave no feasible choice.
+
+The implementation also applies these rules:
+
+- Meal planning needs the approved health policy, because it filters
+  allergens and uses storage limits.
+- A locked meal that becomes unsafe is replaced and reported.
+- A withdrawn recipe or ingredient is unsuitable everywhere. A planned meal
+  from today on that uses one is marked as needing a replacement.
+- Meals before today never change. Past weeks cannot be planned.
+- Changing the active plan makes an open proposal stale. Create a new one.
+- An exclusion of nuts also excludes peanuts, and one of red meat also
+  excludes pork.
+- Leftovers are planned only with batch cooking on. A Saturday or Sunday batch
+  day means the weekend before the planned week.
+- The daily cooking time limit does not apply to a batch session.
+- The share of the daily energy for each meal and the weights that rank recipes
+  are unreviewed draft values in the planner.
 
 ## Health targets and reminders
 
@@ -61,10 +96,22 @@ constraints leave no feasible choice.
   users to consult the professional when the new constraints are infeasible.
 - Pace water reminders over eligible waking time, honor quiet hours,
   stop after the target, and allow manual waking hours when sleep is off.
+  With sleep on, waking time runs from the planned wake time to the next
+  wind-down.
   Review heat and exercise adjustments and conservative limits before use.
 - Respect activity pauses, use available weather data to suggest an
   indoor option, and propose at most one reschedule after an absence.
   Do not add estimated activity calories to the default nutrition budget.
+- Accepting a new time moves one occurrence, never the plan. The server
+  refuses a suggestion that is no longer current. Reminders follow the moved
+  occurrence. An activity before or after work that moves to a free day has no
+  time, so it gets no reminder.
+- Every health number is a draft in one versioned policy, the
+  [`HealthPolicy` type][health-policy]. Give that type to the reviewer.
+- A declared health concern ends the active and proposed targets. Applied
+  professional limits stay in force when the guidance feature is off.
 - Test defaults, limits, infeasible inputs, locales, clock changes, feature
   disable and changes during an active plan. Keep health calculation
   expectations traceable to approved specialist guidance.
+
+[health-policy]: ../../src/Core/Veyra.Domain/Features/Health/HealthPolicy.cs
