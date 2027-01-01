@@ -99,6 +99,12 @@
   of the catalogue, shops, products and quarantined prices on the overview, and
   a coloured label for each state.
 
+### Fixed
+
+- Follow your first choice when you delete and cancel on the account deletion
+  page at almost the same moment. The page could say "cancelled" although the
+  account was deleted.
+
 ### Security
 
 - Refuse to start when the token signing key is missing outside Development
