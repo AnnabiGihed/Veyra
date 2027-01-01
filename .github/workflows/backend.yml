@@ -12,7 +12,6 @@ name: Back end
 #   5. deploy   - main only, environment `production`: `deploy sha-<12>` through the forced command on the server,
 #                 refused when the server runs a newer commit; a manual run with `drill` deploys the same way but must
 #                 roll back
-#   6. public   - only when VEYRA_RELEASE_CHANNEL is `public`: the server must report recent off-server copies
 # Nothing here builds the phone app. Pull requests and forks never reach `production` or `packages: write`.
 on:
   push:
@@ -394,23 +393,3 @@ jobs:
             exit 1
           fi
           exit "$status"
-
-  public:
-    name: Public release checks
-    if: vars.VEYRA_RELEASE_CHANNEL == 'public'
-    needs: deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: production
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Require recent off-server copies and restore drill
-        env:
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
-          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-        run: bash tools/ci/public-ready.sh

@@ -5,9 +5,10 @@ API, an Android MAUI app, and a Blazor admin app. It uses Pivot.Framework
 and Radzen.
 
 Status: Experimental. Owner: [@AnnabiGihed](https://github.com/AnnabiGihed).
-The API, the worker, the admin app and the Android app are built. Nothing is
-released yet; see the [checks on a real phone](docs/how-to/test-on-a-phone.md)
-and the [first deployment](docs/how-to/deploy-and-recover.md).
+Version 1.0 runs on the server, and the Android app is on the
+[Releases page](https://github.com/AnnabiGihed/Veyra/releases). Not every
+[check on a real phone](docs/how-to/test-on-a-phone.md) is done; see also
+[how to publish a release](docs/how-to/deploy-and-recover.md#publish-a-release).
 
 Start the server hosts through Aspire from the repository root after setting up
 the SDK and package access described in the

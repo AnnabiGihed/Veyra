@@ -113,7 +113,10 @@ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 
 ## Set up the backups
 
-Without these settings the dumps stay on the server only.
+These settings are optional
+([ADR-0021](../adr/0021-release-publicly-without-off-server-backups.md)).
+Without them the dumps stay on the server only, and losing the server loses
+all data.
 
 1. Make the recovery key on a computer that is not the server. Keep the
    private file offline, in two places.
@@ -135,6 +138,9 @@ Without these settings the dumps stay on the server only.
    sudo veyra-recovery-record push
    sudo veyra-backup status
    ```
+
+1. Tell people about these copies on the account deletion page and in the
+   privacy notice. The page describes only the dumps on the server.
 
 These timers run afterwards, in Brussels time:
 
@@ -162,6 +168,10 @@ The newest regular dump stays longer when no newer one can be written.
    release on the Releases page of the repository.
 1. Open that page on a test phone, tap `Veyra.apk` and install it.
 
+The release is named `v1.0.<run number>`. The last number counts the runs of
+the workflow, so it can skip numbers. The changelog groups these builds under
+one version.
+
 `VEYRA_RELEASE_CHANNEL` decides who sees the release:
 
 | Value | Release | Who can download the APK |
@@ -186,14 +196,16 @@ hand with `drill` selected. It passes only when the server rolls back.
 
 ### Release to the public
 
-Change `VEYRA_RELEASE_CHANNEL` to `public` only when all of these hold:
+The workflow does not check these points. Look at each of them before you
+change `VEYRA_RELEASE_CHANNEL` to `public`:
 
 - The checks in the [release scope](../reference/release-scope.md) are done.
 - The privacy notice and the account deletion page have approved text.
-- `sudo veyra-backup status` prints `public-ready: yes`.
 
-A public release needs a dump of the last 14 hours, a record of the last
-70 minutes and a restore drill of the last 100 days.
+Off-server backups are not required. `sudo veyra-backup status` prints
+`public-ready: no` while they are missing, or older than 14 hours for the dump,
+70 minutes for the record and 100 days for the restore drill. That line blocks
+no release.
 
 ## Roll back
 
@@ -223,7 +235,29 @@ A dump is older than the latest deletions and withdrawals. The restore command
 applies the record of those choices before it starts Veyra. Never start Veyra
 on a restored database in another way.
 
-### Get the files
+### Get the files from this server
+
+Without off-server storage, the dumps in `/opt/apps/veyra/backups` are the
+only ones. You can use them while the server and its database still answer.
+
+1. List the dumps and copy the newest one from before the problem. The dumps
+   made before a deployment are in the folder `pre-deploy`. When the name ends
+   in `.age`, decrypt the file as in the next section instead of copying it.
+
+   ```bash
+   sudo ls -lt /opt/apps/veyra/backups /opt/apps/veyra/backups/pre-deploy
+   sudo cp /opt/apps/veyra/backups/<dump>.dump /root/veyra.dump
+   ```
+
+1. Export the record of the current database.
+
+   ```bash
+   sudo veyra-recovery-record export /root/record.csv
+   ```
+
+1. Continue with [the same server](#restore-on-the-same-server).
+
+### Get the files from off-server storage
 
 1. If you move to another server and the old database still answers, stop
    Veyra there first and keep it stopped. Then export its record. A choice
@@ -300,10 +334,13 @@ on again. This happens when they first withdrew it, and then gave it again
 after the dump was made. The restore always keeps the withdrawal.
 
 The server keeps a safety dump for 30 days. `sudo veyra-backup status` lists
-them. To go back to one, decrypt it as in [Get the files](#get-the-files) when
-its name ends in `.age`, and restore it with the same commands and `--again`.
+them. To go back to one, decrypt it as in
+[the off-server steps](#get-the-files-from-off-server-storage) when its name
+ends in `.age`, and restore it with the same commands and `--again`.
 
 ### Restore on a new server
+
+You need a dump and a record that are not on the lost server.
 
 1. [Prepare the server](#prepare-the-server), but run the preparation with
    `--for-restore`. The server then stores no backup of its empty database.
@@ -328,7 +365,8 @@ fails with the same message. Rerun that job after the restore.
 
 ### Practise every quarter
 
-Restore an object from the bucket on a separate server without public access.
+These steps need off-server storage. Restore an object from the bucket on a
+separate server without public access.
 It needs the same preparation as a new server.
 
 1. Follow the steps for [a new server](#restore-on-a-new-server), with the

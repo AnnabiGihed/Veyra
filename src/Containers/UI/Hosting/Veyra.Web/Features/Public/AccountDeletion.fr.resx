@@ -14,7 +14,6 @@
   <data name="KeptTitle" xml:space="preserve"><value>Ce qui reste après une suppression</value></data>
   <data name="KeptRecord" xml:space="preserve"><value>Veyra enregistre la suppression avec un numéro de compte interne et l’heure. Cet enregistrement sert à supprimer à nouveau le compte quand une sauvegarde est restaurée.</value></data>
   <data name="KeptServer" xml:space="preserve"><value>Les sauvegardes du serveur faites avant la suppression peuvent encore contenir vos données. Elles sont conservées jusqu’à 30 jours ; la plus récente reste plus longtemps quand aucune nouvelle sauvegarde ne peut être faite.</value></data>
-  <data name="KeptElsewhere" xml:space="preserve"><value>Des copies de sauvegarde chiffrées, conservées chez un autre prestataire, peuvent encore contenir vos données jusqu’à leur expiration.</value></data>
   <data name="ProblemCancelled" xml:space="preserve"><value>Vous avez annulé. Rien n’a été supprimé. Sur un ordinateur partagé, déconnectez-vous de Google maintenant.</value></data>
   <data name="ProblemSignIn" xml:space="preserve"><value>La connexion à Google n’a pas abouti. Rien n’a été supprimé. Vous pouvez réessayer.</value></data>
   <data name="ProblemExpired" xml:space="preserve"><value>Cette confirmation n’est plus utilisable. Elle a expiré après cinq minutes ou a déjà servi. Si vous n’êtes pas certain que le compte est supprimé, recommencez : supprimer deux fois est sans risque.</value></data>

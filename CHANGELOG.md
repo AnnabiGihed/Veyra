@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-01
+
+The first release. The builds of this version are numbered from 1.0.1.
+
 ### Added
 
 - Create the .NET 11 solution with the API, the jobs worker, the admin web, the
@@ -67,7 +71,8 @@
   after the server runs the same commit. `VEYRA_RELEASE_CHANNEL` decides
   whether the release is a draft, a visible pre-release (`preview`) or the
   latest release (`public`).
-- Back up the database, encrypted, to storage outside the server.
+- Dump the database on the server twice a day. Encrypted copies to storage
+  outside the server are optional, and a public release does not need them.
 - Publish the generated API contract at `docs/api/openapi.json`. A test fails
   when it differs from the served contract.
 - Manage the catalogue, stores, prices, imports and the audit log in the admin
@@ -84,6 +89,8 @@
   You prove your Google account and confirm. The page is available in English,
   French and Dutch.
 - Follow the light or dark setting of the phone in the Android app.
+- Show the Veyra icon, two leaves under a rising sun, on the phone, in the
+  browser tab and on the public pages. It follows the themed icons of Android.
 - Report liveness at `/health/live` and readiness at `/health/ready` in the API
   and the admin web. API readiness includes a query to the database.
 - Start PostgreSQL through the Aspire AppHost. Local startup now needs Docker.

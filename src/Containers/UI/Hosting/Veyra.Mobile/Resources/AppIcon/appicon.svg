@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d1856"/>
+      <stop offset=".55" stop-color="#3f37b8"/>
+      <stop offset="1" stop-color="#6a4fd8"/>
+    </linearGradient>
+    <radialGradient id="dawn" gradientUnits="userSpaceOnUse" cx="54" cy="100" r="52">
+      <stop offset="0" stop-color="#ff9a76"/>
+      <stop offset=".45" stop-color="#e06a9a" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#7a4bc8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="108" height="108" fill="url(#sky)"/>
+  <rect x="0" y="0" width="108" height="108" fill="url(#dawn)"/>
+</svg>

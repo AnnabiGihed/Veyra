@@ -56,6 +56,11 @@
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The adaptive launcher icon: 108 units wide, of which the phone shows the inner 72. The monochrome layer is for
+         themed icons (Android 13). -->
+    <MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appicon_foreground.svg" MonochromeFile="Resources/AppIcon/appicon_monochrome.svg" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../Core/Veyra.Shared/Veyra.Shared.csproj" />
   </ItemGroup>
 </Project>

@@ -6,8 +6,8 @@
 # sudoers line provision.sh writes:
 #   deploy sha-<12 hex> [force] [drill]   deploy that release (force: inside the job window; drill: prove the rollback)
 #   rollback [force]                      go back to the previous release
-#   status                                print the releases, the health and whether the copies allow a public release
-#   public-ready                          exit 0 when the copies allow a public release, 5 when they do not
+#   status                                print the releases, the health and whether the off-server copies and the drill are recent
+#   public-ready                          exit 0 when the off-server copies and the drill are recent, 5 when not
 # Anything else is refused with exit code 2, also `start` of veyra-deploy-root, which is for root on the server. provision.sh installs this file to /usr/local/bin.
 set -euo pipefail
 # A failure inside $(...) ends it. Errexit is still off in a condition, so a failure that matters is handled by hand.

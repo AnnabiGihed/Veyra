@@ -14,7 +14,6 @@
   <data name="KeptTitle" xml:space="preserve"><value>What stays after a deletion</value></data>
   <data name="KeptRecord" xml:space="preserve"><value>Veyra records the deletion with an internal account number and the time. The record is used to delete the account again when a backup is restored.</value></data>
   <data name="KeptServer" xml:space="preserve"><value>Backups on the server made before the deletion can still hold your data. They are kept for up to 30 days; the newest one stays longer when no newer backup can be made.</value></data>
-  <data name="KeptElsewhere" xml:space="preserve"><value>Encrypted backup copies stored with another provider can still hold your data until they expire.</value></data>
   <data name="ProblemCancelled" xml:space="preserve"><value>You cancelled. Nothing was deleted. On a shared computer, sign out of Google now.</value></data>
   <data name="ProblemSignIn" xml:space="preserve"><value>The Google sign-in did not finish. Nothing was deleted. You can try again.</value></data>
   <data name="ProblemExpired" xml:space="preserve"><value>That confirmation can no longer be used. It expired after five minutes or was already used. If you are not sure that the account was deleted, start again: deleting twice does no harm.</value></data>

@@ -26,9 +26,13 @@ compliance.
 - Enforce account ownership consistently on direct lookups, search,
   background commands, exports and recovery. Reject stale session replays,
   wrong-account IDs and prior-device work after revocation.
-- Use TLS, private database networks, encrypted backups and device storage.
-  Keep secrets out of source, logs and images. Review the scope of host,
-  database and backup encryption and prove recovery with independent keys.
+- Use TLS, private database networks and encrypted device storage. Keep
+  secrets out of source, logs and images. Review the scope of host, database
+  and backup encryption.
+- Only the root user can read the database dumps on the server. Copies outside
+  the server are encrypted and optional
+  ([ADR-0021](../adr/0021-release-publicly-without-off-server-backups.md)).
+  Prove recovery with independent keys when you use them.
 - Disable sensitive content in system diagnostics. Use random correlation
   IDs, status codes and counts without recipe, medication, weight, identity
   or routine data. Send only opaque FCM sync hints.
@@ -45,9 +49,10 @@ Keep feature opt-in distinct from purpose consent and device permissions.
 Stop new Health Connect imports after consent or permissions change. For
 deletion, authenticate the request, revoke sessions and device access,
 cancel future work, clear the device when it reconnects, and apply the
-approved deletion and backup-retention schedule. An off-VPS recovery record
-must let operators reapply accepted deletions, withdrawals and opt-outs
-before restoring service. Minimize data in that record and approve its
+approved deletion and backup-retention schedule. A recovery record must let
+operators reapply accepted deletions, withdrawals and opt-outs before
+restoring service. It is kept outside the server only when off-server storage
+is set up. Minimize data in that record and approve its
 retention. Provide localized account access, export and deletion semantics.
 
 People can delete their account without the app at `/account-deletion` of the
@@ -68,12 +73,13 @@ design. These rules apply:
 Anyone who can use an open Google session can delete that Veyra account. The
 page therefore reminds people to sign out of Google on a shared computer.
 
-**Release blocker:** a restore from an older backup brings a deleted account
-back unless the newer deletions are applied to it. The server copies
-deletions, withdrawals and opt-outs to storage with another provider every five
-minutes, and the restore command applies them before Veyra starts. Set up that
-storage and pass a restore drill before the first public release. A deletion of
-the last five minutes can be missing. See
+**Accepted risk:** a restore from an older backup brings a deleted account
+back unless the newer deletions are applied to it. When off-server storage is
+set up, the server copies deletions, withdrawals and opt-outs there every five
+minutes, and the restore command applies them before Veyra starts. A deletion
+of the last five minutes can be missing. Without that storage, losing the
+server loses this record too
+([ADR-0021](../adr/0021-release-publicly-without-off-server-backups.md)). See
 [deployment and recovery](../how-to/deploy-and-recover.md).
 
 ## Health-content approval

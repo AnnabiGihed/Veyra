@@ -3,9 +3,10 @@
 Use this page before you give a build to anyone. The automated tests cannot
 prove that Android rings an alarm.
 
-No build has passed these checks on a real phone yet. A test build with a
-placeholder sign-in passed most alarm checks on an Android 14 emulator in
-December 2026. The emulator run did not cover these checks:
+No build has passed all these checks on a real phone yet. In January 2027,
+version 1.0.7 was installed on one phone and its test alarm rang. A test build
+with a placeholder sign-in passed most alarm checks on an Android 14 emulator
+in December 2026. The emulator run did not cover these checks:
 
 - an alarm volume of zero
 - installing an update
