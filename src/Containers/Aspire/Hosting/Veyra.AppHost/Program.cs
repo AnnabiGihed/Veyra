@@ -19,7 +19,14 @@ internal static class Program
 	{
 		var builder = DistributedApplication.CreateBuilder(args);
 
+		// The database name is also the name of the connection string the hosts read.
+		var database = builder.AddPostgres("postgres")
+			.WithDataVolume()
+			.AddDatabase("Veyra");
+
 		var api = builder.AddProject<Projects.Veyra_ApiService>("api")
+			.WithReference(database)
+			.WaitFor(database)
 			.WithHttpHealthCheck(ServiceDefaultsExtensions.HealthPath)
 			.WithUrlForEndpoint("http", url =>
 			{
@@ -29,7 +36,12 @@ internal static class Program
 		builder.AddProject<Projects.Veyra_Web>("web")
 			.WithReference(api)
 			.WithHttpHealthCheck(ServiceDefaultsExtensions.HealthPath);
-		builder.AddProject<Projects.Veyra_Jobs>("jobs");
+
+		// The API creates the tables, so the worker starts after it.
+		builder.AddProject<Projects.Veyra_Jobs>("jobs")
+			.WithReference(database)
+			.WaitFor(database)
+			.WaitFor(api);
 
 		builder.Build().Run();
 	}
