@@ -26,7 +26,12 @@ public sealed record PrivacyOverview(IReadOnlyList<FeatureState> Features, IRead
 			.ToList();
 		var consents = Enum.GetValues<ConsentPurpose>()
 			.Select(purpose => (Purpose: purpose, Record: settings.Consents.FirstOrDefault(consent => consent.Purpose == purpose && consent.IsActive)))
-			.Select(entry => new ConsentState(entry.Purpose, entry.Record is not null, entry.Record?.GivenAtUtc, PrivacySettings.CurrentTextVersion))
+			.Select(entry => new ConsentState(
+				entry.Purpose,
+				entry.Record is not null,
+				entry.Record?.GivenAtUtc,
+				PrivacySettings.CurrentTextVersion,
+				entry.Record?.IsForEarlierText ?? false))
 			.ToList();
 		return new PrivacyOverview(features, consents, settings.Version);
 	}

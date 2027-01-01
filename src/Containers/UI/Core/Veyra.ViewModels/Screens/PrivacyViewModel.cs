@@ -82,6 +82,7 @@ public sealed class PrivacyViewModel(ScreenServices services, IDeviceSynchronize
 
 		Overview = result.Value;
 		Notify();
+		await Services.Cache.WriteAsync(Endpoints.Privacy().Path, result.Value, cancellationToken).ConfigureAwait(false);
 		await synchronizer.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
 	}
 	#endregion

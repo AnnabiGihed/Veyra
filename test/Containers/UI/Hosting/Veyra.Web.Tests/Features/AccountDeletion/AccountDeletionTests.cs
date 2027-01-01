@@ -433,7 +433,7 @@ public sealed partial class AccountDeletionTests
 	/// <returns>A task that completes with the test.</returns>
 	[Theory]
 	[InlineData("fr-BE,fr;q=0.9,en;q=0.8", "fr", "Supprimer votre compte Veyra")]
-	[InlineData("nl-BE", "nl", "Uw Veyra-account verwijderen")]
+	[InlineData("nl-BE", "nl", "Je Veyra-account verwijderen")]
 	[InlineData("de-DE", "en", "Delete your Veyra account")]
 	public async Task Page_FollowsTheLanguageOfTheBrowser(string accepted, string language, string title)
 	{

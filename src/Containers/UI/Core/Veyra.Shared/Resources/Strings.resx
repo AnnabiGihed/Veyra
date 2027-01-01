@@ -52,7 +52,12 @@
   <data name="Onboarding.Title" xml:space="preserve"><value>Choose what you want</value></data>
   <data name="Onboarding.Intro" xml:space="preserve"><value>Everything is off until you choose it. You can skip this and change it later in Settings.</value></data>
   <data name="Onboarding.Done" xml:space="preserve"><value>Continue</value></data>
-  <data name="Privacy.Draft" xml:space="preserve"><value>Draft texts, pending legal review. Version</value></data>
+  <data name="Privacy.TextVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="Privacy.NewText" xml:space="preserve"><value>This text has changed.</value></data>
+  <data name="Privacy.NewTextNote" xml:space="preserve"><value>You agreed to an earlier version. Your features stay on.</value></data>
+  <data name="Privacy.NewTextTitle" xml:space="preserve"><value>New privacy text</value></data>
+  <data name="Privacy.NewTextCard" xml:space="preserve"><value>You agreed to an earlier version of a privacy text. Read the new one under Consents in Settings and agree again.</value></data>
+  <data name="Privacy.ReadText" xml:space="preserve"><value>Read the text</value></data>
   <data name="Privacy.Accept" xml:space="preserve"><value>I agree</value></data>
   <data name="Privacy.Withdraw" xml:space="preserve"><value>Withdraw consent</value></data>
   <data name="Privacy.UpdateApp" xml:space="preserve"><value>Update the app to read the current text before you agree.</value></data>
@@ -184,7 +189,7 @@
   <data name="Settings.SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Settings.Delete" xml:space="preserve"><value>Delete my account</value></data>
   <data name="Settings.SignOutQuestion" xml:space="preserve"><value>Sign out on this phone? Alarms and reminders are removed.</value></data>
-  <data name="Settings.DeleteQuestion" xml:space="preserve"><value>Delete the account and all its records? This cannot be undone.</value></data>
+  <data name="Settings.DeleteQuestion" xml:space="preserve"><value>Delete the account and all its records? This cannot be undone. Backups on the server can hold your data for about 30 days more.</value></data>
   <data name="Settings.Unsent" xml:space="preserve"><value>{0} actions have not been sent and will be lost.</value></data>
   <data name="Settings.DeleteFailed" xml:space="preserve"><value>The account was not deleted. Check the connection and try again.</value></data>
   <data name="Status.Offline" xml:space="preserve"><value>You are offline.</value></data>

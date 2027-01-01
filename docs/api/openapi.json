@@ -21992,7 +21992,8 @@
           "purpose",
           "isGiven",
           "givenAtUtc",
-          "currentTextVersion"
+          "currentTextVersion",
+          "isForEarlierText"
         ],
         "type": "object",
         "properties": {
@@ -22015,6 +22016,10 @@
           "currentTextVersion": {
             "type": "string",
             "description": "The version of the text to show and accept."
+          },
+          "isForEarlierText": {
+            "type": "boolean",
+            "description": "Whether the consent stands for an earlier text, so the person must be asked to read the current one."
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Carries the state of one consent."

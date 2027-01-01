@@ -28,6 +28,16 @@
 
 ### Changed
 
+- The welcome screen shows the app icon instead of the old letter V.
+- The Dutch texts of the app and of the account deletion page address you with
+  "je" everywhere.
+- The privacy notice names who runs Veyra, how long data is kept and your
+  rights. The consent texts name every kind of health data and say what
+  happens to stored data. The question before you delete your account mentions
+  backups.
+- Today and Settings ask you to agree again when a consent text changed. Your
+  features stay on. `GET /api/v1/privacy` marks such a consent with
+  `isForEarlierText`.
 - Android's Back does the same on every screen. It closes what is open, goes to
   the screen you came from, opens the step before in the setup, and leaves the
   app from Today.

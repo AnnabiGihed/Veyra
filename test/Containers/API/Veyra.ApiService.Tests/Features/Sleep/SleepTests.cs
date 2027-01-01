@@ -8,6 +8,7 @@ using Veyra.ApiService.Tests.Infrastructure;
 using Veyra.Application.Features.Accounts.ExportAccount;
 using Veyra.Application.Features.Health;
 using Veyra.Application.Features.Sleep;
+using Veyra.Domain.Features.Privacy;
 using Veyra.Domain.Features.Sleep;
 
 /// <summary>
@@ -192,7 +193,7 @@ public sealed class SleepTests(PostgresServer server)
 		await client.EnableAsync("Sleep");
 		var night = new { bedAtUtc = "2027-01-10T22:00:00Z", wokeAtUtc = "2027-01-11T06:00:00Z", source = "HealthConnect", sourceId = "record-1", operationId = Guid.CreateVersion7(), recordedAtUtc = DateTimeOffset.UtcNow };
 		await client.AssertFailsAsync(HttpStatusCode.Forbidden, "Privacy.Feature.Disabled", HttpMethod.Post, "sleep/logs", night);
-		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = "2026-12" });
+		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = PrivacySettings.CurrentTextVersion });
 		await client.EnableAsync("HealthConnect");
 
 		var first = await client.PostAsync<SleepLogView>("sleep/logs", night);

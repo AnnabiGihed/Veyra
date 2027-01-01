@@ -8,6 +8,7 @@ using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Localization;
 using Veyra.ViewModels.Platform;
+using Veyra.ViewModels.Privacy;
 using Veyra.ViewModels.Reminders;
 using Veyra.ViewModels.Sessions;
 using Veyra.ViewModels.Storage;
@@ -44,6 +45,16 @@ public abstract class AppContext : BunitContext
 	#endregion
 
 	#region Properties
+	/// <summary>
+	/// Gets the answer of a server on which the person agreed to an earlier text than the one in the app.
+	/// </summary>
+	protected static PrivacyOverview ConsentForEarlierText { get; } = EarlierConsent(ConsentTexts.Version);
+
+	/// <summary>
+	/// Gets the answer of a server that asks for a text this app does not have yet.
+	/// </summary>
+	protected static PrivacyOverview ConsentForTextOfNewerApp { get; } = EarlierConsent("2099-01");
+
 	/// <summary>
 	/// Gets the fake server.
 	/// </summary>
@@ -94,6 +105,14 @@ public abstract class AppContext : BunitContext
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Builds the answer for a person whose consent stands for an earlier text.
+	/// </summary>
+	/// <param name="currentVersion">The text version the server asks for.</param>
+	/// <returns>The answer.</returns>
+	private static PrivacyOverview EarlierConsent(string currentVersion) =>
+		new([], [new ConsentState(ConsentPurpose.HealthData, true, new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero), currentVersion, true)], 1);
+
 	/// <summary>
 	/// Removes the test folder; a screen may still be writing its saved copy, which the system then cleans up later.
 	/// </summary>

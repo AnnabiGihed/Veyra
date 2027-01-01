@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Veyra.Application.Features.Accounts;
 using Veyra.Application.Features.Accounts.Abstractions;
+using Veyra.Domain.Features.Privacy;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -86,7 +87,7 @@ internal sealed class ApiClient(HttpClient http, TestGoogleIssuer google) : IDis
 	/// <returns>A task that completes when the features are on.</returns>
 	public async Task EnableAsync(params string[] features)
 	{
-		await SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthData", new { textVersion = "2026-12" }).ConfigureAwait(false);
+		await SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthData", new { textVersion = PrivacySettings.CurrentTextVersion }).ConfigureAwait(false);
 		foreach (var feature in features)
 		{
 			await SendAsync<JsonElement>(HttpMethod.Put, $"privacy/features/{feature}", body: null).ConfigureAwait(false);

@@ -9,8 +9,10 @@ namespace Veyra.ViewModels.Api.Contracts;
 /// <param name="IsGiven">Whether the consent stands.</param>
 /// <param name="GivenAtUtc">The instant it was given, or null when it does not stand.</param>
 /// <param name="CurrentTextVersion">The version of the text to show and accept.</param>
+/// <param name="IsForEarlierText">Whether the consent stands for an earlier text, so the person must be asked to read the current one.</param>
 public sealed record ConsentState(
 	ConsentPurpose Purpose,
 	bool IsGiven,
 	DateTimeOffset? GivenAtUtc,
-	string CurrentTextVersion);
+	string CurrentTextVersion,
+	bool IsForEarlierText);

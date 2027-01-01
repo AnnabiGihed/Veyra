@@ -9,9 +9,33 @@ else
 {
 	<section class="vy-welcome">
 		<div class="vy-welcome-text">
-			<svg class="vy-welcome-mark" viewBox="0 0 64 64" aria-hidden="true">
-				<rect width="64" height="64" rx="18" fill="#ffffff" />
-				<path d="M17 19 L32 46 L47 19" fill="none" stroke="#4340d2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+			@* The app icon, as in the favicon of the admin web. The outline keeps it apart from the same colors behind it. *@
+			<svg class="vy-welcome-mark" viewBox="17 17 74 74" aria-hidden="true">
+				<defs>
+					<linearGradient id="vy-mark-sky" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" stop-color="#1d1856" />
+						<stop offset=".55" stop-color="#3f37b8" />
+						<stop offset="1" stop-color="#6a4fd8" />
+					</linearGradient>
+					<radialGradient id="vy-mark-dawn" gradientUnits="userSpaceOnUse" cx="54" cy="100" r="52">
+						<stop offset="0" stop-color="#ff9a76" />
+						<stop offset=".45" stop-color="#e06a9a" stop-opacity=".75" />
+						<stop offset="1" stop-color="#7a4bc8" stop-opacity="0" />
+					</radialGradient>
+					<linearGradient id="vy-mark-sun" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" stop-color="#ffe08a" />
+						<stop offset="1" stop-color="#ffab5e" />
+					</linearGradient>
+					<linearGradient id="vy-mark-leaf" x1="0" y1="0" x2="1" y2="1">
+						<stop offset="0" stop-color="#cfcaff" />
+						<stop offset="1" stop-color="#9d94ff" />
+					</linearGradient>
+				</defs>
+				<rect x="18" y="18" width="72" height="72" rx="16" fill="url(#vy-mark-sky)" />
+				<rect x="18" y="18" width="72" height="72" rx="16" fill="url(#vy-mark-dawn)" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5" />
+				<path d="M29 40C46 41 55 54 54 80C37 76 28 60 29 40Z" fill="url(#vy-mark-leaf)" />
+				<path d="M79 40C62 41 53 54 54 80C71 76 80 60 79 40Z" fill="#ffffff" />
+				<circle cx="54" cy="37" r="9.5" fill="url(#vy-mark-sun)" />
 			</svg>
 			<p>Veyra</p>
 			<h1>@T("Welcome.Headline")</h1>

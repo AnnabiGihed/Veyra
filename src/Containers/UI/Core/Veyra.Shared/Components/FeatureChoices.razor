@@ -2,7 +2,7 @@
 @if (Model.Overview is { } overview)
 {
 	<Panel Title="@Words["Settings.Consents"]" Icon="verified_user">
-		<p class="vy-note">@Words["Privacy.Draft"] @ConsentTexts.Version</p>
+		<p class="vy-note">@Words["Privacy.TextVersion"] @ConsentTexts.Version</p>
 		<div class="vy-list">
 			@foreach (var consent in OfferedConsents(overview))
 			{
@@ -11,6 +11,15 @@
 					<p>@ConsentTexts.For(consent.Purpose, Words.Language)</p>
 					@if (consent.IsGiven)
 					{
+						@if (consent.IsForEarlierText && PrivacyViewModel.CanAccept(consent))
+						{
+							<p role="status"><strong>@Words["Privacy.NewText"]</strong> @Words["Privacy.NewTextNote"]</p>
+							<RadzenButton class="vy-consent" Text="@Words["Privacy.Accept"]" Disabled="Model.IsBusy" Click="() => Model.SetConsentAsync(consent.Purpose, true, CancellationToken.None)" />
+						}
+						else if (consent.IsForEarlierText)
+						{
+							<p>@Words["Privacy.UpdateApp"]</p>
+						}
 						<RadzenButton Text="@Words["Privacy.Withdraw"]" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.SetConsentAsync(consent.Purpose, false, CancellationToken.None)" />
 					}
 					else if (PrivacyViewModel.CanAccept(consent))

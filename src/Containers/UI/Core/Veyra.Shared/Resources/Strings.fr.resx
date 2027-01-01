@@ -52,7 +52,12 @@
   <data name="Onboarding.Title" xml:space="preserve"><value>Choisissez ce que vous voulez</value></data>
   <data name="Onboarding.Intro" xml:space="preserve"><value>Tout est désactivé tant que vous ne le choisissez pas. Vous pouvez passer cette étape et changer plus tard dans les paramètres.</value></data>
   <data name="Onboarding.Done" xml:space="preserve"><value>Continuer</value></data>
-  <data name="Privacy.Draft" xml:space="preserve"><value>Textes provisoires, en attente de relecture juridique. Version</value></data>
+  <data name="Privacy.TextVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="Privacy.NewText" xml:space="preserve"><value>Ce texte a changé.</value></data>
+  <data name="Privacy.NewTextNote" xml:space="preserve"><value>Vous avez accepté une version antérieure. Vos fonctions restent actives.</value></data>
+  <data name="Privacy.NewTextTitle" xml:space="preserve"><value>Nouveau texte sur la vie privée</value></data>
+  <data name="Privacy.NewTextCard" xml:space="preserve"><value>Vous avez accepté une version antérieure d'un texte sur la vie privée. Lisez le nouveau sous Consentements dans les paramètres et acceptez-le à nouveau.</value></data>
+  <data name="Privacy.ReadText" xml:space="preserve"><value>Lire le texte</value></data>
   <data name="Privacy.Accept" xml:space="preserve"><value>J'accepte</value></data>
   <data name="Privacy.Withdraw" xml:space="preserve"><value>Retirer le consentement</value></data>
   <data name="Privacy.UpdateApp" xml:space="preserve"><value>Mettez l'application à jour pour lire le texte actuel avant d'accepter.</value></data>
@@ -184,7 +189,7 @@
   <data name="Settings.SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="Settings.Delete" xml:space="preserve"><value>Supprimer mon compte</value></data>
   <data name="Settings.SignOutQuestion" xml:space="preserve"><value>Se déconnecter sur ce téléphone ? Les réveils et rappels sont supprimés.</value></data>
-  <data name="Settings.DeleteQuestion" xml:space="preserve"><value>Supprimer le compte et toutes ses données ? Cette action est définitive.</value></data>
+  <data name="Settings.DeleteQuestion" xml:space="preserve"><value>Supprimer le compte et toutes ses données ? Cette action est définitive. Les sauvegardes sur le serveur peuvent contenir vos données environ 30 jours de plus.</value></data>
   <data name="Settings.Unsent" xml:space="preserve"><value>{0} actions n'ont pas été envoyées et seront perdues.</value></data>
   <data name="Settings.DeleteFailed" xml:space="preserve"><value>Le compte n'a pas été supprimé. Vérifiez le réseau et réessayez.</value></data>
   <data name="Status.Offline" xml:space="preserve"><value>Vous êtes hors ligne.</value></data>

@@ -224,6 +224,39 @@ public sealed class SetupTests : AppContext
 
 	#region Today Tests
 	/// <summary>
+	/// Verifies that Today asks to read a consent text that changed after the person agreed.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Today_ConsentForEarlierText_ShowsCard()
+	{
+		UseFakes();
+		Api.Answers[typeof(TodayView)] = Day;
+		Api.Answers[typeof(PrivacyOverview)] = ConsentForEarlierText;
+
+		var screen = Render<Today>();
+
+		Assert.NotNull(await screen.WaitForElementAsync(".vy-new-consent a[href=settings]"));
+	}
+
+	/// <summary>
+	/// Verifies that Today shows no card while the app does not have the text the server asks for.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Today_ConsentTextOfNewerApp_ShowsNoCard()
+	{
+		UseFakes();
+		Api.Answers[typeof(TodayView)] = Day;
+		Api.Answers[typeof(PrivacyOverview)] = ConsentForTextOfNewerApp;
+
+		var screen = Render<Today>();
+		await screen.WaitForElementAsync(".vy-routines");
+
+		Assert.Empty(screen.FindAll(".vy-new-consent"));
+	}
+
+	/// <summary>
 	/// Verifies that Today names what is missing, and that "later" hides it, also after the screen is opened again.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
