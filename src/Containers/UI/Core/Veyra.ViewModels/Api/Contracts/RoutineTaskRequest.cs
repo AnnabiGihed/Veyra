@@ -1,0 +1,22 @@
+namespace Veyra.ViewModels.Api.Contracts;
+
+/// <summary>
+/// Author      : Gihed Annabi
+/// Date        : 12-2026
+/// Purpose     : Carries the details of a routine task.
+/// </summary>
+/// <param name="Name">What the routine is called.</param>
+/// <param name="Category">The group.</param>
+/// <param name="DurationMinutes">The minutes it takes.</param>
+/// <param name="IsRequired">Whether it may never be dropped.</param>
+/// <param name="Placement">When it may be done.</param>
+/// <param name="Days">The weekdays.</param>
+/// <param name="DependsOnId">The task done first.</param>
+public sealed record RoutineTaskRequest(
+	string Name,
+	RoutineCategory Category,
+	int DurationMinutes,
+	bool IsRequired,
+	RoutinePlacement Placement,
+	IReadOnlyList<DayOfWeek> Days,
+	Guid? DependsOnId);
