@@ -1,5 +1,6 @@
 namespace Veyra.Jobs;
 
+using Veyra.Jobs.Features.Hosting;
 using Veyra.ServiceDefaults;
 
 /// <summary>
@@ -17,7 +18,8 @@ internal static class Program
 	public static void Main(string[] args)
 	{
 		var builder = Host.CreateApplicationBuilder(args);
-		builder.AddServiceDefaults();
+		builder.Configuration.AddVeyraSecretFiles();
+		builder.AddVeyraJobs();
 
 		using var host = builder.Build();
 		host.Run();
