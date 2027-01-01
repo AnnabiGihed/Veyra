@@ -11,4 +11,10 @@ using Veyra.Domain.Features.Privacy;
 /// <param name="IsGiven">Whether the consent stands.</param>
 /// <param name="GivenAtUtc">The instant it was given, or <see langword="null"/> when it does not stand.</param>
 /// <param name="CurrentTextVersion">The version of the text to show and accept.</param>
-public sealed record ConsentState(ConsentPurpose Purpose, bool IsGiven, DateTimeOffset? GivenAtUtc, string CurrentTextVersion);
+/// <param name="IsForEarlierText">Whether the consent stands for an earlier text, so the person must be asked to read the current one.</param>
+public sealed record ConsentState(
+	ConsentPurpose Purpose,
+	bool IsGiven,
+	DateTimeOffset? GivenAtUtc,
+	string CurrentTextVersion,
+	bool IsForEarlierText);

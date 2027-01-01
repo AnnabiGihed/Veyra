@@ -16,7 +16,7 @@ public sealed class PrivacySettings : LightweightAggregateRoot<AccountId>
 	/// <summary>
 	/// The version of the consent texts the apps must show.
 	/// </summary>
-	public const string CurrentTextVersion = "2026-12";
+	public const string CurrentTextVersion = "2027-01";
 	#endregion
 
 	#region Fields

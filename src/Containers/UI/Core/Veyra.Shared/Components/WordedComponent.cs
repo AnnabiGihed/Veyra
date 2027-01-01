@@ -28,6 +28,42 @@ public abstract class WordedComponent : ComponentBase
 		.Select(day => new Choice<DayOfWeek>(day, Words.Culture.DateTimeFormat.GetDayName(day)));
 	#endregion
 
+	#region Ready Values
+	/// <summary>
+	/// Gets how well a night went, from 1 to 5, as ready answers.
+	/// </summary>
+	protected IEnumerable<Choice<int?>> QualityChoices => Names("Presets.SleepQuality").Select((name, index) => new Choice<int?>(index + 1, name.Text));
+
+	/// <summary>
+	/// Lists whole numbers as ready values.
+	/// </summary>
+	/// <param name="key">The text around the number, such as "{0} min".</param>
+	/// <param name="values">The numbers.</param>
+	/// <returns>The choices.</returns>
+	protected IEnumerable<Choice<int?>> Counts(string key, params int[] values) => values.Select(value => new Choice<int?>(value, F(key, value)));
+
+	/// <summary>
+	/// Lists amounts as ready values.
+	/// </summary>
+	/// <param name="values">The amounts.</param>
+	/// <returns>The choices.</returns>
+	protected IEnumerable<Choice<decimal?>> Amounts(params decimal[] values) => values.Select(value => new Choice<decimal?>(value, Amount(value)));
+
+	/// <summary>
+	/// Lists times of the day as ready values.
+	/// </summary>
+	/// <param name="values">The times.</param>
+	/// <returns>The choices.</returns>
+	protected static IEnumerable<Choice<TimeOnly?>> Times(params TimeOnly[] values) => values.Select(value => new Choice<TimeOnly?>(value, Clock(value)));
+
+	/// <summary>
+	/// Lists names as ready values. They are kept in one text, because each language may offer others.
+	/// </summary>
+	/// <param name="key">The text with the names, separated by a vertical bar.</param>
+	/// <returns>The choices.</returns>
+	protected IEnumerable<Choice<string>> Names(string key) => T(key).Split('|').Select(name => new Choice<string>(name, name));
+	#endregion
+
 	#region Protected Methods
 	/// <summary>
 	/// Translates a key.

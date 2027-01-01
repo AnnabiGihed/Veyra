@@ -29,6 +29,26 @@ public interface IOfflineOutbox
 	Task<EnqueueOutcome> EnqueueAsync<T>(OfflineActionKind kind, string label, Func<Guid, DateTimeOffset, ApiRequest<T>> build, CancellationToken cancellationToken);
 
 	/// <summary>
+	/// Stores an action whose identifier and content were fixed before, so that storing it again after a crash changes
+	/// nothing.
+	/// </summary>
+	/// <typeparam name="T">The answer of the request.</typeparam>
+	/// <param name="kind">The kind of action.</param>
+	/// <param name="label">The name shown while it waits.</param>
+	/// <param name="operationId">The identifier that the body of the request carries.</param>
+	/// <param name="recordedAtUtc">When the person did it.</param>
+	/// <param name="request">The request to send.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>Whether it was stored; an action that is already stored counts as accepted.</returns>
+	Task<EnqueueOutcome> EnqueueAsync<T>(
+		OfflineActionKind kind,
+		string label,
+		Guid operationId,
+		DateTimeOffset recordedAtUtc,
+		ApiRequest<T> request,
+		CancellationToken cancellationToken);
+
+	/// <summary>
 	/// Reads the queue, marking expired actions first.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>

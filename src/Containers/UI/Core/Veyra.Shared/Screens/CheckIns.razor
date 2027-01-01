@@ -41,6 +41,7 @@
 	<Fold Title="@T("CheckIns.Preference")" Icon="tune">
 		<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.IsEnabled" /><span class="vy-item-text"><strong>@T("CheckIns.Enabled")</strong><small>@T("CheckIns.EnabledNote")</small></span></label>
 		<label class="vy-field">@T("CheckIns.Interval")<input type="number" min="1" max="24" @bind="Model.IntervalMonths" /><small>@T("CheckIns.IntervalNote")</small></label>
+		<PresetChips TValue="int?" Label="@T("CheckIns.Interval")" Choices="@Counts("Presets.Months", 3, 6, 12, 24)" Value="Model.IntervalMonths" ValueChanged="@(value => Model.IntervalMonths = value ?? Model.IntervalMonths)" />
 		<MultiChips Label="@T("CheckIns.Topics")" IsDisabled="HasUnknown(Model.Topics)" @bind-Values="Model.Topics" Choices="Choices<CheckInTopic>()" />
 		<UpdateNotice When="HasUnknown(Model.Topics)" />
 		<RadzenButton class="vy-save-preference vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SavePreferenceAsync(Cancel)" />

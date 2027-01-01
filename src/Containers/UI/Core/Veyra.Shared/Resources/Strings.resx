@@ -52,7 +52,12 @@
   <data name="Onboarding.Title" xml:space="preserve"><value>Choose what you want</value></data>
   <data name="Onboarding.Intro" xml:space="preserve"><value>Everything is off until you choose it. You can skip this and change it later in Settings.</value></data>
   <data name="Onboarding.Done" xml:space="preserve"><value>Continue</value></data>
-  <data name="Privacy.Draft" xml:space="preserve"><value>Draft texts, pending legal review. Version</value></data>
+  <data name="Privacy.TextVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="Privacy.NewText" xml:space="preserve"><value>This text has changed.</value></data>
+  <data name="Privacy.NewTextNote" xml:space="preserve"><value>You agreed to an earlier version. Your features stay on.</value></data>
+  <data name="Privacy.NewTextTitle" xml:space="preserve"><value>New privacy text</value></data>
+  <data name="Privacy.NewTextCard" xml:space="preserve"><value>You agreed to an earlier version of a privacy text. Read the new one under Consents in Settings and agree again.</value></data>
+  <data name="Privacy.ReadText" xml:space="preserve"><value>Read the text</value></data>
   <data name="Privacy.Accept" xml:space="preserve"><value>I agree</value></data>
   <data name="Privacy.Withdraw" xml:space="preserve"><value>Withdraw consent</value></data>
   <data name="Privacy.UpdateApp" xml:space="preserve"><value>Update the app to read the current text before you agree.</value></data>
@@ -184,7 +189,7 @@
   <data name="Settings.SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Settings.Delete" xml:space="preserve"><value>Delete my account</value></data>
   <data name="Settings.SignOutQuestion" xml:space="preserve"><value>Sign out on this phone? Alarms and reminders are removed.</value></data>
-  <data name="Settings.DeleteQuestion" xml:space="preserve"><value>Delete the account and all its records? This cannot be undone.</value></data>
+  <data name="Settings.DeleteQuestion" xml:space="preserve"><value>Delete the account and all its records? This cannot be undone. Backups on the server can hold your data for about 30 days more.</value></data>
   <data name="Settings.Unsent" xml:space="preserve"><value>{0} actions have not been sent and will be lost.</value></data>
   <data name="Settings.DeleteFailed" xml:space="preserve"><value>The account was not deleted. Check the connection and try again.</value></data>
   <data name="Status.Offline" xml:space="preserve"><value>You are offline.</value></data>
@@ -707,7 +712,7 @@
   <data name="Enum.ActivityKind.Walk" xml:space="preserve"><value>Walking</value></data>
   <data name="Enum.ActivityKind.Run" xml:space="preserve"><value>Running</value></data>
   <data name="Enum.ActivityKind.Cycle" xml:space="preserve"><value>Cycling</value></data>
-  <data name="Enum.ActivityKind.Strength" xml:space="preserve"><value>Strength</value></data>
+  <data name="Enum.ActivityKind.Strength" xml:space="preserve"><value>Gym and strength</value></data>
   <data name="Enum.ActivityKind.Swim" xml:space="preserve"><value>Swimming</value></data>
   <data name="Enum.ActivityKind.Yoga" xml:space="preserve"><value>Yoga</value></data>
   <data name="Enum.ActivityKind.TeamSport" xml:space="preserve"><value>Team sport</value></data>
@@ -968,4 +973,120 @@
   <data name="Profile.Saved" xml:space="preserve"><value>Your profile is saved.</value></data>
   <data name="Today.Hello" xml:space="preserve"><value>Hello, {0}</value></data>
   <data name="Error.Account.Name.Invalid" xml:space="preserve"><value>The name is too long. Use at most 60 characters on one line.</value></data>
+  <data name="Enum.CommonGrocery.Milk" xml:space="preserve"><value>Milk</value></data>
+  <data name="Enum.CommonGrocery.Bread" xml:space="preserve"><value>Bread</value></data>
+  <data name="Enum.CommonGrocery.Eggs" xml:space="preserve"><value>Eggs</value></data>
+  <data name="Enum.CommonGrocery.Butter" xml:space="preserve"><value>Butter</value></data>
+  <data name="Enum.CommonGrocery.Cheese" xml:space="preserve"><value>Cheese</value></data>
+  <data name="Enum.CommonGrocery.Yoghurt" xml:space="preserve"><value>Yoghurt</value></data>
+  <data name="Enum.CommonGrocery.Chicken" xml:space="preserve"><value>Chicken</value></data>
+  <data name="Enum.CommonGrocery.MincedMeat" xml:space="preserve"><value>Minced meat</value></data>
+  <data name="Enum.CommonGrocery.Fish" xml:space="preserve"><value>Fish</value></data>
+  <data name="Enum.CommonGrocery.Potatoes" xml:space="preserve"><value>Potatoes</value></data>
+  <data name="Enum.CommonGrocery.Tomatoes" xml:space="preserve"><value>Tomatoes</value></data>
+  <data name="Enum.CommonGrocery.Onions" xml:space="preserve"><value>Onions</value></data>
+  <data name="Enum.CommonGrocery.Carrots" xml:space="preserve"><value>Carrots</value></data>
+  <data name="Enum.CommonGrocery.Salad" xml:space="preserve"><value>Salad</value></data>
+  <data name="Enum.CommonGrocery.Bananas" xml:space="preserve"><value>Bananas</value></data>
+  <data name="Enum.CommonGrocery.Apples" xml:space="preserve"><value>Apples</value></data>
+  <data name="Enum.CommonGrocery.Pasta" xml:space="preserve"><value>Pasta</value></data>
+  <data name="Enum.CommonGrocery.Rice" xml:space="preserve"><value>Rice</value></data>
+  <data name="Enum.CommonGrocery.Coffee" xml:space="preserve"><value>Coffee</value></data>
+  <data name="Enum.CommonGrocery.Water" xml:space="preserve"><value>Water</value></data>
+  <data name="Enum.CommonGrocery.FrozenVegetables" xml:space="preserve"><value>Frozen vegetables</value></data>
+  <data name="Enum.CommonGrocery.ToiletPaper" xml:space="preserve"><value>Toilet paper</value></data>
+  <data name="Enum.CommonRoutine.Shower" xml:space="preserve"><value>Shower</value></data>
+  <data name="Enum.CommonRoutine.BrushTeeth" xml:space="preserve"><value>Brush teeth</value></data>
+  <data name="Enum.CommonRoutine.GetDressed" xml:space="preserve"><value>Get dressed</value></data>
+  <data name="Enum.CommonRoutine.Breakfast" xml:space="preserve"><value>Breakfast</value></data>
+  <data name="Enum.CommonRoutine.MakeBed" xml:space="preserve"><value>Make the bed</value></data>
+  <data name="Enum.CommonRoutine.PackLunch" xml:space="preserve"><value>Pack lunch</value></data>
+  <data name="Enum.CommonRoutine.PackBag" xml:space="preserve"><value>Pack the bag</value></data>
+  <data name="Enum.CommonRoutine.Stretch" xml:space="preserve"><value>Stretch</value></data>
+  <data name="Enum.CommonRoutine.SkinCare" xml:space="preserve"><value>Skin care</value></data>
+  <data name="Enum.CommonRoutine.TidyUp" xml:space="preserve"><value>Tidy up</value></data>
+  <data name="Enum.CommonRoutine.LayOutClothes" xml:space="preserve"><value>Lay out clothes</value></data>
+  <data name="Enum.CommonRoutine.Read" xml:space="preserve"><value>Read</value></data>
+  <data name="Enum.BodyArea.Chest" xml:space="preserve"><value>Chest</value></data>
+  <data name="Enum.BodyArea.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Enum.BodyArea.Shoulders" xml:space="preserve"><value>Shoulders</value></data>
+  <data name="Enum.BodyArea.Arms" xml:space="preserve"><value>Arms</value></data>
+  <data name="Enum.BodyArea.Core" xml:space="preserve"><value>Abs and core</value></data>
+  <data name="Enum.BodyArea.Legs" xml:space="preserve"><value>Legs</value></data>
+  <data name="Enum.BodyArea.FullBody" xml:space="preserve"><value>Full body</value></data>
+  <data name="Enum.BodyArea.Cardio" xml:space="preserve"><value>Cardio</value></data>
+  <data name="Enum.BodyArea.Mobility" xml:space="preserve"><value>Stretching</value></data>
+  <data name="Enum.ExerciseMeasure.WeightAndReps" xml:space="preserve"><value>Weight and repetitions</value></data>
+  <data name="Enum.ExerciseMeasure.Reps" xml:space="preserve"><value>Repetitions</value></data>
+  <data name="Enum.ExerciseMeasure.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Enum.ExerciseMeasure.DistanceAndTime" xml:space="preserve"><value>Distance and time</value></data>
+  <data name="Enum.ExerciseMeasure.WeightAndDistance" xml:space="preserve"><value>Weight and distance</value></data>
+  <data name="Common.Less" xml:space="preserve"><value>Less: {0}</value></data>
+  <data name="Common.More" xml:space="preserve"><value>More: {0}</value></data>
+  <data name="Presets.Choose" xml:space="preserve"><value>Choose a ready one</value></data>
+  <data name="Presets.Months" xml:space="preserve"><value>{0} months</value></data>
+  <data name="Presets.SleepQuality" xml:space="preserve"><value>Very bad|Bad|Fair|Good|Very good</value></data>
+  <data name="Presets.Food" xml:space="preserve"><value>Coffee with milk|Fruit|Sandwich|Snack|Soup|Dessert|Restaurant meal</value></data>
+  <data name="Presets.Supplements" xml:space="preserve"><value>Vitamin D|Vitamin C|Vitamin B12|Multivitamin|Magnesium|Iron|Omega-3|Creatine</value></data>
+  <data name="Presets.Doses" xml:space="preserve"><value>1 tablet|2 tablets|1 capsule|1 sachet|1 drop|5 ml</value></data>
+  <data name="Gym.Title" xml:space="preserve"><value>Gym</value></data>
+  <data name="Gym.Open" xml:space="preserve"><value>Log a gym workout</value></data>
+  <data name="Gym.Summary" xml:space="preserve"><value>Exercises: {0}, sets: {1}</value></data>
+  <data name="Gym.Start" xml:space="preserve"><value>New workout</value></data>
+  <data name="Gym.StartNote" xml:space="preserve"><value>Choose a ready workout below, repeat your last one, or start empty. It also works without a connection.</value></data>
+  <data name="Gym.StartEmpty" xml:space="preserve"><value>Start empty</value></data>
+  <data name="Gym.Repeat" xml:space="preserve"><value>Repeat a workout</value></data>
+  <data name="Gym.Ready" xml:space="preserve"><value>Ready workouts</value></data>
+  <data name="Gym.Running" xml:space="preserve"><value>Busy for {0} min. Sets done: {1}</value></data>
+  <data name="Gym.SetNumber" xml:space="preserve"><value>Set {0}</value></data>
+  <data name="Gym.SetDone" xml:space="preserve"><value>Set done</value></data>
+  <data name="Gym.AddSet" xml:space="preserve"><value>Add a set</value></data>
+  <data name="Gym.AllDone" xml:space="preserve"><value>All done</value></data>
+  <data name="Gym.AddExercise" xml:space="preserve"><value>Add an exercise</value></data>
+  <data name="Gym.Search" xml:space="preserve"><value>Search all exercises</value></data>
+  <data name="Gym.Area" xml:space="preserve"><value>Part of the body</value></data>
+  <data name="Gym.OwnNote" xml:space="preserve"><value>Is it not in the list? Add your own.</value></data>
+  <data name="Gym.OwnName" xml:space="preserve"><value>Your exercise</value></data>
+  <data name="Gym.Measure" xml:space="preserve"><value>What do you count?</value></data>
+  <data name="Gym.AddOwn" xml:space="preserve"><value>Add my exercise</value></data>
+  <data name="Gym.Reps" xml:space="preserve"><value>Repetitions</value></data>
+  <data name="Gym.Weight" xml:space="preserve"><value>Weight (kg)</value></data>
+  <data name="Gym.ExtraWeight" xml:space="preserve"><value>Extra weight (kg)</value></data>
+  <data name="Gym.Minutes" xml:space="preserve"><value>Minutes</value></data>
+  <data name="Gym.Seconds" xml:space="preserve"><value>Seconds</value></data>
+  <data name="Gym.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Gym.Distance" xml:space="preserve"><value>Distance (km)</value></data>
+  <data name="Gym.DistanceMeters" xml:space="preserve"><value>Distance (m)</value></data>
+  <data name="Gym.Kg" xml:space="preserve"><value>{0} kg</value></data>
+  <data name="Gym.RepsCount" xml:space="preserve"><value>{0} reps</value></data>
+  <data name="Gym.Meters" xml:space="preserve"><value>{0} m</value></data>
+  <data name="Gym.Kilometers" xml:space="preserve"><value>{0} km</value></data>
+  <data name="Gym.Finish" xml:space="preserve"><value>Finish the workout</value></data>
+  <data name="Gym.Duration" xml:space="preserve"><value>Duration (min)</value></data>
+  <data name="Gym.Save" xml:space="preserve"><value>Save the workout</value></data>
+  <data name="Gym.Discard" xml:space="preserve"><value>Throw away the workout</value></data>
+  <data name="Gym.DiscardQuestion" xml:space="preserve"><value>Throw away this workout? Your ticked sets are lost.</value></data>
+  <data name="Gym.Keep" xml:space="preserve"><value>Keep it</value></data>
+  <data name="Gym.Saved" xml:space="preserve"><value>Workout saved. Well done!</value></data>
+  <data name="Gym.NothingDone" xml:space="preserve"><value>Tick at least one set first.</value></data>
+  <data name="Gym.SetInvalid" xml:space="preserve"><value>A ticked set is not filled in completely. Open it and check the numbers.</value></data>
+  <data name="Gym.MinutesRange" xml:space="preserve"><value>Choose how long you trained, from 5 to 300 minutes.</value></data>
+  <data name="Gym.TooMany" xml:space="preserve"><value>A workout holds at most 40 exercises.</value></data>
+  <data name="Night.Label" xml:space="preserve"><value>Night</value></data>
+  <data name="Night.Title" xml:space="preserve"><value>Going to sleep?</value></data>
+  <data name="Night.Note" xml:space="preserve"><value>Tap when you go to bed, however early. Reminders stay silent until you wake up. Medicines and supplements still ring, and so does your alarm.</value></data>
+  <data name="Night.Start" xml:space="preserve"><value>I'm going to sleep now</value></data>
+  <data name="Night.Asleep" xml:space="preserve"><value>Good night</value></data>
+  <data name="Night.Since" xml:space="preserve"><value>In bed since {0}</value></data>
+  <data name="Night.QuietUntil" xml:space="preserve"><value>Reminders are silent until {0}, or until you wake up.</value></data>
+  <data name="Night.Quality" xml:space="preserve"><value>How did you sleep? (not required)</value></data>
+  <data name="Night.Awake" xml:space="preserve"><value>I'm awake</value></data>
+  <data name="Night.WokeEarlier" xml:space="preserve"><value>I woke up earlier, at</value></data>
+  <data name="Night.StayUp" xml:space="preserve"><value>I'm staying up after all</value></data>
+  <data name="Night.Saved" xml:space="preserve"><value>Good morning! Your night is saved.</value></data>
+  <data name="Night.TooShort" xml:space="preserve"><value>That is less than 30 minutes, so it is not saved as a night. Tap "I'm staying up after all" to stop.</value></data>
+  <data name="Night.TooLong" xml:space="preserve"><value>That is more than 18 hours. Fill in when you woke up.</value></data>
+  <data name="Night.NotYet" xml:space="preserve"><value>That time has not come yet since you went to bed.</value></data>
+  <data name="Night.AlreadyLogged" xml:space="preserve"><value>You already added a night for that morning. Remove it in the sleep log first, or stay up.</value></data>
+  <data name="Settings.Draft" xml:space="preserve"><value>You have a workout or a night that is not finished. It will be lost.</value></data>
 </root>

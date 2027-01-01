@@ -35,7 +35,8 @@ Each group of records has its own PostgreSQL schema:
   ingredient quantities and units, preparation steps, allergens and storage,
   meal plan and revisions, held entries and batch preparation tasks.
 - **Tracking.** Food entry with nutrient snapshot, water entry, activity plan,
-  session and imported Health Connect record. Preserve historical quantities
+  session with its gym exercises and imported Health Connect record. Preserve
+  historical quantities
   and provenance when a recipe or a food definition changes.
 - **Retail and pantry.** Chain, store, price zone, product, barcode and pack,
   ingredient mapping, source grant and price observation. Pantry stock,

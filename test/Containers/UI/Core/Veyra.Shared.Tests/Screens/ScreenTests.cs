@@ -10,6 +10,7 @@ using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Offline;
 using Veyra.ViewModels.Screens;
 using Veyra.ViewModels.Sessions;
+using Veyra.ViewModels.Storage;
 using Veyra.ViewModels.Synchronization;
 
 /// <summary>
@@ -185,7 +186,52 @@ public sealed class ScreenTests : AppContext
 	public void SetupFeatures_NewerConsentText_AsksForUpdate()
 	{
 		UseFakes();
-		Api.Answers[typeof(PrivacyOverview)] = new PrivacyOverview([], [new ConsentState(ConsentPurpose.HealthData, false, null, "2027-01")], 1);
+		Api.Answers[typeof(PrivacyOverview)] = new PrivacyOverview([], [new ConsentState(ConsentPurpose.HealthData, false, null, "2099-01", false)], 1);
+		var screen = Render<SetupFeatures>();
+		screen.WaitForAssertion(() => Assert.Contains("Update the app", screen.Markup, StringComparison.Ordinal));
+		Assert.Empty(screen.FindAll("button.vy-consent"));
+	}
+
+	/// <summary>
+	/// Verifies that someone who agreed to an earlier text is asked again and can still withdraw.
+	/// </summary>
+	[Fact]
+	public void SetupFeatures_ConsentForEarlierText_AsksAgain()
+	{
+		UseFakes();
+		Api.Answers[typeof(PrivacyOverview)] = ConsentForEarlierText;
+		var screen = Render<SetupFeatures>();
+		screen.WaitForAssertion(() => Assert.Contains("This text has changed.", screen.Markup, StringComparison.Ordinal));
+		Assert.Single(screen.FindAll("button.vy-consent"));
+		Assert.Contains("Withdraw consent", screen.Markup, StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// Verifies that the answer to a consent is also kept for offline use, so that an old copy does not ask again.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task SetupFeatures_AgreedAgain_KeepsTheAnswer()
+	{
+		UseFakes();
+		Api.Answers[typeof(PrivacyOverview)] = ConsentForEarlierText;
+		var screen = Render<SetupFeatures>();
+		var agree = await screen.WaitForElementAsync("button.vy-consent");
+		Api.Answers[typeof(PrivacyOverview)] = new PrivacyOverview([], [], 2);
+		await agree.ClickAsync(new MouseEventArgs());
+
+		var kept = await Services.GetRequiredService<IReadCache>().ReadAsync<PrivacyOverview>(Endpoints.Privacy().Path, default);
+		Assert.Equal(2, kept?.Version);
+	}
+
+	/// <summary>
+	/// Verifies that an app without the current text asks for an update, also when an earlier consent stands.
+	/// </summary>
+	[Fact]
+	public void SetupFeatures_ConsentTextOfNewerApp_AsksForUpdate()
+	{
+		UseFakes();
+		Api.Answers[typeof(PrivacyOverview)] = ConsentForTextOfNewerApp;
 		var screen = Render<SetupFeatures>();
 		screen.WaitForAssertion(() => Assert.Contains("Update the app", screen.Markup, StringComparison.Ordinal));
 		Assert.Empty(screen.FindAll("button.vy-consent"));

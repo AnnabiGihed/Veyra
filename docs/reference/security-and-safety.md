@@ -56,6 +56,15 @@ restoring service. It is kept outside the server only when off-server storage
 is set up. Minimize data in that record and approve its
 retention. Provide localized account access, export and deletion semantics.
 
+Each consent keeps the version of the text that the person accepted. When the
+text changes:
+
+1. Change the version in the server and in the app together. A test compares
+   them.
+1. The earlier consent stays valid and the features stay on.
+1. The app shows the new text and asks the person to agree again. An app with
+   another text version asks for an update instead.
+
 People can delete their account without the app at `/account-deletion` of the
 admin web. [ADR-0020](../adr/0020-delete-accounts-from-the-web.md) explains the
 design. These rules apply:

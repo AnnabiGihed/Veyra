@@ -22,10 +22,12 @@
 		@if (Model.NeedsStartTime)
 		{
 			<label class="vy-field">@T("Sleep.WorkStart")<input type="time" @bind="Model.StartTime" /></label>
+			<PresetChips Label="@T("Sleep.WorkStart")" Choices="Times(new(6, 0), new(7, 0), new(8, 0), new(9, 0), new(10, 0))" @bind-Value="Model.StartTime" />
 		}
 		@if (Model.NeedsExtraCommute)
 		{
 			<label class="vy-field">@T("Overrides.ExtraCommute")<input type="number" min="1" max="240" @bind="Model.ExtraCommuteMinutes" /></label>
+			<PresetChips Label="@T("Overrides.ExtraCommute")" Choices="@Counts("Common.Minutes", 10, 15, 30, 45, 60)" @bind-Value="Model.ExtraCommuteMinutes" />
 		}
 		<RadzenButton class="vy-save-override vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
 	</Panel>

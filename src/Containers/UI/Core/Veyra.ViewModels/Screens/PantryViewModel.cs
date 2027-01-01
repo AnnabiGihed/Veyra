@@ -79,6 +79,20 @@ public sealed class PantryViewModel(ScreenServices services) : ScreenViewModel(s
 
 	#region Public Methods
 	/// <summary>
+	/// Fills in a common product. The person can change every value before adding it.
+	/// </summary>
+	/// <param name="grocery">The product.</param>
+	public void Fill(CommonGrocery grocery)
+	{
+		var preset = GroceryPreset.Of(grocery);
+		NewName = Localizer.Name(grocery);
+		NewQuantity = preset.Quantity;
+		NewUnit = preset.Unit;
+		NewStorage = preset.Storage;
+		Notify();
+	}
+
+	/// <summary>
 	/// Adds an item.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>

@@ -5,6 +5,7 @@ using System.Text.Json;
 using Veyra.ApiService.Tests.Features.Health;
 using Veyra.ApiService.Tests.Infrastructure;
 using Veyra.Application.Features.HealthConnect;
+using Veyra.Domain.Features.Privacy;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -33,7 +34,7 @@ public sealed class HealthConnectTests(PostgresServer server)
 			steps = new[] { new { date = day, steps = 4000, sourceId = "t-1" } },
 		};
 		await client.AssertFailsAsync(HttpStatusCode.Forbidden, "Privacy.Feature.Disabled", HttpMethod.Post, "health-connect/imports", batch);
-		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = "2026-12" });
+		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = PrivacySettings.CurrentTextVersion });
 		await client.EnableAsync("HealthConnect", "HealthProfile", "Activity");
 
 		var first = await client.PostAsync<ImportTally>("health-connect/imports", batch);
@@ -51,7 +52,7 @@ public sealed class HealthConnectTests(PostgresServer server)
 	public async Task Import_TooMany_Returns400()
 	{
 		using var client = await server.Api.CreateSignedInClientAsync();
-		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = "2026-12" });
+		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = PrivacySettings.CurrentTextVersion });
 		await client.EnableAsync("HealthConnect");
 		var steps = Enumerable.Range(0, 501).Select(index => new { date = HealthApi.Date(-index), steps = 1, sourceId = $"t-{index}" }).ToArray();
 

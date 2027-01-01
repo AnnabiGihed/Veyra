@@ -38,6 +38,12 @@ public sealed class PurposeConsent
 	/// Gets a value indicating whether the consent stands.
 	/// </summary>
 	public bool IsActive => WithdrawnAtUtc is null;
+
+	/// <summary>
+	/// Gets a value indicating whether the consent stands for an earlier text. It still counts, but the person must be asked
+	/// to read the current text.
+	/// </summary>
+	public bool IsForEarlierText => IsActive && !string.Equals(TextVersion, PrivacySettings.CurrentTextVersion, StringComparison.Ordinal);
 	#endregion
 
 	#region Constructors

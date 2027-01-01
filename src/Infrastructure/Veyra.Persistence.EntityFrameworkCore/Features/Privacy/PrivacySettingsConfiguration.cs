@@ -49,6 +49,7 @@ public sealed class PrivacySettingsConfiguration : IEntityTypeConfiguration<Priv
 			consent.Property(record => record.Id).ValueGeneratedNever();
 			consent.Property(record => record.TextVersion).HasMaxLength(MaximumTextVersionLength);
 			consent.Ignore(record => record.IsActive);
+			consent.Ignore(record => record.IsForEarlierText);
 		});
 		builder.Navigation(settings => settings.Features).UsePropertyAccessMode(PropertyAccessMode.Field);
 		builder.Navigation(settings => settings.Consents).UsePropertyAccessMode(PropertyAccessMode.Field);

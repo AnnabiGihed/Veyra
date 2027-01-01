@@ -17,6 +17,11 @@ public sealed class ActivitySession : LightweightAggregateRoot<ActivitySessionId
 	/// The most characters of the identifier a health source gives to a record.
 	/// </summary>
 	public const int MaximumSourceIdLength = 100;
+
+	/// <summary>
+	/// The most exercises in one session.
+	/// </summary>
+	public const int MaximumExercises = 40;
 	#endregion
 
 	#region Properties
@@ -64,6 +69,11 @@ public sealed class ActivitySession : LightweightAggregateRoot<ActivitySessionId
 	/// Gets the planned slot it fulfils.
 	/// </summary>
 	public Guid? PlanId { get; private set; }
+
+	/// <summary>
+	/// Gets the exercises done in the gym; empty for any other activity.
+	/// </summary>
+	public IReadOnlyList<DoneExercise> Exercises { get; private set; } = [];
 	#endregion
 
 	#region Constructors
@@ -106,6 +116,12 @@ public sealed class ActivitySession : LightweightAggregateRoot<ActivitySessionId
 			return Result.Failure<ActivitySession>(ActivityErrors.SessionInvalid);
 		}
 
+		var exercises = entry.Exercises ?? [];
+		if (exercises.Count > 0 && !CanHold(entry, exercises))
+		{
+			return Result.Failure<ActivitySession>(ActivityErrors.ExercisesInvalid);
+		}
+
 		return new ActivitySession(accountId)
 		{
 			Date = entry.Date,
@@ -116,8 +132,22 @@ public sealed class ActivitySession : LightweightAggregateRoot<ActivitySessionId
 			Source = entry.Source,
 			SourceId = imported ? entry.SourceId : null,
 			PlanId = entry.PlanId?.Value,
+			Exercises = [.. exercises],
 			Version = 1,
 		};
 	}
+	#endregion
+
+	#region Private Helpers
+	/// <summary>
+	/// Tells whether the exercises belong to a session typed in as strength training and can all be stored.
+	/// </summary>
+	/// <param name="entry">What was done.</param>
+	/// <param name="exercises">The exercises, at least one.</param>
+	/// <returns>Whether the session can hold them.</returns>
+	private static bool CanHold(SessionEntry entry, IReadOnlyList<DoneExercise> exercises) =>
+		entry is { Kind: ActivityKind.Strength, Source: MeasurementSource.Manual }
+		&& exercises.Count <= MaximumExercises
+		&& exercises.All(exercise => exercise?.IsValid() == true);
 	#endregion
 }

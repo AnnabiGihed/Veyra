@@ -4,6 +4,18 @@
 
 ### Added
 
+- Log a gym workout on the new Gym screen. Choose from 218 exercises or add
+  your own, and fill in weight, repetitions, time or distance, depending on the
+  exercise. Start from a ready workout or repeat an earlier one. It works
+  without a connection.
+- `GET /api/v1/activity/exercises` lists the exercises and ready workouts.
+  `GET /api/v1/activity/gym-history` returns the last sets of each exercise. A
+  session at `/api/v1/activity/sessions` can contain `exercises`.
+- Tap "I'm going to sleep now" on Today or Sleep at any hour and "I'm awake" in
+  the morning to log the night. Reminders stay silent in between, except for
+  supplements and medicines.
+- Forms offer ready choices for times, durations, amounts, groceries, routine
+  tasks, supplements and food, so you type less.
 - Add your name and change your birth date, height and weight on the new
   Profile screen in the side menu. The guided setup asks for your name too, and
   Today greets you with it.
@@ -28,6 +40,16 @@
 
 ### Changed
 
+- The welcome screen shows the app icon instead of the old letter V.
+- The Dutch texts of the app and of the account deletion page address you with
+  "je" everywhere.
+- The privacy notice names who runs Veyra, how long data is kept and your
+  rights. The consent texts name every kind of health data and say what
+  happens to stored data. The question before you delete your account mentions
+  backups.
+- Today and Settings ask you to agree again when a consent text changed. Your
+  features stay on. `GET /api/v1/privacy` marks such a consent with
+  `isForEarlierText`.
 - Android's Back does the same on every screen. It closes what is open, goes to
   the screen you came from, opens the step before in the setup, and leaves the
   app from Today.

@@ -47,6 +47,11 @@ public sealed record LogSessionRequest
 	public Guid? PlanId { get; init; }
 
 	/// <summary>
+	/// Gets the exercises of a gym session; only for strength training typed in by hand.
+	/// </summary>
+	public IReadOnlyList<DoneExercise>? Exercises { get; init; }
+
+	/// <summary>
 	/// Gets the identifier the client gave this action.
 	/// </summary>
 	[Required]

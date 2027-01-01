@@ -20,6 +20,7 @@ using Veyra.Domain.Features.Health;
 /// <param name="IsIncludedInIntakeBudget">Always false.</param>
 /// <param name="PolicyVersion">The policy of the estimate.</param>
 /// <param name="IsReviewed">Whether it was approved.</param>
+/// <param name="Exercises">The exercises done in the gym; empty for any other activity.</param>
 public sealed record SessionView(
 	Guid Id,
 	DateOnly Date,
@@ -31,7 +32,8 @@ public sealed record SessionView(
 	int? EstimatedKcal,
 	bool IsIncludedInIntakeBudget,
 	string? PolicyVersion,
-	bool? IsReviewed)
+	bool? IsReviewed,
+	IReadOnlyList<DoneExercise> Exercises)
 {
 	#region Factory Methods
 	/// <summary>
@@ -55,7 +57,8 @@ public sealed record SessionView(
 			estimate,
 			false,
 			estimate is null ? null : policy?.Policy.Version,
-			estimate is null ? null : policy?.IsReviewed);
+			estimate is null ? null : policy?.IsReviewed,
+			session.Exercises);
 	}
 	#endregion
 }

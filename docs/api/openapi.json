@@ -708,6 +708,168 @@
         ]
       }
     },
+    "/api/v1/activity/exercises": {
+      "get": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "List gym exercises.",
+        "operationId": "listGymExercises",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseListView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/activity/gym-history": {
+      "get": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "Get the gym history.",
+        "operationId": "getGymHistory",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GymHistoryView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/activity/pauses": {
       "post": {
         "tags": [
@@ -21572,6 +21734,20 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : The body mass index, as information only."
       },
+      "BodyArea": {
+        "enum": [
+          "Chest",
+          "Back",
+          "Shoulders",
+          "Arms",
+          "Core",
+          "Legs",
+          "FullBody",
+          "Cardio",
+          "Mobility"
+        ],
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : The part of the body an exercise trains, to find it in the list."
+      },
       "CatalogStatus": {
         "enum": [
           "Draft",
@@ -21992,7 +22168,8 @@
           "purpose",
           "isGiven",
           "givenAtUtc",
-          "currentTextVersion"
+          "currentTextVersion",
+          "isForEarlierText"
         ],
         "type": "object",
         "properties": {
@@ -22015,6 +22192,10 @@
           "currentTextVersion": {
             "type": "string",
             "description": "The version of the text to show and accept."
+          },
+          "isForEarlierText": {
+            "type": "boolean",
+            "description": "Whether the consent stands for an earlier text, so the person must be asked to read the current one."
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Carries the state of one consent."
@@ -22540,6 +22721,43 @@
         ],
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Names a diet an ingredient suits."
       },
+      "DoneExercise": {
+        "required": [
+          "code",
+          "name",
+          "measure",
+          "sets"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The stable code in the exercise list, or null for an own exercise."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name the person gave, or null for an exercise from the list."
+          },
+          "measure": {
+            "description": "What its sets count.",
+            "$ref": "#/components/schemas/ExerciseMeasure"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseSet"
+            },
+            "description": "The sets in the order they were done."
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : An exercise done in a gym session: one from the list by its code, or one the person named."
+      },
       "DoseStatus": {
         "enum": [
           "Taken",
@@ -22664,6 +22882,114 @@
           "SlowCooker"
         ],
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Names kitchen equipment a recipe needs."
+      },
+      "ExerciseListView": {
+        "required": [
+          "exercises",
+          "workouts"
+        ],
+        "type": "object",
+        "properties": {
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseView"
+            },
+            "description": "Every exercise, grouped by the part of the body."
+          },
+          "workouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutView"
+            },
+            "description": "The ready workouts."
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : The exercises and ready workouts, named in the language of the account."
+      },
+      "ExerciseMeasure": {
+        "enum": [
+          "WeightAndReps",
+          "Reps",
+          "Time",
+          "DistanceAndTime",
+          "WeightAndDistance"
+        ],
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : What is counted in a set of an exercise. The values are stored and may only be added to."
+      },
+      "ExerciseSet": {
+        "type": "object",
+        "properties": {
+          "reps": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The repetitions.",
+            "format": "int32"
+          },
+          "weightKg": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "The weight in kilograms.",
+            "format": "double"
+          },
+          "seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The duration in seconds.",
+            "format": "int32"
+          },
+          "distanceMeters": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The distance in metres.",
+            "format": "int32"
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : One set of an exercise. Which values it holds depends on the measure of the exercise."
+      },
+      "ExerciseView": {
+        "required": [
+          "code",
+          "name",
+          "area",
+          "measure"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The stable code to log it with."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name."
+          },
+          "area": {
+            "description": "The part of the body it trains.",
+            "$ref": "#/components/schemas/BodyArea"
+          },
+          "measure": {
+            "description": "What its sets count.",
+            "$ref": "#/components/schemas/ExerciseMeasure"
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : An exercise to choose from."
       },
       "FallbackMealView": {
         "required": [
@@ -23536,6 +23862,30 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Professional guidance with its versions."
       },
+      "GymHistoryView": {
+        "required": [
+          "exercises",
+          "sessions"
+        ],
+        "type": "object",
+        "properties": {
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LastExerciseView"
+            },
+            "description": "Each exercise done in the last 180 days as it was last done, the most recent first."
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionView"
+            },
+            "description": "The last sessions with exercises, the most recent first."
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : What the person did in the gym lately, to repeat it or go on from it."
+      },
       "HealthBatch": {
         "required": [
           "weights",
@@ -24350,6 +24700,25 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Shows a published ingredient in the language of the person."
       },
+      "LastExerciseView": {
+        "required": [
+          "date",
+          "exercise"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The local date.",
+            "format": "date"
+          },
+          "exercise": {
+            "description": "The exercise with its sets.",
+            "$ref": "#/components/schemas/DoneExercise"
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : The last time an exercise was done."
+      },
       "LateMorning": {
         "required": [
           "date",
@@ -24619,6 +24988,16 @@
             ],
             "description": "Gets the slot it fulfils.",
             "format": "uuid"
+          },
+          "exercises": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DoneExercise"
+            },
+            "description": "Gets the exercises of a gym session; only for strength training typed in by hand."
           },
           "operationId": {
             "type": "string",
@@ -28963,7 +29342,8 @@
           "estimatedKcal",
           "isIncludedInIntakeBudget",
           "policyVersion",
-          "isReviewed"
+          "isReviewed",
+          "exercises"
         ],
         "type": "object",
         "properties": {
@@ -29034,6 +29414,13 @@
               "boolean"
             ],
             "description": "Whether it was approved."
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoneExercise"
+            },
+            "description": "The exercises done in the gym; empty for any other activity."
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : A done activity as the apps see it. The energy is informative and never part of the intake budget."
@@ -31636,6 +32023,32 @@
           "Remote"
         ],
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Says where a person works on a weekday. Values are stored, so new ones are only appended."
+      },
+      "WorkoutView": {
+        "required": [
+          "code",
+          "name",
+          "exercises"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The stable code."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name."
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The codes of its exercises, in order."
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : A ready workout to start from."
       }
     },
     "securitySchemes": {

@@ -19,6 +19,7 @@ using Veyra.Application.Features.Shopping;
 using Veyra.Application.Features.Shopping.Preferences;
 using Veyra.Application.Features.Shopping.Skip;
 using Veyra.Domain.Features.Catalog;
+using Veyra.Domain.Features.Privacy;
 using Veyra.Domain.Features.Retail;
 using Veyra.Domain.Features.Shopping;
 
@@ -159,7 +160,7 @@ public sealed class ShoppingTests(PostgresServer server)
 	public async Task Preferences_LocationFeatureOn_KeepsTheReminder()
 	{
 		using var client = await CatalogApi.CreatePersonAsync(server.Api, "Shopping");
-		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/LocationReminders", new { textVersion = "2026-12" });
+		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/LocationReminders", new { textVersion = PrivacySettings.CurrentTextVersion });
 		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/features/LocationReminders", body: null);
 
 		var saved = await client.SendAsync<ShoppingPreferencesView>(HttpMethod.Put, "shopping/preferences", Preferences([], true, 0));

@@ -1,0 +1,32 @@
+@inherits ScreenBase<NightViewModel>
+
+@if (!Model.IsDemo)
+{
+	<Panel Title="@T(Model.Night is null ? "Night.Title" : "Night.Asleep")" Icon="bedtime" Tone="Tone.Sleep" Class="vy-night">
+		@if (Model.Message is { } message)
+		{
+			<p class="@(Model.IsProblem ? "vy-update" : "vy-note")" role="@(Model.IsProblem ? "alert" : "status")">@message</p>
+		}
+		@if (Model.Night is { } night)
+		{
+			<p class="vy-time">@F("Night.Since", Clock(night.BedAtUtc, Model.Zone))</p>
+			@if (night.Finished is null)
+			{
+				<p class="vy-note">@F("Night.QuietUntil", Clock(night.QuietUntilUtc, Model.Zone))</p>
+			}
+			<p>@T("Night.Quality")</p>
+			<PresetChips Label="@T("Night.Quality")" Choices="QualityChoices" @bind-Value="Model.Quality" />
+			<RadzenButton class="vy-awake vy-wide" Text="@T("Night.Awake")" Icon="wb_sunny" Disabled="Model.IsBusy" Click="() => Model.WakeUpAsync(Cancel)" />
+			<div class="vy-line-actions">
+				<label class="vy-field">@T("Night.WokeEarlier")<input type="time" class="vy-woke-at" @bind="Model.WokeAt" /></label>
+				<RadzenButton class="vy-awake-earlier" Text="@T("Common.Save")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.WakeUpEarlierAsync(Cancel)" />
+			</div>
+			<RadzenButton class="vy-stay-up vy-wide vy-quiet" Text="@T("Night.StayUp")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.StayUpAsync(Cancel)" />
+		}
+		else
+		{
+			<p class="vy-note">@T("Night.Note")</p>
+			<RadzenButton class="vy-go-to-sleep vy-wide" Text="@T("Night.Start")" Icon="bedtime" Disabled="Model.IsBusy" Click="() => Model.GoToSleepAsync(Cancel)" />
+		}
+	</Panel>
+}

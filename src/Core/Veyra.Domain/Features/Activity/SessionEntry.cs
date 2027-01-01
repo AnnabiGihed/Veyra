@@ -15,6 +15,7 @@ using Veyra.Domain.Features.Health;
 /// <param name="Source">Where it came from.</param>
 /// <param name="SourceId">The identifier at the source.</param>
 /// <param name="PlanId">The planned slot it fulfils.</param>
+/// <param name="Exercises">The exercises done in the gym; null when none were recorded.</param>
 public sealed record SessionEntry(
 	DateOnly Date,
 	ActivityKind Kind,
@@ -22,4 +23,5 @@ public sealed record SessionEntry(
 	DateTimeOffset StartedAtUtc,
 	MeasurementSource Source,
 	string? SourceId,
-	ActivityPlanId? PlanId);
+	ActivityPlanId? PlanId,
+	IReadOnlyList<DoneExercise>? Exercises = null);

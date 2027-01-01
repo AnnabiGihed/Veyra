@@ -8,6 +8,7 @@ using Veyra.Application.Features.Activity;
 using Veyra.Application.Features.HealthConnect;
 using Veyra.Application.Features.Health;
 using Veyra.Domain.Features.Health;
+using Veyra.Domain.Features.Privacy;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -282,7 +283,7 @@ public sealed class EligibilityTests(PostgresServer server)
 	private async Task<ApiClient> CreateImporterAsync()
 	{
 		var client = await HealthApi.CreateProfiledAsync(server.Api).ConfigureAwait(false);
-		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = "2026-12" }).ConfigureAwait(false);
+		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = PrivacySettings.CurrentTextVersion }).ConfigureAwait(false);
 		await client.EnableAsync("HealthConnect", "Activity").ConfigureAwait(false);
 		return client;
 	}

@@ -12,6 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Features/Activity/released-exercises.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../../src/Infrastructure/Veyra.Infrastructure/Veyra.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

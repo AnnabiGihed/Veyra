@@ -8,6 +8,13 @@
 		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="@(Model.HasNoFeatures ? "setup" : "settings")">@T("Today.ChooseFeatures")</a>
 	</Empty>
 	<ChildContent>
+		@if (Model.HasNewConsentText)
+		{
+			<Panel Title="@T("Privacy.NewTextTitle")" Icon="verified_user" Class="vy-new-consent">
+				<p>@T("Privacy.NewTextCard")</p>
+				<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="settings">@T("Privacy.ReadText")</a>
+			</Panel>
+		}
 		@if (Model.OpenSteps.Count > 0)
 		{
 			<Panel Title="@T("Setup.Card")" Icon="fact_check" Class="vy-setup-card">
@@ -35,6 +42,10 @@
 					}
 					<a class="vy-link" href="alarms"><span>@T("Nav.Alarms")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
 				</section>
+			}
+			@if (day.Sleep is not null)
+			{
+				<NightCard />
 			}
 			@if (day.NextReminder is { } reminder)
 			{

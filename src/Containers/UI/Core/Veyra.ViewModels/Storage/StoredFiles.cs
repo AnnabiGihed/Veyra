@@ -32,12 +32,17 @@ public static class StoredFiles
 	/// The file that holds the reminders set on this device.
 	/// </summary>
 	public const string Reminders = "reminders.bin";
+
+	/// <summary>
+	/// The workout that is not finished and the night that began.
+	/// </summary>
+	public const string Drafts = "drafts.bin";
 	#endregion
 
 	#region Properties
 	/// <summary>
 	/// Gets every file.
 	/// </summary>
-	public static IReadOnlyList<string> All { get; } = [Session, Cache, Actions, Alarms, Reminders];
+	public static IReadOnlyList<string> All { get; } = [Session, Cache, Actions, Alarms, Reminders, Drafts];
 	#endregion
 }

@@ -6,6 +6,7 @@ using Veyra.Application.Features.Catalog.Lookup;
 using Veyra.Application.Features.Catalog.Seed;
 using Veyra.Application.Features.Notifications;
 using Veyra.Application.Features.Retail.Imports;
+using Veyra.Infrastructure.Features.Activity;
 using Veyra.Infrastructure.Features.Catalog;
 using Veyra.Infrastructure.Features.Push;
 using Veyra.Infrastructure.Features.Retail;
@@ -28,6 +29,7 @@ public static class InfrastructureServiceCollectionExtensions
 	{
 		ArgumentNullException.ThrowIfNull(services);
 		services.AddSingleton<IWeatherForecast, UnavailableWeatherForecast>();
+		services.AddSingleton<IExerciseCatalog, EmbeddedExerciseCatalog>();
 		services.AddSingleton<ICatalogSampleSource, EmbeddedCatalogSampleSource>();
 		services.AddOptions<PushOptions>().BindConfiguration(PushOptions.SectionName);
 		services.AddSingleton<IPushSender, UnconfiguredPushSender>();

@@ -136,6 +136,7 @@
 			@if (!Model.IsDemo)
 			{
 				<Fold Title="@T("Shopping.AddLine")" Icon="add">
+					<PresetChips FillsForm="true" Class="vy-grocery-presets" Label="@T("Presets.Choose")" Choices="Choices<CommonGrocery>()" ValueChanged="@((CommonGrocery grocery) => Model.Fill(grocery))" />
 					<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-line-name" @bind="Model.NewName" /></label>
 					<div class="vy-pair">
 						<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.NewQuantity" class="vy-new-quantity" />

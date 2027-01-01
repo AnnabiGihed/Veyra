@@ -2,6 +2,7 @@ namespace Veyra.ViewModels.Screens;
 
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
+using Veyra.ViewModels.Drafts;
 using Veyra.ViewModels.Privacy;
 using Veyra.ViewModels.Synchronization;
 
@@ -12,7 +13,8 @@ using Veyra.ViewModels.Synchronization;
 /// </summary>
 /// <param name="services">The shared services.</param>
 /// <param name="synchronizer">Applies the change to alarms and reminders at once.</param>
-public sealed class PrivacyViewModel(ScreenServices services, IDeviceSynchronizer synchronizer) : ScreenViewModel(services)
+/// <param name="drafts">Ends a night that began when sleep is switched off.</param>
+public sealed class PrivacyViewModel(ScreenServices services, IDeviceSynchronizer synchronizer, IDraftStore drafts) : ScreenViewModel(services)
 {
 	#region Properties
 	/// <summary>
@@ -82,6 +84,14 @@ public sealed class PrivacyViewModel(ScreenServices services, IDeviceSynchronize
 
 		Overview = result.Value;
 		Notify();
+		await Services.Cache.WriteAsync(Endpoints.Privacy().Path, result.Value, cancellationToken).ConfigureAwait(false);
+
+		// Without sleep nothing would show the night any more, and it would go on silencing the reminders.
+		if (result.Value.Features.Any(state => state is { Feature: VeyraFeature.Sleep, IsActive: false }))
+		{
+			await drafts.UpdateAsync(state => state with { Night = null }, cancellationToken).ConfigureAwait(false);
+		}
+
 		await synchronizer.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
 	}
 	#endregion

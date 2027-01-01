@@ -76,6 +76,31 @@ public sealed class RoutineTaskForm
 
 	#region Public Methods
 	/// <summary>
+	/// Fills in a common task. The person can change every value before saving it.
+	/// </summary>
+	/// <param name="routine">The task.</param>
+	/// <param name="name">Its name in the language of the person.</param>
+	public void Fill(CommonRoutine routine, string name)
+	{
+		Name = name;
+		(Minutes, Category, Placement) = routine switch
+		{
+			CommonRoutine.Shower => (10, RoutineCategory.Hygiene, RoutinePlacement.Morning),
+			CommonRoutine.BrushTeeth => (3, RoutineCategory.Hygiene, RoutinePlacement.Evening),
+			CommonRoutine.GetDressed => (5, RoutineCategory.Preparation, RoutinePlacement.Morning),
+			CommonRoutine.Breakfast => (15, RoutineCategory.Meal, RoutinePlacement.Morning),
+			CommonRoutine.MakeBed => (3, RoutineCategory.Household, RoutinePlacement.Morning),
+			CommonRoutine.PackLunch => (10, RoutineCategory.Preparation, RoutinePlacement.Evening),
+			CommonRoutine.PackBag => (5, RoutineCategory.Preparation, RoutinePlacement.Evening),
+			CommonRoutine.Stretch => (10, RoutineCategory.Movement, RoutinePlacement.Morning),
+			CommonRoutine.SkinCare => (5, RoutineCategory.Hygiene, RoutinePlacement.Evening),
+			CommonRoutine.TidyUp => (10, RoutineCategory.Household, RoutinePlacement.Evening),
+			CommonRoutine.LayOutClothes => (5, RoutineCategory.Preparation, RoutinePlacement.Evening),
+			_ => (20, RoutineCategory.Other, RoutinePlacement.Evening),
+		};
+	}
+
+	/// <summary>
 	/// Builds the values the server takes.
 	/// </summary>
 	/// <returns>What the server stores for the routine.</returns>

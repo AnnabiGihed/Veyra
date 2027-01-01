@@ -15,7 +15,12 @@
 			<label class="vy-field">@T("SleepLog.Bedtime")<input type="time" @bind="Model.BedTime" /></label>
 			<label class="vy-field">@T("SleepLog.WakeTime")<input type="time" @bind="Model.WakeTime" /></label>
 		</div>
-		<label class="vy-field">@T("SleepLog.Quality")<input type="number" min="1" max="5" @bind="Model.Quality" /></label>
+		<p class="vy-note">@T("SleepLog.Bedtime")</p>
+		<PresetChips Class="vy-bed-presets" Label="@T("SleepLog.Bedtime")" Choices="Times(new(20, 0), new(21, 0), new(22, 0), new(23, 0), new(0, 0))" @bind-Value="Model.BedTime" />
+		<p class="vy-note">@T("SleepLog.WakeTime")</p>
+		<PresetChips Class="vy-wake-presets" Label="@T("SleepLog.WakeTime")" Choices="Times(new(5, 0), new(6, 0), new(7, 0), new(8, 0), new(9, 0))" @bind-Value="Model.WakeTime" />
+		<p class="vy-note">@T("Night.Quality")</p>
+		<PresetChips Class="vy-quality" Label="@T("Night.Quality")" Choices="QualityChoices" @bind-Value="Model.Quality" />
 		<RadzenButton class="vy-add vy-wide" Text="@T("Common.Add")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.AddAsync(Cancel)" />
 	</Panel>
 	@if (Model.Logs.Count > 0)

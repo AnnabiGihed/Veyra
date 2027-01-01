@@ -4,6 +4,7 @@ using System.Net;
 using System.Text;
 using Veyra.ApiService.Tests.Features.Catalog;
 using Veyra.ApiService.Tests.Infrastructure;
+using Veyra.Domain.Features.Privacy;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -107,7 +108,7 @@ public sealed class BodyDateTests(PostgresServer server)
 	public async Task Send_BodyDateOutsideTheRange_IsInvalid(string name, string date)
 	{
 		using var client = await CatalogApi.CreateStaffAsync(server.Api);
-		using var consent = await client.SendAsync(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = "2026-12" });
+		using var consent = await client.SendAsync(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = PrivacySettings.CurrentTextVersion });
 		consent.EnsureSuccessStatusCode();
 		await client.EnableAsync("Sleep", "Routines", "Meals", "FoodTracking", "Hydration", "Activity", "HealthProfile", "ProfessionalGuidance", "Pantry", "Shopping", "HealthConnect");
 		var (method, path, body) = Requests[name];

@@ -2,6 +2,7 @@ namespace Veyra.ViewModels.Reminders;
 
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
+using Veyra.ViewModels.Drafts;
 using Veyra.ViewModels.Localization;
 using Veyra.ViewModels.Sessions;
 using Veyra.ViewModels.Storage;
@@ -19,6 +20,7 @@ using Veyra.ViewModels.Storage;
 /// <param name="localizer">Words the notifications.</param>
 /// <param name="clock">Tells the time.</param>
 /// <param name="reset">Cancels every reminder of the phone without the stored list, where the host can.</param>
+/// <param name="drafts">Tells whether the person is asleep, which silences reminders.</param>
 public sealed class ReminderCoordinator(
 	IProtectedFile file,
 	IApiClient api,
@@ -26,7 +28,8 @@ public sealed class ReminderCoordinator(
 	ISessionManager sessions,
 	ILocalizer localizer,
 	TimeProvider clock,
-	IReminderReset? reset = null) : IReminderCoordinator, ISessionBoundData, IDisposable
+	IReminderReset? reset = null,
+	IDraftStore? drafts = null) : IReminderCoordinator, ISessionBoundData, IDisposable
 {
 	#region Fields
 	/// <summary>
@@ -146,7 +149,11 @@ public sealed class ReminderCoordinator(
 	{
 		var state = await LoadAsync(cancellationToken).ConfigureAwait(false);
 		var reminders = fetched ?? state.Reminders;
-		var plan = ReminderReconciler.Reconcile(reminders, state.Registry, clock.GetUtcNow(), isRestore, localizer.Culture.Name);
+
+		// Only what sounds is left out. The stored list stays complete, so waking up brings the others back without a connection.
+		var night = drafts is null ? null : (await drafts.ReadAsync(cancellationToken).ConfigureAwait(false)).Night;
+		var audible = night is null ? reminders : reminders.Where(night.Allows).ToList();
+		var plan = ReminderReconciler.Reconcile(audible, state.Registry, clock.GetUtcNow(), isRestore, localizer.Culture.Name);
 		var scheduling = plan.Operations.Where(operation => operation.Details is not null).Select(operation => operation.Entry.Id).ToHashSet();
 		var leaving = plan.Operations.Where(operation => operation.Details is null).Select(operation => operation.Entry with { IsCancelling = true });
 		var intended = plan.Registry.Reminders.Select(entry => scheduling.Contains(entry.Id) ? entry with { IsAccepted = false } : entry).ToList();

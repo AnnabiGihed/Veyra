@@ -261,6 +261,15 @@ public abstract class ScreenViewModel(ScreenServices services)
 	}
 
 	/// <summary>
+	/// Removes the last message after a change that needs no words, so that an old problem does not stay on the screen.
+	/// </summary>
+	protected void ClearMessage()
+	{
+		Message = null;
+		Notify();
+	}
+
+	/// <summary>
 	/// Says that nothing was saved because a field is empty or unreadable. A screen never fills in such a value itself,
 	/// because it would be kept as if the person had measured or chosen it.
 	/// </summary>

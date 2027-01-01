@@ -56,6 +56,16 @@ public static class ActivityErrors
 	public static readonly Error PauseNotFound = new("Activity.Pause.NotFound", "No pause is running.");
 
 	/// <summary>
+	/// Exercises that cannot be stored.
+	/// </summary>
+	public static readonly Error ExercisesInvalid = new("Activity.Exercises.Invalid", "Only strength training typed in by hand has exercises: up to 40, each with 1 to 50 sets that hold the values the exercise asks for.");
+
+	/// <summary>
+	/// An exercise code outside the list, or one sent with another measure.
+	/// </summary>
+	public static readonly Error ExerciseUnknown = new("Activity.Exercise.Unknown", "The exercise is not in the list.");
+
+	/// <summary>
 	/// Steps are between 0 and 200000 and not in the future.
 	/// </summary>
 	public static readonly Error StepsInvalid = new("Activity.Steps.Invalid", "Steps are between 0 and 200000 and not in the future.");

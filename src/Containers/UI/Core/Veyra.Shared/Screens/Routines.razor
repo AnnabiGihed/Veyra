@@ -26,8 +26,13 @@
 	}
 	<Fold Title="@T(Model.Form.Id is null ? "Sleep.AddTask" : "Routines.EditTask")" Icon="add_task" Edited="@(Model.Form.Id is null ? null : Model.Form)" IsOpen="Model.Tasks.Count == 0">
 		<p class="vy-note">@T("Routines.Note")</p>
+		@if (Model.Form.Id is null)
+		{
+			<PresetChips FillsForm="true" Class="vy-routine-presets" Label="@T("Presets.Choose")" Choices="Choices<CommonRoutine>()" ValueChanged="@((CommonRoutine routine) => Model.Form.Fill(routine, N(routine)))" />
+		}
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-task-name" @bind="Model.Form.Name" /></label>
 		<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Form.Minutes" class="vy-task-minutes" />
+		<PresetChips Label="@T("Sleep.Duration")" Choices="@Counts("Common.Minutes", 3, 5, 10, 15, 20, 30)" @bind-Value="Model.Form.Minutes" />
 		<SelectField Label="@T("Routines.Placement")" Note="@T("Routines.PlacementNote")" IsDisabled="IsUnknown(Model.Form.Placement)" @bind-Value="Model.Form.Placement" Choices="Choices<RoutinePlacement>()" />
 		<UpdateNotice When="IsUnknown(Model.Form.Placement)" />
 		<DayChips Label="@T("Routines.Days")" IsDisabled="HasUnknown(Model.Form.Days)" @bind-Values="Model.Form.Days" />

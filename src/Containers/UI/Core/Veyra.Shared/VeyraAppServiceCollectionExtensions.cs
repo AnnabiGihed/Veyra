@@ -7,6 +7,7 @@ using Veyra.Shared.Localization;
 using Veyra.ViewModels.Alarms;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Demo;
+using Veyra.ViewModels.Drafts;
 using Veyra.ViewModels.Localization;
 using Veyra.ViewModels.Offline;
 using Veyra.ViewModels.Platform;
@@ -79,12 +80,16 @@ public static class VeyraAppServiceCollectionExtensions
 			provider.GetRequiredService<DemoApiClient>(),
 			provider.GetRequiredService<ISessionManager>()));
 		services.AddSingleton(provider => ActivatorUtilities.CreateInstance<OfflineOutbox>(provider, File(provider, StoredFiles.Actions)));
+		services.AddSingleton(provider => ActivatorUtilities.CreateInstance<DraftStore>(provider, File(provider, StoredFiles.Drafts)));
+		services.AddSingleton<IDraftStore>(provider => provider.GetRequiredService<DraftStore>());
+		services.AddSingleton<DraftSubmitter>();
 		services.AddSingleton(provider => ActivatorUtilities.CreateInstance<AlarmCoordinator>(provider, File(provider, StoredFiles.Alarms)));
 		services.AddSingleton(provider => ActivatorUtilities.CreateInstance<ReminderCoordinator>(provider, File(provider, StoredFiles.Reminders)));
 		services.AddSingleton<IOfflineOutbox>(provider => provider.GetRequiredService<OfflineOutbox>());
 		services.AddSingleton<IAlarmCoordinator>(provider => provider.GetRequiredService<AlarmCoordinator>());
 		services.AddSingleton<IReminderCoordinator>(provider => provider.GetRequiredService<ReminderCoordinator>());
 		services.AddSingleton<ISessionBoundData>(provider => provider.GetRequiredService<OfflineOutbox>());
+		services.AddSingleton<ISessionBoundData>(provider => provider.GetRequiredService<DraftStore>());
 		services.AddSingleton<ISessionBoundData>(provider => provider.GetRequiredService<AlarmCoordinator>());
 		services.AddSingleton<ISessionBoundData>(provider => provider.GetRequiredService<ReminderCoordinator>());
 		services.AddSingleton<ISessionBoundData>(provider => provider.GetRequiredService<ProtectedReadCache>());
@@ -121,6 +126,8 @@ public static class VeyraAppServiceCollectionExtensions
 		services.AddTransient<CheckInsViewModel>();
 		services.AddTransient<GuidanceViewModel>();
 		services.AddTransient<ActivityViewModel>();
+		services.AddTransient<GymViewModel>();
+		services.AddTransient<NightViewModel>();
 		services.AddTransient<SupplementsViewModel>();
 		services.AddTransient<ProfileViewModel>();
 		services.AddTransient<SettingsViewModel>();

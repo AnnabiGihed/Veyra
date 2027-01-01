@@ -37,6 +37,13 @@ coincide, you get one reminder.
 Wake alarms are not reminders. They ignore quiet hours, never count toward
 the budget and come from the confirmed schedule.
 
+## During a started night
+
+When you tap "I'm going to sleep now", that phone silences its reminders. They
+return when you wake up or stay up, at the next alarm, or after 12 hours.
+Reminders for supplements and medicines still sound, and so do alarms. The
+server and your other devices do not know about the started night.
+
 ## Defaults
 
 - Quiet hours run from 22:00 to 07:00.

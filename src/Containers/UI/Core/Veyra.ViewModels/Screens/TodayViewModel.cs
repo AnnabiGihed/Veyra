@@ -65,6 +65,11 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 	public bool HasNoFeatures { get; private set; }
 
 	/// <summary>
+	/// Gets a value indicating whether the person agreed to an earlier consent text and can read the current one in this app.
+	/// </summary>
+	public bool HasNewConsentText { get; private set; }
+
+	/// <summary>
 	/// Gets the home zone that times are shown in.
 	/// </summary>
 	public TimeZoneInfo Zone { get; private set; } = TimeZoneInfo.Utc;
@@ -133,6 +138,10 @@ public sealed class TodayViewModel(ScreenServices services, IAlarmCoordinator al
 		pendingWater = await PendingAsync(OfflineActionKind.AddWater, cancellationToken).ConfigureAwait(false);
 		await LoadSetupAsync(cancellationToken).ConfigureAwait(false);
 		await alarms.SynchronizeAsync(cancellationToken).ConfigureAwait(false);
+
+		// Sent without the fallback and messages of ReadAsync: agreeing needs a connection, and a failure here must not disturb the day.
+		var privacy = await Services.Api.SendAsync(Endpoints.Privacy(), cancellationToken).ConfigureAwait(false);
+		HasNewConsentText = privacy.Value?.Consents.Any(consent => consent.IsForEarlierText && PrivacyViewModel.CanAccept(consent)) ?? false;
 	}
 	#endregion
 

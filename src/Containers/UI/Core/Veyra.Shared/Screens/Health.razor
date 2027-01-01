@@ -58,6 +58,10 @@
 			}
 		}
 		<NumberField Label="@T("Health.WeightKg")" @bind-Value="Model.NewWeightKg" class="vy-new-weight" />
+		@if (Model.Weights.Count > 0)
+		{
+			<PresetChips Class="vy-weight-presets" Label="@T("Health.WeightKg")" Choices="Amounts(NearWeights())" @bind-Value="Model.NewWeightKg" />
+		}
 		<RadzenButton class="vy-log-weight" Text="@T("Health.LogWeight")" Click="() => Model.LogWeightAsync(Cancel)" />
 		@if (Model.Weights.Count > 1)
 		{

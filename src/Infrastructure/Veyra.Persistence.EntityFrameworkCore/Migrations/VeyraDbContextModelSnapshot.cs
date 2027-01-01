@@ -17,7 +17,7 @@ partial class VeyraDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101175616_AddAccountName";
+    public override string LastMigrationId => "20270101203657_AddGymExercises";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -280,6 +280,12 @@ partial class VeyraDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int?>("EstimatedKcal")
                     .HasColumnType("integer");
+
+                b.Property<string>("Exercises")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("jsonb")
+                    .HasDefaultValueSql("'[]'::jsonb");
 
                 b.Property<int>("Kind")
                     .HasColumnType("integer");
