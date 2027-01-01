@@ -1,0 +1,74 @@
+@page "/stores"
+@inherits ListPageBase<StoreView>
+
+<PageTitle>Stores</PageTitle>
+<h1>Stores</h1>
+<ErrorAlert Error="Error" />
+
+@if (Form is null)
+{
+	<RadzenButton Text="New" Icon="add" Click="Create" class="rz-mb-3" />
+	<RadzenDataGrid @key="ListVersion" TItem="StoreView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No stores yet.">
+		<Columns>
+			<RadzenDataGridColumn TItem="StoreView" Title="Name">
+				<Template Context="row">@row.Details.Name</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="StoreView" Title="Chain">
+				<Template Context="row">@ShopChains.Name(row.Details.ChainId)</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="StoreView" Title="Address">
+				<Template Context="row">@row.Details.Address</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="StoreView" Title="Verified">
+				<Template Context="row">@(row.Details.IsVerified ? "Yes" : "No")</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="StoreView" Title="Actions">
+				<Template Context="row">
+					<RadzenButton Text="Edit" Size="ButtonSize.Small" Click="() => Edit(row)" aria-label="@($"Edit {row.Details.Name}")" />
+				</Template>
+			</RadzenDataGridColumn>
+		</Columns>
+	</RadzenDataGrid>
+}
+else
+{
+	<h2>@(Form.Id is null ? "New store" : "Edit store")</h2>
+	<RadzenTemplateForm TItem="StoreForm" Data="Form" Submit="SaveAsync">
+		<Field Label="Chain" For="ChainId">
+			<RadzenDropDown TValue="Guid?" Name="ChainId" InputAttributes="@(Id("ChainId"))" aria-labelledby="ChainIdLabel" Data="ShopChains.Choices" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.ChainId" />
+		</Field>
+		<TextField Label="Name" Name="Name" @bind-Value="Form.Name" Required="true" />
+		<TextField Label="Address" Name="Address" @bind-Value="Form.Address" Required="true" />
+		<ValueField Label="Latitude" Name="Latitude" @bind-Value="Form.Latitude" Required="true" Min="-90" Max="90" />
+		<ValueField Label="Longitude" Name="Longitude" @bind-Value="Form.Longitude" Required="true" Min="-180" Max="180" />
+		<TextField Label="Price zone" Name="PriceZone" @bind-Value="Form.PriceZone" />
+		<fieldset>
+			<legend>Opening hours</legend>
+			@for (var index = 0; index < Form.Hours.Count; index++)
+			{
+				var hours = Form.Hours[index];
+				var key = $"Hours{index}";
+				var position = index + 1;
+				<RadzenStack @key="hours" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.End">
+					<Field Label="@($"Day {position}")" For="@($"{key}Day")">
+						<RadzenDropDown TValue="DayOfWeek" Name="@($"{key}Day")" InputAttributes="@(Id($"{key}Day"))" aria-labelledby="@($"{key}DayLabel")" Data="EnumChoices.For<DayOfWeek>()" TextProperty="Text" ValueProperty="Value" @bind-Value="hours.Day" />
+					</Field>
+					<Field Label="Opens (HH:mm)" For="@($"{key}Opens")">
+						<RadzenTextBox Name="@($"{key}Opens")" id="@($"{key}Opens")" @bind-Value="hours.Opens" />
+						<RadzenRegexValidator Component="@($"{key}Opens")" Pattern="@OpeningHoursForm.TimePattern" Text="Write a time as HH:mm." />
+					</Field>
+					<Field Label="Closes (HH:mm)" For="@($"{key}Closes")">
+						<RadzenTextBox Name="@($"{key}Closes")" id="@($"{key}Closes")" @bind-Value="hours.Closes" />
+						<RadzenRegexValidator Component="@($"{key}Closes")" Pattern="@OpeningHoursForm.TimePattern" Text="Write a time as HH:mm." />
+					</Field>
+					<RadzenButton ButtonType="ButtonType.Button" Icon="delete" ButtonStyle="ButtonStyle.Light" Click="() => Form.Hours.Remove(hours)" aria-label="@($"Remove opening hours {position}")" />
+				</RadzenStack>
+			}
+			<RadzenButton ButtonType="ButtonType.Button" Text="Add opening hours" Icon="add" ButtonStyle="ButtonStyle.Light" Click="() => Form.Hours.Add(new OpeningHoursForm())" />
+		</fieldset>
+		<Field Label="Checked by staff" For="IsVerified">
+			<RadzenCheckBox TValue="bool" Name="IsVerified" InputAttributes="@(Id("IsVerified"))" @bind-Value="Form.IsVerified" />
+		</Field>
+		<FormButtons IsBusy="IsBusy" Cancel="Close" />
+	</RadzenTemplateForm>
+}

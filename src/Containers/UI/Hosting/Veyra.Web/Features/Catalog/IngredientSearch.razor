@@ -1,0 +1,11 @@
+<form @onsubmit="SearchAsync" role="search" class="rz-mb-3">
+	<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End">
+		<Field Label="Find more ingredients" For="IngredientSearch">
+			<RadzenTextBox Name="IngredientSearch" id="IngredientSearch" @bind-Value="text" />
+		</Field>
+		<div class="rz-mb-3">
+			<RadzenButton ButtonType="ButtonType.Submit" Text="Find" ButtonStyle="ButtonStyle.Light" />
+		</div>
+	</RadzenStack>
+</form>
+<ErrorAlert Error="error" />

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <PackageReference Include="Pivot.Framework.Authentication.Google" />
     <PackageReference Include="Radzen.Blazor" />
   </ItemGroup>
 

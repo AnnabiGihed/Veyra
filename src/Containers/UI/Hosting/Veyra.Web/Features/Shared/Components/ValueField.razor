@@ -1,0 +1,6 @@
+@typeparam TValue
+
+<Field Label="@Label" For="@Name">
+	<RadzenTextBox Name="@Name" id="@Name" inputmode="@InputMode" @bind-Value:get="Text" @bind-Value:set="ReadAsync" />
+	<RadzenCustomValidator Component="@Name" Validator="() => IsValid" Text="@Message" />
+</Field>

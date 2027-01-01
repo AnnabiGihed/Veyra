@@ -1,0 +1,64 @@
+@page "/foods"
+@inherits CatalogPageBase<FoodRecordView>
+
+<PageTitle>Foods</PageTitle>
+<h1>Foods</h1>
+<ErrorAlert Error="Error" />
+
+@if (Form is null)
+{
+	<CatalogToolbar @bind-Search="Search" @bind-Status="Status" Apply="ResetList" New="CreateAsync" />
+	<RadzenDataGrid @key="ListVersion" TItem="FoodRecordView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No foods match.">
+		<Columns>
+			<RadzenDataGridColumn TItem="FoodRecordView" Title="Name">
+				<Template Context="row">@row.Details.Name.En</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="FoodRecordView" Title="Brand">
+				<Template Context="row">@row.Details.Brand</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="FoodRecordView" Title="Barcode" CssClass="whole">
+				<Template Context="row">@row.Details.Barcode</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="FoodRecordView" Property="Status" Title="State" />
+			<RadzenDataGridColumn TItem="FoodRecordView" Title="Actions">
+				<Template Context="row">
+					<div class="row-actions">
+						<RadzenButton Text="Edit" Size="ButtonSize.Small" Click="() => EditAsync(row.Id)" aria-label="@($"Edit {row.Details.Name.En}")" />
+						@if (CanPublish(row.Status))
+						{
+							<RadzenButton Text="Publish" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Success" Disabled="IsBusy" Click="() => PublishAsync(row.Id)" aria-label="@($"Publish {row.Details.Name.En}")" />
+						}
+						@if (CanWithdraw(row.Status))
+						{
+							<RadzenButton Text="Withdraw" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Warning" Disabled="IsBusy" Click="() => WithdrawAsync(row.Id)" aria-label="@($"Withdraw {row.Details.Name.En}")" />
+						}
+					</div>
+				</Template>
+			</RadzenDataGridColumn>
+		</Columns>
+	</RadzenDataGrid>
+}
+else
+{
+	<h2>@(Form.Id is null ? "New food" : "Edit food")</h2>
+	<IngredientSearch Directory="directory" />
+	<RadzenTemplateForm TItem="FoodForm" Data="Form" Submit="SubmitAsync">
+		<LocalizedTextFields Value="Form.Name" />
+		<TextField Label="Brand" Name="Brand" @bind-Value="Form.Brand" />
+		<TextField Label="Barcode" Name="Barcode" @bind-Value="Form.Barcode" />
+		<ValueField Label="Serving size" Name="ServingSize" @bind-Value="Form.ServingSize" />
+		<Field Label="Unit" For="Unit">
+			<RadzenDropDown TValue="MeasureUnit" Name="Unit" InputAttributes="@(Id("Unit"))" aria-labelledby="UnitLabel" Data="EnumChoices.For<MeasureUnit>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Unit" />
+		</Field>
+		<NutrientFields Value="Form.Nutrients" />
+		<fieldset>
+			<legend>Allergens</legend>
+			<RadzenCheckBoxList TValue="Allergen" Name="Allergens" Data="EnumChoices.For<Allergen>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Allergens" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" />
+		</fieldset>
+		<Field Label="Ingredient it is a form of" For="IngredientId">
+			<RadzenDropDown TValue="Guid?" Name="IngredientId" InputAttributes="@(Id("IngredientId"))" aria-labelledby="IngredientIdLabel" Data="directory.Choices" TextProperty="Text" ValueProperty="Value" AllowClear="true" AllowFiltering="true" @bind-Value="Form.IngredientId" Style="width:100%" />
+		</Field>
+		<ContentSourceFields Value="Form.Source" />
+		<FormButtons IsBusy="IsBusy" Cancel="Close" />
+	</RadzenTemplateForm>
+}

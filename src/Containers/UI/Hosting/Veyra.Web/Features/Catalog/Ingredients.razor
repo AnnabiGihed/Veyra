@@ -1,0 +1,69 @@
+@page "/ingredients"
+@inherits CatalogPageBase<IngredientRecordView>
+
+<PageTitle>Ingredients</PageTitle>
+<h1>Ingredients</h1>
+<ErrorAlert Error="Error" />
+
+@if (Form is null)
+{
+	<CatalogToolbar @bind-Search="Search" @bind-Status="Status" Apply="ResetList" New="Create" />
+	<RadzenDataGrid @key="ListVersion" TItem="IngredientRecordView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No ingredients match.">
+		<Columns>
+			<RadzenDataGridColumn TItem="IngredientRecordView" Title="Name">
+				<Template Context="row">@row.Details.Name.En</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="IngredientRecordView" Property="Status" Title="State" />
+			<RadzenDataGridColumn TItem="IngredientRecordView" Property="Version" Title="Version" />
+			<RadzenDataGridColumn TItem="IngredientRecordView" Title="Actions">
+				<Template Context="row">
+					<div class="row-actions">
+						<RadzenButton Text="Edit" Size="ButtonSize.Small" Click="() => EditAsync(row.Id)" aria-label="@($"Edit {row.Details.Name.En}")" />
+						@if (CanPublish(row.Status))
+						{
+							<RadzenButton Text="Publish" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Success" Disabled="IsBusy" Click="() => PublishAsync(row.Id)" aria-label="@($"Publish {row.Details.Name.En}")" />
+						}
+						@if (CanWithdraw(row.Status))
+						{
+							<RadzenButton Text="Withdraw" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Warning" Disabled="IsBusy" Click="() => WithdrawAsync(row.Id)" aria-label="@($"Withdraw {row.Details.Name.En}")" />
+						}
+					</div>
+				</Template>
+			</RadzenDataGridColumn>
+		</Columns>
+	</RadzenDataGrid>
+}
+else
+{
+	<h2>@(Form.Id is null ? "New ingredient" : "Edit ingredient")</h2>
+	<RadzenTemplateForm TItem="IngredientForm" Data="Form" Submit="SubmitAsync">
+		<LocalizedTextFields Value="Form.Name" />
+		<Field Label="Unit" For="Unit">
+			<RadzenDropDown TValue="MeasureUnit" Name="Unit" InputAttributes="@(Id("Unit"))" aria-labelledby="UnitLabel" Data="EnumChoices.For<MeasureUnit>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Unit" />
+		</Field>
+		<NutrientFields Value="Form.Nutrients" />
+		<fieldset>
+			<legend>Allergens</legend>
+			<RadzenCheckBoxList TValue="Allergen" Name="Allergens" Data="EnumChoices.For<Allergen>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Allergens" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" />
+		</fieldset>
+		<fieldset>
+			<legend>Food groups</legend>
+			<RadzenCheckBoxList TValue="FoodGroup" Name="Groups" Data="EnumChoices.For<FoodGroup>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Groups" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" />
+		</fieldset>
+		<fieldset>
+			<legend>Diets it fits</legend>
+			<RadzenCheckBoxList TValue="DietTag" Name="DietTags" Data="EnumChoices.For<DietTag>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.DietTags" Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" />
+		</fieldset>
+		<TextField Label="Tags, separated by commas" Name="Tags" @bind-Value="Form.Tags" />
+		<ValueField Label="Grams per piece" Name="GramsPerPiece" @bind-Value="Form.GramsPerPiece" />
+		<ValueField Label="Shelf life in days" Name="ShelfLifeDays" @bind-Value="Form.ShelfLifeDays" />
+		<Field Label="Aisle" For="Aisle">
+			<RadzenDropDown TValue="Aisle" Name="Aisle" InputAttributes="@(Id("Aisle"))" aria-labelledby="AisleLabel" Data="EnumChoices.For<Aisle>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Aisle" />
+		</Field>
+		<Field Label="Normally in the pantry" For="IsPantryStaple">
+			<RadzenCheckBox TValue="bool" Name="IsPantryStaple" InputAttributes="@(Id("IsPantryStaple"))" @bind-Value="Form.IsPantryStaple" />
+		</Field>
+		<ContentSourceFields Value="Form.Source" />
+		<FormButtons IsBusy="IsBusy" Cancel="Close" />
+	</RadzenTemplateForm>
+}

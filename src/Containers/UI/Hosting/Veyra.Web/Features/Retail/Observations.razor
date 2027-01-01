@@ -1,0 +1,81 @@
+@using System.Globalization
+@page "/observations"
+@inherits ListPageBase<ObservationView>
+
+<PageTitle>Price observations</PageTitle>
+<h1>Price observations</h1>
+<ErrorAlert Error="Error" />
+
+@if (Form is null)
+{
+	<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End" Wrap="FlexWrap.Wrap" class="rz-mb-3">
+		<Field Label="State" For="StatusFilter">
+			<select id="StatusFilter" class="rz-textbox" @onchange="SelectStatus">
+				<option value="">All</option>
+				@foreach (var value in Enum.GetValues<ObservationStatus>())
+				{
+					<option value="@value" selected="@(value == Status)">@value</option>
+				}
+			</select>
+		</Field>
+		<div class="rz-mb-3">
+			<RadzenButton Text="Add verified price" Icon="add" Click="CreateAsync" />
+		</div>
+	</RadzenStack>
+	<RadzenDataGrid @key="ListVersion" TItem="ObservationView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No observations match.">
+		<Columns>
+			<RadzenDataGridColumn TItem="ObservationView" Property="Barcode" Title="Barcode" CssClass="whole" />
+			<RadzenDataGridColumn TItem="ObservationView" Title="Price" CssClass="whole">
+				<Template Context="row">@row.PriceEur.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',') EUR</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="ObservationView" Title="Observed" CssClass="whole">
+				<Template Context="row">@BelgianText.Utc(row.ObservedAtUtc)</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="ObservationView" Property="Source" Title="Source" />
+			<RadzenDataGridColumn TItem="ObservationView" Title="State">
+				<Template Context="row">@row.Status @row.QuarantineReason</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="ObservationView" Title="Actions">
+				<Template Context="row">
+					@if (row.Status != ObservationStatus.Replaced)
+					{
+						<RadzenButton Text="Replace" Size="ButtonSize.Small" Click="() => ReplaceAsync(row)" aria-label="@($"Replace price of {row.Barcode}")" />
+					}
+				</Template>
+			</RadzenDataGridColumn>
+		</Columns>
+	</RadzenDataGrid>
+}
+else
+{
+	<h2>@(Form.ReplacesId is null ? "Add verified price" : "Replace price")</h2>
+	<p>Give either one store, or a chain with its price zone. All times are UTC.</p>
+	<StoreSearch Directory="directory" />
+	<RadzenTemplateForm TItem="PriceForm" Data="Form" Submit="SaveAsync">
+		<TextField Label="Barcode" Name="Barcode" @bind-Value="Form.Barcode" Required="true" />
+		<Field Label="Store" For="StoreId">
+			<RadzenDropDown TValue="Guid?" Name="StoreId" InputAttributes="@(Id("StoreId"))" aria-labelledby="StoreIdLabel" Data="directory.Choices" TextProperty="Text" ValueProperty="Value" AllowClear="true" AllowFiltering="true" @bind-Value="Form.StoreId" Style="width:100%" />
+		</Field>
+		<Field Label="Chain" For="ChainId">
+			<RadzenDropDown TValue="Guid?" Name="ChainId" InputAttributes="@(Id("ChainId"))" aria-labelledby="ChainIdLabel" Data="ShopChains.Choices" TextProperty="Text" ValueProperty="Value" AllowClear="true" @bind-Value="Form.ChainId" />
+		</Field>
+		<TextField Label="Price zone" Name="PriceZone" @bind-Value="Form.PriceZone" />
+		<Field Label="Channel" For="Channel">
+			<RadzenDropDown TValue="SalesChannel" Name="Channel" InputAttributes="@(Id("Channel"))" aria-labelledby="ChannelLabel" Data="EnumChoices.For<SalesChannel>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Channel" />
+		</Field>
+		<ValueField Label="Price in euro, VAT included" Name="PriceEur" @bind-Value="Form.PriceEur" Required="true" />
+		<ValueField Label="Observed (UTC)" Name="ObservedAtUtc" @bind-Value="Form.ObservedAtUtc" Required="true" RequiredText="The time of the observation is required." />
+		<ValueField Label="Confirmed (UTC)" Name="ConfirmedAtUtc" @bind-Value="Form.ConfirmedAtUtc" />
+		<fieldset>
+			<legend>Promotion, if any</legend>
+			<ValueField Label="Promotion price in euro" Name="PromotionPriceEur" @bind-Value="Form.PromotionPriceEur" />
+			<ValueField Label="Ends (UTC)" Name="PromotionEndsAtUtc" @bind-Value="Form.PromotionEndsAtUtc" />
+			<ValueField Label="Minimum packs" Name="PromotionMinimumQuantity" @bind-Value="Form.PromotionMinimumQuantity" />
+			<Field Label="Needs a loyalty card" For="PromotionNeedsLoyaltyCard">
+				<RadzenCheckBox TValue="bool" Name="PromotionNeedsLoyaltyCard" InputAttributes="@(Id("PromotionNeedsLoyaltyCard"))" @bind-Value="Form.PromotionNeedsLoyaltyCard" />
+			</Field>
+		</fieldset>
+		<TextField Label="Where the proof is kept" Name="ProofReference" @bind-Value="Form.ProofReference" />
+		<FormButtons IsBusy="IsBusy" Cancel="Close" />
+	</RadzenTemplateForm>
+}

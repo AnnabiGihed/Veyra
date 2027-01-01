@@ -1,0 +1,42 @@
+@inherits LayoutComponentBase
+
+<RadzenLayout>
+	<RadzenHeader>
+		<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" class="rz-p-2">
+			<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center">
+				<RadzenSidebarToggle ToggleAriaLabel="Menu" Click="ToggleMenu" aria-expanded="@(isMenuOpen ? "true" : "false")" aria-controls="sections" />
+				<RadzenText TextStyle="TextStyle.H6" class="rz-m-0 rz-color-on-primary">Veyra Admin</RadzenText>
+			</RadzenStack>
+			<AuthorizeView>
+				<form method="post" action="/signout">
+					<AntiforgeryToken />
+					<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center">
+						<span class="signed-in-name">@context.User.Identity?.Name</span>
+						<RadzenButton ButtonType="ButtonType.Submit" Text="Sign out" Icon="logout" ButtonStyle="ButtonStyle.Light" />
+					</RadzenStack>
+				</form>
+			</AuthorizeView>
+		</RadzenStack>
+	</RadzenHeader>
+	<RadzenSidebar Responsive="true" Expanded="isMenuOpen" ExpandedChanged="FollowWidth">
+		<nav id="sections" aria-label="Sections">
+			<RadzenPanelMenu>
+				<RadzenPanelMenuItem Text="Overview" Path="/" Icon="dashboard" />
+				<RadzenPanelMenuItem Text="Ingredients" Path="/ingredients" Icon="eco" />
+				<RadzenPanelMenuItem Text="Foods" Path="/foods" Icon="lunch_dining" />
+				<RadzenPanelMenuItem Text="Recipes" Path="/recipes" Icon="menu_book" />
+				<RadzenPanelMenuItem Text="Stores" Path="/stores" Icon="store" />
+				<RadzenPanelMenuItem Text="Products" Path="/products" Icon="inventory_2" />
+				<RadzenPanelMenuItem Text="Price sources" Path="/sources" Icon="verified" />
+				<RadzenPanelMenuItem Text="Price observations" Path="/observations" Icon="euro" />
+				<RadzenPanelMenuItem Text="Import runs" Path="/imports" Icon="sync" />
+				<RadzenPanelMenuItem Text="Audit log" Path="/audit" Icon="history" />
+			</RadzenPanelMenu>
+		</nav>
+	</RadzenSidebar>
+	<RadzenBody>
+		<main class="rz-p-4">
+			@Body
+		</main>
+	</RadzenBody>
+</RadzenLayout>

@@ -1,0 +1,28 @@
+<section aria-label="Computed nutrition">
+	<h3>Computed nutrition per serving</h3>
+	@if (Recipe is null)
+	{
+		<p>The API computes nutrition when a recipe is published.</p>
+	}
+	else
+	{
+		var values = Recipe.PerServing;
+		<p>Published version @Recipe.Number</p>
+		<dl>
+			<dt>Energy</dt>
+			<dd>@Short(values.Kcal) kcal</dd>
+			<dt>Protein</dt>
+			<dd>@Short(values.Protein) g</dd>
+			<dt>Carbohydrate</dt>
+			<dd>@Short(values.Carbohydrate) g, of which sugars @Short(values.Sugars) g</dd>
+			<dt>Fat</dt>
+			<dd>@Short(values.Fat) g, of which saturated @Short(values.SaturatedFat) g</dd>
+			<dt>Fibre</dt>
+			<dd>@Short(values.Fibre) g</dd>
+			<dt>Salt</dt>
+			<dd>@Short(values.Salt) g</dd>
+			<dt>Allergens</dt>
+			<dd>@(Recipe.Allergens.Count == 0 ? "None recorded" : string.Join(", ", Recipe.Allergens))</dd>
+		</dl>
+	}
+</section>

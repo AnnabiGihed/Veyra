@@ -1,0 +1,7 @@
+<fieldset>
+	<legend>Source and rights</legend>
+	<TextField Label="Source" Name="SourceName" @bind-Value="Value.Name" Required="true" />
+	<TextField Label="Source address" Name="SourceUrl" @bind-Value="Value.Url" Pattern="@FormText.AddressPattern" PatternText="@FormText.AddressHint" />
+	<TextField Label="License" Name="SourceLicense" @bind-Value="Value.License" Required="true" />
+	<ValueField Label="Retrieved on" Name="SourceRetrievedOn" @bind-Value="Value.RetrievedOn" Required="true" RequiredText="The retrieval date is required." />
+</fieldset>

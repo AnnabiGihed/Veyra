@@ -1,0 +1,56 @@
+@page "/products"
+@inherits ListPageBase<ProductView>
+
+<PageTitle>Products</PageTitle>
+<h1>Products and ingredient mapping</h1>
+<ErrorAlert Error="Error" />
+
+@if (Form is null)
+{
+	<RadzenButton Text="New" Icon="add" Click="CreateAsync" class="rz-mb-3" />
+	<RadzenDataGrid @key="ListVersion" TItem="ProductView" Data="Items" Count="Total" LoadData="LoadAsync" IsLoading="IsLoading" AllowPaging="true" PageSize="PageSize" AllowSorting="false" EmptyText="No products yet.">
+		<Columns>
+			<RadzenDataGridColumn TItem="ProductView" Title="Name">
+				<Template Context="row">@row.Details.Name</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="ProductView" Title="Barcode" CssClass="whole">
+				<Template Context="row">@row.Details.Barcode</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="ProductView" Title="Pack">
+				<Template Context="row">@BelgianText.Format(row.Details.PackQuantity) @row.Details.PackUnit</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="ProductView" Title="Mapped">
+				<Template Context="row">@(row.Details.IngredientId is null ? "No ingredient" : "Yes")</Template>
+			</RadzenDataGridColumn>
+			<RadzenDataGridColumn TItem="ProductView" Title="Actions">
+				<Template Context="row">
+					<RadzenButton Text="Edit" Size="ButtonSize.Small" Click="() => EditAsync(row)" aria-label="@($"Edit {row.Details.Name}")" />
+				</Template>
+			</RadzenDataGridColumn>
+		</Columns>
+	</RadzenDataGrid>
+}
+else
+{
+	<h2>@(Form.Id is null ? "New product" : "Edit product")</h2>
+	<IngredientSearch Directory="directory" />
+	<RadzenTemplateForm TItem="ProductForm" Data="Form" Submit="SaveAsync">
+		<TextField Label="Name" Name="Name" @bind-Value="Form.Name" Required="true" />
+		<TextField Label="Barcode" Name="Barcode" @bind-Value="Form.Barcode" />
+		<Field Label="Own brand of" For="ChainId">
+			<RadzenDropDown TValue="Guid?" Name="ChainId" InputAttributes="@(Id("ChainId"))" aria-labelledby="ChainIdLabel" Data="ShopChains.Choices" TextProperty="Text" ValueProperty="Value" AllowClear="true" @bind-Value="Form.ChainId" />
+		</Field>
+		<ValueField Label="Pack content" Name="PackQuantity" @bind-Value="Form.PackQuantity" />
+		<Field Label="Pack unit" For="PackUnit">
+			<RadzenDropDown TValue="QuantityUnit" Name="PackUnit" InputAttributes="@(Id("PackUnit"))" aria-labelledby="PackUnitLabel" Data="EnumChoices.For<QuantityUnit>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.PackUnit" />
+		</Field>
+		<Field Label="Bought as ingredient" For="IngredientId">
+			<RadzenDropDown TValue="Guid?" Name="IngredientId" InputAttributes="@(Id("IngredientId"))" aria-labelledby="IngredientIdLabel" Data="directory.Choices" TextProperty="Text" ValueProperty="Value" AllowClear="true" AllowFiltering="true" @bind-Value="Form.IngredientId" Style="width:100%" />
+		</Field>
+		<Field Label="Aisle" For="Aisle">
+			<RadzenDropDown TValue="Aisle" Name="Aisle" InputAttributes="@(Id("Aisle"))" aria-labelledby="AisleLabel" Data="EnumChoices.For<Aisle>()" TextProperty="Text" ValueProperty="Value" @bind-Value="Form.Aisle" />
+		</Field>
+		<TextField Label="Data source" Name="Source" @bind-Value="Form.Source" Required="true" />
+		<FormButtons IsBusy="IsBusy" Cancel="Close" />
+	</RadzenTemplateForm>
+}

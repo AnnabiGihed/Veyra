@@ -1,0 +1,18 @@
+@if (Error is not null)
+{
+	<div role="alert">
+		<RadzenAlert AlertStyle="AlertStyle.Danger" Shade="Shade.Lighter" AllowClose="false">
+			<strong>@Error.Message</strong>
+			<span>(@Error.Code)</span>
+			@if (Error.FieldErrors.Count > 0)
+			{
+				<ul>
+					@foreach (var line in Error.FieldErrors)
+					{
+						<li>@line</li>
+					}
+				</ul>
+			}
+		</RadzenAlert>
+	</div>
+}
