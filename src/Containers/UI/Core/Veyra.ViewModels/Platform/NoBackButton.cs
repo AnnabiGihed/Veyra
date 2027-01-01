@@ -10,6 +10,12 @@ public sealed class NoBackButton : IBackButton, IDisposable
 	#region IBackButton Implementation
 	/// <inheritdoc />
 	public IDisposable Intercept(Action onBack) => this;
+
+	/// <inheritdoc />
+	public void LeaveApp()
+	{
+		// Nothing was intercepted, so nobody asks for it.
+	}
 	#endregion
 
 	#region IDisposable Implementation

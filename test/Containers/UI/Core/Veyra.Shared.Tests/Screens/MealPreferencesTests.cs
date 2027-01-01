@@ -83,6 +83,29 @@ public sealed class MealPreferencesTests : AppContext
 		Assert.Empty(screen.FindAll("button.vy-save-meal-preferences"));
 		Assert.Empty(screen.FindAll(".vy-saved-allergies"));
 	}
+
+	/// <summary>
+	/// A day chosen for one meal eaten out is saved for that meal, next to what was saved before.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task EatingOut_DayChosenForAMeal_IsSavedForThatMeal()
+	{
+		Arrange(Allergen.Milk);
+		var screen = Render<MealPreferences>();
+		await screen.WaitForElementAsync(".vy-eating-out");
+		var dinner = screen.FindAll(".vy-eating-out fieldset").Single(row => string.Equals(row.QuerySelector("legend")?.TextContent, "Dinner", StringComparison.Ordinal));
+		Assert.Single(dinner.QuerySelectorAll("input[checked]"));
+		var lunch = screen.FindAll(".vy-eating-out fieldset").Single(row => string.Equals(row.QuerySelector("legend")?.TextContent, "Lunch", StringComparison.Ordinal));
+
+		await screen.InvokeAsync(() => lunch.QuerySelector("input[aria-label=Monday]")!.ChangeAsync(new() { Value = true })); // Every row has the seven days.
+		await screen.Find("button.vy-save-meal-preferences").ClickAsync(new());
+
+		var saved = Assert.Single(Api.Bodies.OfType<SaveMealPreferencesRequest>());
+		Assert.Equal(
+			[new EatingOutSlot(DayOfWeek.Friday, MealKind.Dinner), new EatingOutSlot(DayOfWeek.Monday, MealKind.Lunch)],
+			saved.Details.EatingOut);
+	}
 	#endregion
 
 	#region Private Helpers

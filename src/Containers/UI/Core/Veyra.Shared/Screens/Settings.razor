@@ -4,6 +4,7 @@
 <ScreenFrame Model="Model" Title="@T("Nav.Settings")">
 	@if (Model.Confirming is { } departure)
 	{
+		<BackAction Do="Model.Cancel" />
 		<section class="vy-panel vy-confirmation" role="alertdialog" aria-labelledby="vy-departure">
 			<p id="vy-departure"><strong>@T(departure == DepartureKind.SignOut ? "Settings.SignOutQuestion" : "Settings.DeleteQuestion")</strong></p>
 			@if (Model.UnsentCount > 0)
@@ -18,19 +19,20 @@
 	{
 		<Panel Title="@T("Settings.General")" Icon="language">
 			<ChoiceChips Label="@T("Settings.Language")" @bind-Value="Model.Language" Choices="Choices<AppLanguage>()" />
-			<label class="vy-field">@T("Settings.Zone")<input type="text" maxlength="100" @bind="Model.TimeZoneId" /></label>
+			<label class="vy-field">@T("Settings.Zone")<input type="text" maxlength="100" @bind="Model.TimeZoneId" /><small>@T("Settings.ZoneNote")</small></label>
 			<RadzenButton class="vy-save" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SavePreferencesAsync(Cancel)" />
 		</Panel>
 
 		<Panel Title="@T("Settings.Notifications")" Icon="notifications">
+			<p class="vy-note">@T("Settings.NotificationsNote")</p>
 			@if (Model.Notifications is { } notifications)
 			{
-				<div>
+				<div class="vy-list">
 					@foreach (var category in notifications.Categories.Where(item => Enum.IsDefined(item.Category)))
 					{
 						<label class="vy-check-row vy-toggle" @key="category.Category">
 							<input type="checkbox" role="switch" checked="@category.IsEnabled" @onchange="change => Model.SetCategoryAsync(category.Category, change.Value is true, Cancel)" />
-							<span>@N(category.Category)</span>
+							<span class="vy-item-text"><strong>@N(category.Category)</strong><small>@T($"ReminderNote.{category.Category}")</small></span>
 						</label>
 					}
 				</div>
@@ -38,7 +40,8 @@
 					<label class="vy-field">@T("Settings.QuietFrom")<input type="time" @bind="Model.QuietFrom" /></label>
 					<label class="vy-field">@T("Settings.QuietTo")<input type="time" @bind="Model.QuietTo" /></label>
 				</div>
-				<label class="vy-field">@T("Settings.Budget")<input type="number" min="0" max="20" @bind="Model.DailyBudget" /></label>
+				<p class="vy-note">@T("Settings.QuietNote")</p>
+				<label class="vy-field">@T("Settings.Budget")<input type="number" min="0" max="20" @bind="Model.DailyBudget" /><small>@T("Settings.BudgetNote")</small></label>
 				<RadzenButton Text="@T("Common.Save")" Click="() => Model.SaveNotificationsAsync(Cancel)" />
 			}
 			<RadzenButton Text="@T("Settings.AlarmsAndPermissions")" Icon="alarm" ButtonStyle="ButtonStyle.Light" Click="OpenAlarms" />
@@ -64,9 +67,11 @@
 			<p class="vy-note">@T("Credits.Starter")</p>
 			<p class="vy-note">@T("Credits.FoodFacts")</p>
 			<p class="vy-note">@T("Credits.Prices")</p>
+			<p class="vy-note">@T("Credits.Shops")</p>
 			<div class="vy-actions">
 				<a href="https://world.openfoodfacts.org/">Open Food Facts</a>
 				<a href="https://prices.openfoodfacts.org/">Open Prices</a>
+				<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
 				<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>
 			</div>
 		</Panel>

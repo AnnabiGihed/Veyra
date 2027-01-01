@@ -68,7 +68,7 @@
 	}
 
 	<Panel Title="@T("Activity.Log")" Icon="add_circle" Tone="Tone.Activity">
-		<label class="vy-field">@T("Activity.Kind")<RadzenDropDown @bind-Value="Model.Kind" Data="Choices<ActivityKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<SelectField Label="@T("Activity.Kind")" @bind-Value="Model.Kind" Choices="Choices<ActivityKind>()" />
 		<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Minutes" class="vy-log-minutes" />
 		<RadzenButton class="vy-log vy-wide" Text="@T("Common.Add")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.LogAsync(Cancel)" />
 	</Panel>
@@ -99,9 +99,10 @@
 		</Panel>
 	}
 	<Fold Title="@T("Activity.Plan")" Icon="event_repeat" Edited="@(Model.Form.Id is null ? null : Model.Form)">
-		<label class="vy-field">@T("Activity.Kind")<RadzenDropDown Disabled="IsUnknown(Model.Form.Kind)" @bind-Value="Model.Form.Kind" Data="Choices<ActivityKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<p class="vy-note">@T("Activity.PlanNote")</p>
+		<SelectField Label="@T("Activity.Kind")" IsDisabled="IsUnknown(Model.Form.Kind)" @bind-Value="Model.Form.Kind" Choices="Choices<ActivityKind>()" />
 		<UpdateNotice When="IsUnknown(Model.Form.Kind)" />
-		<label class="vy-field">@T("Activity.Weekday")<RadzenDropDown Disabled="IsUnknown(Model.Form.Weekday)" @bind-Value="Model.Form.Weekday" Data="Weekdays" TextProperty="Text" ValueProperty="Value" /></label>
+		<SelectField Label="@T("Activity.Weekday")" IsDisabled="IsUnknown(Model.Form.Weekday)" @bind-Value="Model.Form.Weekday" Choices="Weekdays" />
 		<UpdateNotice When="IsUnknown(Model.Form.Weekday)" />
 		<ChoiceChips Label="@T("Activity.When")" IsDisabled="IsUnknown(Model.Form.Anchor)" @bind-Value="Model.Form.Anchor" Choices="Choices<ActivityAnchor>()" />
 		<UpdateNotice When="IsUnknown(Model.Form.Anchor)" />
@@ -114,7 +115,7 @@
 			<label class="vy-field">@T("Activity.Preparation")<input type="number" min="0" max="120" @bind="Model.Form.PreparationMinutes" /></label>
 			<label class="vy-field">@T("Activity.Travel")<input type="number" min="0" max="240" @bind="Model.Form.TravelMinutes" /></label>
 		</div>
-		<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.Form.IsOutdoor" /><span>@T("Activity.Outdoor")</span></label>
+		<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.Form.IsOutdoor" /><span class="vy-item-text"><strong>@T("Activity.Outdoor")</strong><small>@T("Activity.OutdoorNote")</small></span></label>
 		@if (Model.Form.IsOutdoor)
 		{
 			<label class="vy-field">@T("Activity.Alternative")
@@ -138,6 +139,7 @@
 	@if (Model.Day is { Pause: null })
 	{
 		<Fold Title="@T("Activity.PauseTitle")" Icon="pause_circle">
+			<p class="vy-note">@T("Activity.PauseNote")</p>
 			<ChoiceChips Label="@T("Activity.PauseReason")" @bind-Value="Model.PauseReason" Choices="Choices<PauseReason>()" />
 			<label class="vy-field">@T("Activity.Until")<input type="date" @bind="Model.PauseUntil" /></label>
 			<RadzenButton class="vy-pause vy-wide" Text="@T("Activity.Pause")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.PauseAsync(Cancel)" />

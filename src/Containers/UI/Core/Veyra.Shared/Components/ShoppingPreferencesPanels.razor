@@ -1,13 +1,16 @@
 @inherits FormPanels<ShoppingPreferencesViewModel>
 
 <Panel Title="@T("Shopping.Routine")" Icon="event" Tone="Tone.Shopping">
-	<label class="vy-field">@T("Shopping.Day")<RadzenDropDown Disabled="IsUnknown(Model.ShoppingDay)" @bind-Value="Model.ShoppingDay" Data="Weekdays" TextProperty="Text" ValueProperty="Value" /></label>
+	<p class="vy-note">@T("Shopping.RoutineNote")</p>
+	<SelectField Label="@T("Shopping.Day")" IsDisabled="IsUnknown(Model.ShoppingDay)" @bind-Value="Model.ShoppingDay" Choices="Weekdays" />
 	<UpdateNotice When="IsUnknown(Model.ShoppingDay)" />
 	<label class="vy-field">@T("Shopping.Time")<input type="time" @bind="Model.ShoppingTime" /></label>
 	<ChoiceChips Label="@T("Shopping.Channel")" IsDisabled="IsUnknown(Model.Channel)" @bind-Value="Model.Channel" Choices="Choices<SalesChannel>()" />
 	<UpdateNotice When="IsUnknown(Model.Channel)" />
+	<p class="vy-note">@T("Shopping.ChannelNote")</p>
 </Panel>
 <Panel Title="@T("Shopping.Stores")" Icon="storefront" Tone="Tone.Shopping" Class="vy-stores">
+	<p class="vy-note">@T("Shopping.StoresNote")</p>
 	@foreach (var id in Model.StoreIds)
 	{
 		var name = Model.Stores.FirstOrDefault(store => store.Id == id)?.Details.Name ?? T("Shopping.UnnamedStore");
@@ -16,12 +19,16 @@
 			<RadzenButton class="vy-unchoose vy-quiet" Icon="close" aria-label="@($"{T("Common.Remove")}: {name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Unchoose(id)" />
 		</div>
 	}
-	<label class="vy-field">@T("Shopping.StoreSearch")<input type="search" class="vy-store-search" maxlength="100" @bind="Model.Search" /></label>
-	<div class="vy-actions">
-		<RadzenButton class="vy-search-stores" Text="@T("Shopping.SearchStores")" Icon="search" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SearchAsync(Cancel)" />
-		<RadzenButton class="vy-find-stores" Text="@T("Shopping.FindStores")" Icon="my_location" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.FindNearbyAsync(Cancel)" />
-	</div>
-	<p class="vy-note">@T("Shopping.LocationUse")</p>
+	<label class="vy-field">@T("Shopping.StoreSearch")<input type="search" class="vy-store-search" maxlength="100" autocomplete="off" disabled="@Model.IsDemo" @bind="Model.Search" @bind:event="oninput" @bind:after="() => Model.SuggestAsync(Cancel)" /><small>@T("Shopping.StoreSearchNote")</small></label>
+	@if (Model.IsSearching)
+	{
+		<p role="status">@T("Shopping.Searching")</p>
+	}
+	@if (Model.HasSearchFailed)
+	{
+		<p role="status" class="vy-search-failed">@T("Shopping.SearchFailed")</p>
+		<RadzenButton class="vy-search-again" Text="@T("Common.Retry")" Icon="refresh" ButtonStyle="ButtonStyle.Light" Click="() => Model.SuggestAsync(Cancel)" />
+	}
 	@if (Model.IsNoneMatching)
 	{
 		<p role="status">@T("Shopping.NoneMatching")</p>
@@ -41,12 +48,13 @@
 			<RadzenButton class="vy-choose" Text="@T("Common.Add")" aria-label="@($"{T("Common.Add")}: {store.Details.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Choose(store.Id)" />
 		</div>
 	}
+	<RadzenButton class="vy-find-stores vy-wide" Text="@T(Model.IsLocating ? "Shopping.Locating" : "Shopping.FindStores")" Icon="my_location" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsLocating || Model.IsBusy || Model.IsDemo" Click="() => Model.FindNearbyAsync(Cancel)" />
+	<p class="vy-note">@T("Shopping.LocationUse")</p>
 </Panel>
 <Panel Title="@T("Shopping.Reminders")" Icon="notifications" Tone="Tone.Shopping">
-	<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" class="vy-evening" @bind="Model.IsEveningSummaryOn" /><span>@T("Shopping.Evening")</span></label>
+	<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" class="vy-evening" @bind="Model.IsEveningSummaryOn" /><span class="vy-item-text"><strong>@T("Shopping.Evening")</strong><small>@T("Shopping.EveningNote")</small></span></label>
 	@if (Model.IsEveningSummaryOn)
 	{
 		<label class="vy-field">@T("Shopping.EveningTime")<input type="time" @bind="Model.EveningSummaryTime" /></label>
 	}
-	<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.IsLocationReminderOn" /><span>@T("Shopping.Nearby")</span></label>
 </Panel>

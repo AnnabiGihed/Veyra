@@ -7,6 +7,7 @@
 <ScreenFrame Model="Model" Title="@T("Nav.Alarms")" EmptyText="@T("Alarms.Empty")" AlwaysShowContent="true">
 	@if (Model.Report is { } report)
 	{
+		<p class="vy-note">@T("Alarms.Note")</p>
 		@if (!report.IsEnabled)
 		{
 			<p>@T("Alarms.Off")</p>

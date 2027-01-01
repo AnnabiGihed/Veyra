@@ -1,6 +1,7 @@
 namespace Veyra.Shared.Components;
 
 using Microsoft.AspNetCore.Components;
+using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Localization;
 using Veyra.ViewModels.Screens;
 
@@ -26,5 +27,24 @@ public partial class FeatureChoices
 	[Parameter]
 	[EditorRequired]
 	public PrivacyViewModel Model { get; set; } = default!; // Required by every caller.
+	#endregion
+
+	#region Private Helpers
+	/// <summary>
+	/// Lists the consents to show. Reminders near a shop are not delivered yet, so nobody is asked for them; a consent given
+	/// earlier stays listed, because it must be possible to withdraw it.
+	/// </summary>
+	/// <param name="overview">What the server offers.</param>
+	/// <returns>The consents.</returns>
+	private static IEnumerable<ConsentState> OfferedConsents(PrivacyOverview overview) =>
+		overview.Consents.Where(consent => consent.Purpose != ConsentPurpose.LocationReminders || consent.IsGiven);
+
+	/// <summary>
+	/// Lists the features to show, without reminders near a shop unless they were switched on earlier.
+	/// </summary>
+	/// <param name="overview">What the server offers.</param>
+	/// <returns>The features.</returns>
+	private static IEnumerable<FeatureState> OfferedFeatures(PrivacyOverview overview) =>
+		overview.Features.Where(feature => feature.Feature != VeyraFeature.LocationReminders || feature.IsActive);
 	#endregion
 }

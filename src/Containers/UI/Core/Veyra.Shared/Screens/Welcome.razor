@@ -2,6 +2,7 @@
 
 @if (isSigningIn)
 {
+	<BackAction Do="() => isSigningIn = false" />
 	<SignIn />
 }
 else

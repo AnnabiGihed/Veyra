@@ -30,17 +30,17 @@
 			{
 				<RadzenButton class="vy-more" Text="@T("Pantry.LoadMore")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.LoadMoreAsync(Cancel)" />
 			}
-			<label class="vy-field">@T("Pantry.Reason")<RadzenDropDown @bind-Value="Model.Reason" Data="Choices<AdjustmentReason>().Where(choice => choice.Value != AdjustmentReason.Planned)" TextProperty="Text" ValueProperty="Value" /></label>
+			<SelectField Label="@T("Pantry.Reason")" Note="@T("Pantry.ReasonNote")" @bind-Value="Model.Reason" Choices="Choices<AdjustmentReason>().Where(choice => choice.Value != AdjustmentReason.Planned)" />
 		</section>
 	}
 	<Fold Title="@(Model.Editing is { } editing ? F("Common.EditNamed", editing.Name) : T("Pantry.Add"))" Icon="add" Edited="Model.Editing" IsOpen="Model.Items.Count == 0">
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" @bind="Model.NewName" /></label>
 		<div class="vy-pair">
 			<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.NewQuantity" class="vy-pantry-quantity" />
-			<label class="vy-field">@T("Foods.Unit")<RadzenDropDown @bind-Value="Model.NewUnit" Data="Choices<QuantityUnit>()" TextProperty="Text" ValueProperty="Value" /></label>
+			<SelectField Label="@T("Foods.Unit")" @bind-Value="Model.NewUnit" Choices="Choices<QuantityUnit>()" />
 		</div>
 		<ChoiceChips Label="@T("Pantry.Storage")" @bind-Value="Model.NewStorage" Choices="Choices<StorageKind>()" />
-		<label class="vy-field">@T("Pantry.ExpiryDate")<input type="date" @bind="Model.NewExpiry" /></label>
+		<label class="vy-field">@T("Pantry.ExpiryDate")<input type="date" @bind="Model.NewExpiry" /><small>@T("Pantry.ExpiryDateNote")</small></label>
 		<RadzenButton class="vy-add vy-wide" Text="@T(Model.Editing is null ? "Common.Add" : "Common.Save")" Disabled="Model.IsBusy" Click="() => Model.AddAsync(Cancel)" />
 		@if (Model.Editing is not null)
 		{

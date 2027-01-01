@@ -13,7 +13,7 @@ public interface IDeviceLocation
 	/// Reads one coarse position. Call it only in answer to a tap, because it may show a permission question.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>The position, or <see langword="null"/> when permission is refused, location is off or no fix is found.</returns>
-	Task<CoarsePosition?> GetCoarsePositionAsync(CancellationToken cancellationToken);
+	/// <returns>The position, or why there is none.</returns>
+	Task<LocationReading> GetCoarsePositionAsync(CancellationToken cancellationToken);
 	#endregion
 }

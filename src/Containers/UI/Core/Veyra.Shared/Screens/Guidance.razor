@@ -48,17 +48,18 @@
 		</section>
 	}
 	<Fold Title="@T(Model.Form.Id is null ? "Guidance.Add" : "Guidance.Revise")" Icon="add_circle" Edited="@(Model.Form.Id is null ? null : Model.Form)" IsOpen="Model.Items.Count == 0">
-		<label class="vy-field">@T("Guidance.Kind")<RadzenDropDown Disabled="IsUnknown(Model.Form.Kind)" @bind-Value="Model.Form.Kind" Data="Choices<GuidanceKind>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<SelectField Label="@T("Guidance.Kind")" IsDisabled="IsUnknown(Model.Form.Kind)" @bind-Value="Model.Form.Kind" Choices="Choices<GuidanceKind>()" />
 		<UpdateNotice When="IsUnknown(Model.Form.Kind)" />
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-professional" @bind="Model.Form.ProfessionalName" /></label>
 		<label class="vy-field">@T("Guidance.ReceivedOn")<input type="date" @bind="Model.Form.ReceivedOn" /></label>
+		<p class="vy-note">@T("Guidance.LimitsNote")</p>
 		<div class="vy-pair">
 			<label class="vy-field">@T("Guidance.MinKcal")<input type="number" min="0" @bind="Model.Form.MinKcal" /></label>
 			<label class="vy-field">@T("Guidance.MaxKcal")<input type="number" min="0" @bind="Model.Form.MaxKcal" /></label>
 			<label class="vy-field">@T("Guidance.MinProtein")<input type="number" min="0" @bind="Model.Form.MinProteinGrams" /></label>
 			<label class="vy-field">@T("Guidance.MaxWater")<input type="number" min="0" @bind="Model.Form.MaxWaterMl" /></label>
 		</div>
-		<label class="vy-field">@T("Guidance.Avoid")<RadzenDropDown Multiple="true" @bind-Value="Model.Form.AvoidTags" Data="Model.Exclusions.Select(entry => entry.Value).ToList()" /></label>
+		<MultiChips Class="vy-avoid" Label="@T("Guidance.Avoid")" @bind-Values="Model.Form.AvoidTags" Choices="Exclusions" />
 		<label class="vy-field">@T("Guidance.Note")<textarea rows="3" maxlength="1000" @bind="Model.Form.Note"></textarea></label>
 		<RadzenButton class="vy-save-guidance vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
 		@if (Model.Form.Id is not null)

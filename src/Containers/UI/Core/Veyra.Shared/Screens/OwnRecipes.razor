@@ -25,7 +25,7 @@
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-recipe-name" @bind="Model.Form.Name" /></label>
 		<div class="vy-pair">
 			<NumberField Label="@T("Recipes.Servings")" @bind-Value="Model.Form.Servings" class="vy-recipe-servings" />
-			<label class="vy-field">@T("Recipes.Cuisine")<RadzenDropDown Disabled="IsUnknown(Model.Form.Cuisine)" @bind-Value="Model.Form.Cuisine" Data="Choices<Cuisine>()" TextProperty="Text" ValueProperty="Value" /></label>
+			<SelectField Label="@T("Recipes.Cuisine")" IsDisabled="IsUnknown(Model.Form.Cuisine)" @bind-Value="Model.Form.Cuisine" Choices="Choices<Cuisine>()" />
 		</div>
 		<UpdateNotice When="IsUnknown(Model.Form.Cuisine)" />
 		<MultiChips Label="@T("Recipes.MealKinds")" IsDisabled="HasUnknown(Model.Form.MealKinds)" @bind-Values="Model.Form.MealKinds" Choices="Choices<MealKind>()" />

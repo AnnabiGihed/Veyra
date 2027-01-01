@@ -65,16 +65,16 @@
 	@if (!Model.IsDemo)
 	{
 		<Fold Title="@T("Water.Settings")" Icon="tune">
-			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" checked="@Model.IsHotDay" @onchange="change => SetHotAsync(change.Value is true)" /><span>@T("Water.HotDay")</span></label>
+			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" checked="@Model.IsHotDay" @onchange="change => SetHotAsync(change.Value is true)" /><span class="vy-item-text"><strong>@T("Water.HotDay")</strong><small>@T("Water.HotDayNote")</small></span></label>
 			<NumberField Label="@T("Water.OwnTarget")" @bind-Value="Model.OverrideTargetMl" class="vy-target" />
 			<p class="vy-note">@T("Water.OwnTargetNote")</p>
-			<label class="vy-field">@T("Water.QuickAmounts")<input type="text" maxlength="60" @bind="Model.Amounts" /></label>
-			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.RemindersEnabled" /><span>@T("Water.Reminders")</span></label>
+			<label class="vy-field">@T("Water.QuickAmounts")<input type="text" maxlength="60" @bind="Model.Amounts" /><small>@T("Water.QuickAmountsNote")</small></label>
+			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.RemindersEnabled" /><span class="vy-item-text"><strong>@T("Water.Reminders")</strong><small>@T("Water.RemindersNote")</small></span></label>
 			<div class="vy-pair">
 				<label class="vy-field">@T("Water.From")<input type="time" @bind="Model.WakingFrom" /></label>
 				<label class="vy-field">@T("Water.To")<input type="time" @bind="Model.WakingTo" /></label>
 			</div>
-			<NumberField Label="@T("Water.MaxReminders")" @bind-Value="Model.MaxReminders" class="vy-max-reminders" />
+			<NumberField Label="@T("Water.MaxReminders")" Note="@T("Water.MaxRemindersNote")" @bind-Value="Model.MaxReminders" class="vy-max-reminders" />
 			<RadzenButton class="vy-save-water vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveSettingsAsync(Cancel)" />
 		</Fold>
 	}

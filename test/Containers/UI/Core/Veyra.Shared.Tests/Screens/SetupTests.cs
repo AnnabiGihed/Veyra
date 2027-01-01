@@ -4,8 +4,10 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Veyra.Shared.Screens;
+using Veyra.Shared.Tests.Fakes;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
+using Veyra.ViewModels.Platform;
 using Veyra.ViewModels.Screens;
 using Veyra.ViewModels.Storage;
 
@@ -52,6 +54,31 @@ public sealed class SetupTests : AppContext
 
 		await screen.WaitForAssertionAsync(() => Assert.Contains("Where and when you shop", screen.Markup, StringComparison.Ordinal));
 		Assert.Contains("Step 2 of 2", screen.Markup, StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// Verifies that Back opens the step before, also from the end, and that the first step leaves Back to the app.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Setup_Back_OpensTheStepBefore()
+	{
+		var back = new FakeBackButton();
+		Services.AddSingleton<IBackButton>(back);
+		UseFakes();
+		Miss(SetupStep.Sleep, SetupStep.Shopping);
+		var screen = Render<Setup>();
+		await (await screen.WaitForElementAsync("button.vy-skip")).ClickAsync(new());
+		await screen.WaitForAssertionAsync(() => Assert.Contains("Step 2 of 2", screen.Markup, StringComparison.Ordinal));
+		await screen.Find("button.vy-skip").ClickAsync(new());
+		await screen.WaitForElementAsync("p.vy-left-over");
+
+		await screen.InvokeAsync(back.Press);
+		await screen.WaitForAssertionAsync(() => Assert.Contains("Step 2 of 2", screen.Markup, StringComparison.Ordinal));
+		await screen.InvokeAsync(back.Press);
+
+		await screen.WaitForAssertionAsync(() => Assert.Contains("Step 1 of 2", screen.Markup, StringComparison.Ordinal));
+		Assert.Equal(0, back.Answers);
 	}
 
 	/// <summary>

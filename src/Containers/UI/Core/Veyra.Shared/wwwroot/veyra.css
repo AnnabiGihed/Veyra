@@ -220,6 +220,7 @@ body { margin: 0; background: var(--vy-page); color: var(--vy-ink); font-family:
 
 .vy-setup-progress { --vy-tone: var(--vy-accent); --vy-tone-soft: var(--vy-accent-soft); display: flex; flex-direction: column; gap: .5rem; padding: .75rem 1rem 0; outline: none; color: var(--vy-muted); font-weight: 600; }
 .vy-setup-progress p { margin: 0; }
+.vy-setup-line { display: flex; align-items: center; gap: .25rem; min-height: 3rem; }
 .vy-setup-end { padding: 0 1rem 2rem; }
 .vy-setup-end .vy-wide { margin-top: -1rem; }
 .vy-button-link { text-align: center; text-decoration: none; }
@@ -227,6 +228,7 @@ body { margin: 0; background: var(--vy-page); color: var(--vy-ink); font-family:
 
 /* Fields */
 .vy-field { display: flex; flex-direction: column; gap: .375rem; min-width: 0; font-size: .9375rem; font-weight: 600; }
+.vy-field small { color: var(--vy-muted); font-size: .875rem; font-weight: 400; line-height: 1.4; }
 .vy-field input, .vy-field select, .vy-field textarea { width: 100%; min-width: 0; min-height: 3.25rem; padding: .625rem min(.875rem, 4vw); border: 1px solid var(--vy-field-line); border-radius: var(--vy-radius-small); background: var(--vy-surface); color: var(--vy-ink); font: inherit; font-size: 1rem; font-weight: 500; }
 /* The whole field opens the clock; the small symbol for it would only take width away from the time. */
 .vy-field input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
@@ -235,9 +237,6 @@ body { margin: 0; background: var(--vy-page); color: var(--vy-ink); font-family:
 .vy-field input[aria-invalid] { border: 2px solid var(--vy-danger); }
 .vy-field input:focus, .vy-field select:focus, .vy-field textarea:focus { border-color: var(--vy-accent); outline: 2px solid var(--vy-accent); outline-offset: 0; }
 .vy-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: .75rem; align-items: end; }
-/* A chosen value must stay readable in large text, so dropdowns grow instead of cutting it off. */
-.vy-screen .rz-dropdown { display: flex; justify-content: center; width: 100%; height: auto; min-height: 3.25rem; border-radius: var(--vy-radius-small); font-weight: 500; }
-.vy-screen .rz-dropdown-label { padding-block: .5rem; line-height: 1.4; white-space: normal; text-overflow: clip; }
 .vy-screen fieldset { display: flex; flex-direction: column; gap: .75rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 .vy-screen .vy-edit-form { padding: 1rem; }
 .vy-screen legend { padding: 0; font-size: .9375rem; font-weight: 650; }

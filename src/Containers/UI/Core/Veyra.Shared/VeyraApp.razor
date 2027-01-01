@@ -1,6 +1,9 @@
 @using Veyra.ViewModels.Sessions
+@using Veyra.Shared.Components
 @using Veyra.Shared.Screens
 <RadzenComponents />
+@* Without a screen of its own to go back to, such as at the welcome, Back leaves the app instead of reopening old pages. *@
+<BackAction Do="BackButton.LeaveApp" />
 @if (Sessions.IsCleanupPending)
 {
 	<p role="alert" class="vy-cleanup">@Words["Common.CleanupPending"]</p>

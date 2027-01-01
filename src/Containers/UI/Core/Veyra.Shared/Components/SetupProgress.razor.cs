@@ -24,6 +24,12 @@ public partial class SetupProgress
 	[Parameter]
 	[EditorRequired]
 	public int Total { get; set; }
+
+	/// <summary>
+	/// Gets or sets what opens the step before this one; the first step has none.
+	/// </summary>
+	[Parameter]
+	public EventCallback OnBack { get; set; }
 	#endregion
 
 	#region Fields

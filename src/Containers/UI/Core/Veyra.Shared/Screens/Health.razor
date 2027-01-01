@@ -70,7 +70,7 @@
 		}
 		<label class="vy-check-row vy-toggle">
 			<input type="checkbox" role="switch" class="vy-weigh-in" checked="@Model.IsWeighInReminderOn" disabled="@Model.IsDemo" @onchange="change => Model.SetWeighInReminderAsync(change.Value is true, Cancel)" />
-			<span>@T("Health.WeighInReminder")</span>
+			<span class="vy-item-text"><strong>@T("Health.WeighInReminder")</strong><small>@T("Health.WeighInReminderNote")</small></span>
 		</label>
 	</Panel>
 

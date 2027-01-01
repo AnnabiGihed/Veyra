@@ -73,6 +73,18 @@ public sealed class ResourceTests
 	}
 
 	/// <summary>
+	/// Verifies that every reminder and feature says what it is for.
+	/// </summary>
+	[Fact]
+	public void Explanations_RemindersAndFeatures_Exist()
+	{
+		var english = Keys(CultureInfo.InvariantCulture).ToHashSet(StringComparer.Ordinal);
+		var explained = Enum.GetNames<ReminderCategory>().Select(name => $"ReminderNote.{name}")
+			.Concat(Enum.GetNames<VeyraFeature>().Select(name => $"Feature.{name}"));
+		Assert.Equal([], explained.Where(key => !english.Contains(key)).ToList());
+	}
+
+	/// <summary>
 	/// Verifies that every value the screens name has a text.
 	/// </summary>
 	[Fact]

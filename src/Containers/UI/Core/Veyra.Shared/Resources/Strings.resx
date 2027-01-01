@@ -379,7 +379,6 @@
   <data name="Shopping.Channel" xml:space="preserve"><value>How you shop</value></data>
   <data name="Shopping.Evening" xml:space="preserve"><value>Evening summary</value></data>
   <data name="Shopping.EveningTime" xml:space="preserve"><value>Summary time</value></data>
-  <data name="Shopping.Nearby" xml:space="preserve"><value>Remind me near the store</value></data>
   <data name="Shopping.Spent" xml:space="preserve"><value>Spent: {0}</value></data>
   <data name="Shopping.GoOn" xml:space="preserve"><value>Suggested trip: {0} at {1}</value></data>
   <data name="Shopping.FollowUp" xml:space="preserve"><value>Second chance: {0} at {1}</value></data>
@@ -446,10 +445,7 @@
   <data name="Supplements.Remind" xml:space="preserve"><value>Remind me</value></data>
   <data name="Shopping.FindStores" xml:space="preserve"><value>Find shops near me</value></data>
   <data name="Shopping.LocationUse" xml:space="preserve"><value>Your approximate position is used once for this search and is not kept.</value></data>
-  <data name="Shopping.NoLocation" xml:space="preserve"><value>Your position is not available. Search by name, town or postcode instead, or allow location. Your chosen shops stay as they are.</value></data>
   <data name="Shopping.StoreSearch" xml:space="preserve"><value>Shop name, town or postcode</value></data>
-  <data name="Shopping.SearchStores" xml:space="preserve"><value>Search shops</value></data>
-  <data name="Shopping.SearchTooShort" xml:space="preserve"><value>Type at least 2 characters.</value></data>
   <data name="Shopping.NoneMatching" xml:space="preserve"><value>No known shop matches.</value></data>
   <data name="Shopping.MoreStores" xml:space="preserve"><value>More shops match than are shown. Refine your search by name, town or postcode.</value></data>
   <data name="Shopping.NoneNearby" xml:space="preserve"><value>No known shop within 10 km.</value></data>
@@ -876,4 +872,87 @@
   <data name="Enum.SetupStep.Shopping" xml:space="preserve"><value>shopping day and stores</value></data>
   <data name="Reminder.Setup" xml:space="preserve"><value>Some information is missing</value></data>
   <data name="Setup.NoFeatures" xml:space="preserve"><value>No feature is on yet. Turn on what you like in the settings.</value></data>
+  <data name="Sleep.WorkWeekNote" xml:space="preserve"><value>Veyra works back from your start time to choose when you wake up. Days you leave out are free days.</value></data>
+  <data name="Sleep.GettingToWorkNote" xml:space="preserve"><value>Your alarm rings early enough to get ready, travel and arrive on time.</value></data>
+  <data name="Sleep.CommuteNote" xml:space="preserve"><value>Door to door, on a normal day.</value></data>
+  <data name="Sleep.NeedHoursNote" xml:space="preserve"><value>Your bedtime is your wake-up time minus this.</value></data>
+  <data name="Sleep.FreeDayWakeNote" xml:space="preserve"><value>An alarm on days without work. Leave it empty to sleep without one.</value></data>
+  <data name="Sleep.MarginsNote" xml:space="preserve"><value>Optional. The values are fine for most people; change one only when the plan feels too tight or too loose.</value></data>
+  <data name="Sleep.EarliestWakeNote" xml:space="preserve"><value>Veyra warns you when a plan needs an earlier alarm.</value></data>
+  <data name="Sleep.LatestBedtimeNote" xml:space="preserve"><value>Veyra warns you when a plan puts you to bed later.</value></data>
+  <data name="Sleep.WindDownNote" xml:space="preserve"><value>Quiet time before you turn off the light.</value></data>
+  <data name="Sleep.OnsetNote" xml:space="preserve"><value>How long it takes you to fall asleep after lights out.</value></data>
+  <data name="Sleep.GetUpNote" xml:space="preserve"><value>From the alarm until you are out of bed.</value></data>
+  <data name="Sleep.MorningBufferNote" xml:space="preserve"><value>Extra time in the morning, so that a small delay does no harm.</value></data>
+  <data name="Sleep.ArrivalBufferNote" xml:space="preserve"><value>How long before work starts you want to be there.</value></data>
+  <data name="Sleep.VariabilityNote" xml:space="preserve"><value>Extra travel time for a slow day.</value></data>
+  <data name="Health.BirthDateNote" xml:space="preserve"><value>Your calorie need changes with age.</value></data>
+  <data name="Health.FormulaNote" xml:space="preserve"><value>The calorie formula has one version for women and one for men. “Not specified” uses a value in between.</value></data>
+  <data name="Health.ActivityNote" xml:space="preserve"><value>A normal week, work included. More movement means more calories and water.</value></data>
+  <data name="Health.ConcernsNote" xml:space="preserve"><value>If you choose one, Veyra calculates no daily target, because a doctor or dietitian should set it.</value></data>
+  <data name="MealPrefs.AllergiesNote" xml:space="preserve"><value>Veyra never suggests a meal with these. Always check the label too.</value></data>
+  <data name="MealPrefs.DietsNote" xml:space="preserve"><value>Only meals that fit every diet you choose are suggested.</value></data>
+  <data name="MealPrefs.DislikesNote" xml:space="preserve"><value>Meals with these ingredients are left out.</value></data>
+  <data name="MealPrefs.ServingsNote" xml:space="preserve"><value>For how many people you cook. The shopping list follows it.</value></data>
+  <data name="MealPrefs.MinutesNote" xml:space="preserve"><value>Meals that take longer are not suggested on those days.</value></data>
+  <data name="MealPrefs.BudgetNote" xml:space="preserve"><value>Cheaper meals are preferred when their prices are known. It is a guide, not a limit.</value></data>
+  <data name="MealPrefs.EquipmentNote" xml:space="preserve"><value>Meals that need something you do not have are left out.</value></data>
+  <data name="MealPrefs.EatingOutNote" xml:space="preserve"><value>Tap the days on which you do not eat this meal at home, such as lunch at work. Veyra plans no meal and buys nothing for it.</value></data>
+  <data name="Shopping.RoutineNote" xml:space="preserve"><value>Veyra plans your weekly trip then and reminds you when it is time to go.</value></data>
+  <data name="Shopping.ChannelNote" xml:space="preserve"><value>Prices in the shop and online can differ, so only prices of this kind are compared.</value></data>
+  <data name="Shopping.StoresNote" xml:space="preserve"><value>Choose the shops you go to. Your list then shows what it costs there. Prices are not known for every product and shop.</value></data>
+  <data name="Shopping.StoreSearchNote" xml:space="preserve"><value>Shops appear after 3 characters, for example “Colruyt Namur” or “5000”.</value></data>
+  <data name="Shopping.Searching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="Shopping.SearchFailed" xml:space="preserve"><value>The shops could not be searched. Check your connection.</value></data>
+  <data name="Shopping.Locating" xml:space="preserve"><value>Looking for your position…</value></data>
+  <data name="Shopping.LocationNotAllowed" xml:space="preserve"><value>Veyra may not use your location. Allow it for Veyra in the settings of your phone, or search by name, town or postcode.</value></data>
+  <data name="Shopping.LocationSwitchedOff" xml:space="preserve"><value>The location of your phone, or finding it with Wi-Fi and mobile networks, is switched off. Switch it on and try again, or search by name, town or postcode.</value></data>
+  <data name="Shopping.LocationNotFound" xml:space="preserve"><value>Your phone found no position. Try again near a window or outside, or search by name, town or postcode.</value></data>
+  <data name="Shopping.EveningNote" xml:space="preserve"><value>A message the evening before your trip, so that you can check the list.</value></data>
+  <data name="Feature.Sleep" xml:space="preserve"><value>Plans your bedtime and wake-up around work and sets the alarm.</value></data>
+  <data name="Feature.Routines" xml:space="preserve"><value>Tasks you do every morning or evening, in order, with a reminder. Needs “Sleep and alarms”.</value></data>
+  <data name="Feature.Meals" xml:space="preserve"><value>Suggests meals for the week that fit your allergies, diet and time.</value></data>
+  <data name="Feature.FoodTracking" xml:space="preserve"><value>Write down what you eat and see calories and protein for the day.</value></data>
+  <data name="Feature.Hydration" xml:space="preserve"><value>Counts what you drink and reminds you when you fall behind.</value></data>
+  <data name="Feature.Activity" xml:space="preserve"><value>Plans sport in your week and records what you did.</value></data>
+  <data name="Feature.HealthProfile" xml:space="preserve"><value>Follows your weight and estimates daily calories, protein and water.</value></data>
+  <data name="Feature.ProfessionalGuidance" xml:space="preserve"><value>Keeps the limits a dietitian or doctor gave you and applies them to your meals.</value></data>
+  <data name="Feature.Supplements" xml:space="preserve"><value>Reminds you of each dose and keeps track of what you took.</value></data>
+  <data name="Feature.Pantry" xml:space="preserve"><value>Lists what you have at home, so that you do not buy it again.</value></data>
+  <data name="Feature.Shopping" xml:space="preserve"><value>Turns your meals into a shopping list and compares shops.</value></data>
+  <data name="Feature.HealthConnect" xml:space="preserve"><value>Reads the steps, weight and sleep that other apps saved on this phone.</value></data>
+  <data name="Feature.LocationReminders" xml:space="preserve"><value>Not available yet.</value></data>
+  <data name="Settings.ZoneNote" xml:space="preserve"><value>Times of alarms and reminders follow this zone.</value></data>
+  <data name="Settings.NotificationsNote" xml:space="preserve"><value>Choose what Veyra may remind you of. Wake-up alarms always ring, whatever you choose here.</value></data>
+  <data name="ReminderNote.Routine" xml:space="preserve"><value>When each morning or evening task starts.</value></data>
+  <data name="ReminderNote.Meal" xml:space="preserve"><value>At 08:00, 12:30, 15:30 and 18:30, with the planned meal.</value></data>
+  <data name="ReminderNote.Activity" xml:space="preserve"><value>In time to prepare and travel to a planned activity.</value></data>
+  <data name="ReminderNote.Supplement" xml:space="preserve"><value>At the times you set for each supplement or medicine.</value></data>
+  <data name="ReminderNote.Shopping" xml:space="preserve"><value>When your shopping trip starts, and the evening before if you asked for it.</value></data>
+  <data name="Settings.QuietNote" xml:space="preserve"><value>No reminder comes between these times.</value></data>
+  <data name="Settings.BudgetNote" xml:space="preserve"><value>When a day has more, the least important ones are dropped. Water, weigh-in and check-ins go first.</value></data>
+  <data name="Credits.Shops" xml:space="preserve"><value>Shop names, addresses, positions and opening hours: OpenStreetMap contributors, under the Open Database License (ODbL).</value></data>
+  <data name="Water.HotDayNote" xml:space="preserve"><value>Adds some extra water to today’s target.</value></data>
+  <data name="Water.QuickAmountsNote" xml:space="preserve"><value>The buttons at the top of this screen, separated by commas.</value></data>
+  <data name="Water.RemindersNote" xml:space="preserve"><value>Spread over your waking hours. One is skipped when you drank recently or reached your target.</value></data>
+  <data name="Water.MaxRemindersNote" xml:space="preserve"><value>Fewer reminders means larger amounts at a time.</value></data>
+  <data name="Supplements.RemindNote" xml:space="preserve"><value>A reminder at each time above, on the days you chose.</value></data>
+  <data name="Activity.PlanNote" xml:space="preserve"><value>Repeats every week. Veyra reminds you early enough to prepare and travel.</value></data>
+  <data name="Activity.OutdoorNote" xml:space="preserve"><value>Veyra suggests the alternative below when the weather is bad.</value></data>
+  <data name="Activity.PauseNote" xml:space="preserve"><value>For illness, an injury or a holiday. No activity is planned or reminded until you resume.</value></data>
+  <data name="Routines.Note" xml:space="preserve"><value>Veyra puts your tasks in your morning or evening and moves the alarm so that they fit.</value></data>
+  <data name="Routines.PlacementNote" xml:space="preserve"><value>Morning tasks come after waking up, evening tasks before bed.</value></data>
+  <data name="Sleep.RequiredNote" xml:space="preserve"><value>Veyra never leaves this task out, also when time is short.</value></data>
+  <data name="Routines.AfterNote" xml:space="preserve"><value>Choose a task that must be finished first, such as a shower before getting dressed.</value></data>
+  <data name="Health.WeighInReminderNote" xml:space="preserve"><value>On Monday at 08:00. One measurement a week is enough to see a trend.</value></data>
+  <data name="CheckIns.EnabledNote" xml:space="preserve"><value>Veyra asks now and then whether you saw a doctor, dentist or dietitian.</value></data>
+  <data name="CheckIns.IntervalNote" xml:space="preserve"><value>How long after your last answer the question returns.</value></data>
+  <data name="Guidance.LimitsNote" xml:space="preserve"><value>Fill in only the limits you were given. Veyra keeps your meals and targets inside them.</value></data>
+  <data name="Alarms.Note" xml:space="preserve"><value>These alarms come from your confirmed sleep plan. Test one once, to hear how loud it is.</value></data>
+  <data name="Pantry.ExpiryDateNote" xml:space="preserve"><value>Veyra uses what expires first.</value></data>
+  <data name="Pantry.ReasonNote" xml:space="preserve"><value>Used when you tap one more or one less above.</value></data>
+  <data name="Setup.Previous" xml:space="preserve"><value>Previous step</value></data>
+  <data name="ReminderNote.Water" xml:space="preserve"><value>Spread over your day, when you have drunk less than planned.</value></data>
+  <data name="ReminderNote.WeighIn" xml:space="preserve"><value>On Monday at 08:00, to record your weight once a week.</value></data>
+  <data name="ReminderNote.CheckIn" xml:space="preserve"><value>When it is time to talk to your doctor about a check-up, or when information is missing in Veyra.</value></data>
 </root>

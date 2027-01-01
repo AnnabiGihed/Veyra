@@ -67,6 +67,24 @@ public sealed class MealPreferencesForm
 	public static int Slot(DayOfWeek day, MealKind kind) => Enum.IsDefined(kind) && Enum.IsDefined(day) ? ((int)day * 10) + (int)kind : -1;
 
 	/// <summary>
+	/// Lists the days on which one meal is eaten out.
+	/// </summary>
+	/// <param name="kind">The meal.</param>
+	/// <returns>The weekdays.</returns>
+	public IEnumerable<DayOfWeek> DaysOut(MealKind kind) => Enum.GetValues<DayOfWeek>().Where(day => EatingOut.Contains(Slot(day, kind)));
+
+	/// <summary>
+	/// Changes the days on which one meal is eaten out; the other meals stay as they are.
+	/// </summary>
+	/// <param name="kind">The meal.</param>
+	/// <param name="days">The weekdays from now on.</param>
+	public void EatOut(MealKind kind, IEnumerable<DayOfWeek> days)
+	{
+		var others = EatingOut.Except(Enum.GetValues<DayOfWeek>().Select(day => Slot(day, kind)));
+		EatingOut = others.Concat(days.Select(day => Slot(day, kind))).ToList();
+	}
+
+	/// <summary>
 	/// Creates the form from the saved preferences.
 	/// </summary>
 	/// <param name="details">What the server holds.</param>

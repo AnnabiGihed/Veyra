@@ -139,9 +139,9 @@
 					<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-line-name" @bind="Model.NewName" /></label>
 					<div class="vy-pair">
 						<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.NewQuantity" class="vy-new-quantity" />
-						<label class="vy-field">@T("Foods.Unit")<RadzenDropDown @bind-Value="Model.NewUnit" Data="Choices<QuantityUnit>()" TextProperty="Text" ValueProperty="Value" /></label>
+						<SelectField Label="@T("Foods.Unit")" @bind-Value="Model.NewUnit" Choices="Choices<QuantityUnit>()" />
 					</div>
-					<label class="vy-field">@T("Shopping.Aisle")<RadzenDropDown @bind-Value="Model.NewAisle" Data="Choices<Aisle>()" TextProperty="Text" ValueProperty="Value" /></label>
+					<SelectField Label="@T("Shopping.Aisle")" @bind-Value="Model.NewAisle" Choices="Choices<Aisle>()" />
 					<RadzenButton class="vy-add-line vy-wide" Text="@T("Common.Add")" Disabled="Model.IsBusy" Click="() => Model.AddLineAsync(Cancel)" />
 				</Fold>
 				<Fold Title="@T("Shopping.Compare")" Icon="savings">

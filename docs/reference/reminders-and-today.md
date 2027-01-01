@@ -60,8 +60,8 @@ the budget and come from the confirmed schedule.
   stops when the list is bought, completed or skipped. The trip time of today
   is set from the start of the day, and a trip whose time passed stays today's.
 
-The owner still has to confirm that the daily budget includes water. The
-location reminder can be chosen in the shopping settings but is not delivered.
+The owner still has to confirm that the daily budget includes water. A reminder
+near a shop is not delivered yet, so the app does not offer it.
 
 ## Today
 

@@ -1,11 +1,12 @@
 @page "/setup"
 @inherits ScreenBase<SetupViewModel>
 
+<BackAction When="Model.HasPrevious" Do="Model.GoBack" />
 @if (Model.Current is { } step)
 {
 	@if (step != SetupStep.Features)
 	{
-		<SetupProgress @key="step" Position="Model.Position" Total="Model.Total" />
+		<SetupProgress @key="step" Position="Model.Position" Total="Model.Total" OnBack="@(Model.HasPrevious ? EventCallback.Factory.Create(this, Model.GoBack) : default)" />
 	}
 	@switch (step)
 	{
@@ -48,5 +49,9 @@ else
 			<p class="vy-left-over">@F("Setup.LeftOver", string.Join(", ", Model.LeftOver.Select(N)))</p>
 		}
 		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="">@T("Setup.ToToday")</a>
+		@if (Model.HasPrevious)
+		{
+			<RadzenButton class="vy-previous vy-wide" Text="@T("Setup.Previous")" ButtonStyle="ButtonStyle.Light" Click="Model.GoBack" />
+		}
 	</ScreenFrame>
 }

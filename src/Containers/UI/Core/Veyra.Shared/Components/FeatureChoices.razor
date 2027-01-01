@@ -4,7 +4,7 @@
 	<Panel Title="@Words["Settings.Consents"]" Icon="verified_user">
 		<p class="vy-note">@Words["Privacy.Draft"] @ConsentTexts.Version</p>
 		<div class="vy-list">
-			@foreach (var consent in overview.Consents)
+			@foreach (var consent in OfferedConsents(overview))
 			{
 				<div class="vy-group" @key="consent.Purpose">
 					<h3>@Words.Name(consent.Purpose)</h3>
@@ -27,13 +27,17 @@
 	</Panel>
 	<Panel Title="@Words["Settings.Features"]" Icon="toggle_on">
 		<div class="vy-list">
-			@foreach (var feature in overview.Features)
+			@foreach (var feature in OfferedFeatures(overview))
 			{
 				var needsConsent = feature.RequiredConsent is { } purpose && !overview.Consents.Any(consent => consent.Purpose == purpose && consent.IsGiven);
 				<label class="vy-check-row vy-toggle" @key="feature.Feature">
 					<input type="checkbox" role="switch" class="vy-feature" checked="@feature.IsActive" disabled="@(Model.IsBusy || needsConsent)" @onchange="change => Model.SetFeatureAsync(feature.Feature, change.Value is true, CancellationToken.None)" />
 					<span class="vy-item-text">
 						<strong>@Words.Name(feature.Feature)</strong>
+						@if (Enum.IsDefined(feature.Feature))
+						{
+							<small>@Words[$"Feature.{feature.Feature}"]</small>
+						}
 						@if (needsConsent)
 						{
 							<small>@Words["Privacy.NeedsConsent"]</small>
