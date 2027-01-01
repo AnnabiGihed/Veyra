@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Ask how much sleep you need at `/api/v1/sleep/recommendation`. The answer
+  uses your age and, when you logged enough nights, how you sleep before work
+  days and free days. The app shows the reasons and the sources.
+- Type your sleep need in hours and minutes. The slider stays as a second way.
+
 ### Changed
 
 - The ringing alarm has a new screen with a large clock and large buttons. It
@@ -14,6 +21,7 @@
 - Switching the weigh-in reminder or another reminder on or off works again.
   It was refused with a validation error.
 - Saving the quiet hours keeps your choice for each kind of reminder.
+- The sleep and get-up fields no longer offer values that the server refuses.
 
 ## [1.0.0] - 2027-01-01
 

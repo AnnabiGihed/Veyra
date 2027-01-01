@@ -125,6 +125,16 @@ public sealed class SleepLog : LightweightAggregateRoot<SleepLogId>
 	}
 	#endregion
 
+	#region Public Methods
+	/// <summary>
+	/// Chooses the log that stands for a wake date with several: the manual one, otherwise the longest.
+	/// </summary>
+	/// <param name="night">The logs of one wake date, at least one.</param>
+	/// <returns>The log that counts.</returns>
+	public static SleepLog Preferred(IEnumerable<SleepLog> night) =>
+		night.OrderBy(log => log.Source).ThenByDescending(log => log.DurationMinutes).First();
+	#endregion
+
 	#region Private Helpers
 	/// <summary>
 	/// Finds the first rule that an entry breaks.

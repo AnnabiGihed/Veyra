@@ -159,6 +159,13 @@ public static class Endpoints
 	public static ApiRequest<SleepProfileView> SaveSleepProfile(SaveSleepProfileRequest body) => new(HttpMethod.Put, "sleep/profile", body);
 
 	/// <summary>
+	/// Asks how much sleep the person needs.
+	/// </summary>
+	/// <param name="body">The age group, when the person was asked for it.</param>
+	/// <returns>The call that answers with a recommendation or the reason why there is none.</returns>
+	public static ApiRequest<SleepAdvice> RecommendSleepNeed(RecommendSleepNeedRequest body) => new(HttpMethod.Post, "sleep/recommendation", body);
+
+	/// <summary>
 	/// Lists the routine tasks.
 	/// </summary>
 	/// <returns>The call.</returns>

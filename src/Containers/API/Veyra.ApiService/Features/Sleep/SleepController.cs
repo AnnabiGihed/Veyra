@@ -9,6 +9,7 @@ using Veyra.Application.Features.Sleep.GetSleepProfile;
 using Veyra.Application.Features.Sleep.GetSleepWeek;
 using Veyra.Application.Features.Sleep.ListSleepLogs;
 using Veyra.Application.Features.Sleep.LogSleep;
+using Veyra.Application.Features.Sleep.RecommendSleepNeed;
 using Veyra.Application.Features.Sleep.SaveSleepProfile;
 
 /// <summary>
@@ -50,6 +51,21 @@ public sealed class SleepController(ISender sender) : VeyraController(sender)
 	[ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
 	public async Task<IActionResult> SaveProfileAsync(SaveSleepProfileRequest request, CancellationToken cancellationToken) =>
 		HandleResult(await Sender.Send(new SaveSleepProfileCommand(request.ToSettings(), request.ExpectedVersion), cancellationToken).ConfigureAwait(false));
+
+	/// <summary>
+	/// Recommends a sleep need from the age and the nights logged in the last four weeks. It is a POST because an age does not
+	/// belong in an address; nothing is stored.
+	/// </summary>
+	/// <param name="request">The age group, when no health profile tells the age.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>200 with the recommendation, or with the reason why there is none; 400 for an unknown age group; 403 while sleep planning is off.</returns>
+	[HttpPost("recommendation")]
+	[EndpointName("recommendSleepNeed")]
+	[EndpointSummary("Recommend a sleep need")]
+	[ProducesResponseType<SleepAdvice>(StatusCodes.Status200OK)]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+	public async Task<IActionResult> RecommendNeedAsync(RecommendSleepNeedRequest request, CancellationToken cancellationToken) =>
+		HandleResult(await Sender.Send(new RecommendSleepNeedQuery(request.AgeGroup), cancellationToken).ConfigureAwait(false));
 
 	/// <summary>
 	/// Lists the nights of at most 92 wake dates.

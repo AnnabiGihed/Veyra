@@ -21,6 +21,8 @@ The API owns plans, policy and durable records.
 - Fields for personal values, such as weight and sleep, start empty. The app
   does not save them empty, so a suggested number never becomes a record.
 - Numbers accept a comma or a dot.
+- The sleep need is typed in hours and minutes or set with a slider. The app
+  does not save a length outside 5 to 11 hours.
 - A shopping line that is no longer safe shows a warning, for example after a
   new allergy. The option "Bought anyway" comes last.
 - The user finds a store by its name or address, or searches nearby.

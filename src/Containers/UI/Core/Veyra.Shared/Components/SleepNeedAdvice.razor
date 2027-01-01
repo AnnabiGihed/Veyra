@@ -1,0 +1,60 @@
+<div class="vy-advice" role="status">
+	@if (Advice.Outcome == SleepAdviceOutcome.NotCovered)
+	{
+		<p class="vy-not-covered">@Words["SleepNeed.NotCovered"]</p>
+	}
+	else if (AgeGroup is not null || Advice.Outcome == SleepAdviceOutcome.AgeNeeded)
+	{
+		<fieldset class="vy-age-group">
+			<legend>@Words["SleepNeed.AgeQuestion"]</legend>
+			<p class="vy-note">@Words["SleepNeed.AgeNote"]</p>
+			<div class="vy-chips">
+				@foreach (var group in Enum.GetValues<SleepAgeGroup>())
+				{
+					<label class="vy-chip" @key="group">
+						<input type="radio" name="@radioGroupName" checked="@(AgeGroup == group)" @onchange="() => OnAgeGroup.InvokeAsync(group)" />
+						<span>@Words.Name(group)</span>
+					</label>
+				}
+			</div>
+		</fieldset>
+	}
+	@if (Advice.Recommendation is { } need)
+	{
+		<strong>@Words["SleepNeed.Title"]</strong>
+		<span class="vy-advice-amount">@Write(need.RecommendedMinutes)</span>
+		<ul>
+			<li>@Words.Format("SleepNeed.Range", Words.Name(need.AgeGroup), Write(need.MinimumMinutes), Write(need.MaximumMinutes))</li>
+			@if (need.Pattern is { } pattern)
+			{
+				<li>@Words.Format("SleepNeed.Average", Write(pattern.WeekAverageMinutes), need.NightsLogged)</li>
+				@if (pattern is { WorkNightMinutes: { } work, FreeNightMinutes: { } free })
+				{
+					<li>@Words.Format("SleepNeed.Kinds", Write(work), Write(free))</li>
+				}
+				@if (pattern.WeeklyLossMinutes >= NotableLossMinutes)
+				{
+					<li class="vy-sleep-loss">@Words.Format("SleepNeed.Loss", Write(pattern.WeeklyLossMinutes))</li>
+				}
+				@if (pattern.WeekAverageMinutes < need.MinimumMinutes || pattern.WeekAverageMinutes > need.MaximumMinutes)
+				{
+					<li class="vy-limited">@Words["SleepNeed.Limited"]</li>
+				}
+			}
+			else
+			{
+				<li class="vy-age-only">@Words.Format("SleepNeed.AgeOnly", need.NightsLogged)</li>
+			}
+		</ul>
+		@if (IsUsed)
+		{
+			<p class="vy-used">@Words["SleepNeed.Used"]</p>
+		}
+		else
+		{
+			<RadzenButton class="vy-use-advice" Text="@Words.Format("SleepNeed.Use", Write(need.RecommendedMinutes))" Icon="check" Click="() => OnUse.InvokeAsync()" />
+		}
+		<p class="vy-note">@Words["SleepNeed.Caution"]</p>
+		<p class="vy-note">@Words["SleepNeed.Sources"]</p>
+	}
+</div>

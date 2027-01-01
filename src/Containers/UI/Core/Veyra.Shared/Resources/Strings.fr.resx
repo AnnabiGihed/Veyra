@@ -819,4 +819,25 @@
   <data name="Supplements.List" xml:space="preserve"><value>Votre liste</value></data>
   <data name="Settings.General" xml:space="preserve"><value>Langue et fuseau horaire</value></data>
   <data name="Settings.Account" xml:space="preserve"><value>Votre compte et vos données</value></data>
+  <data name="Common.Hours" xml:space="preserve"><value>Heures</value></data>
+  <data name="Common.MinutesPart" xml:space="preserve"><value>Minutes</value></data>
+  <data name="Common.DurationRange" xml:space="preserve"><value>Entrez une durée entre {0} et {1}.</value></data>
+  <data name="SleepNeed.Ask" xml:space="preserve"><value>De combien de sommeil ai-je besoin ?</value></data>
+  <data name="SleepNeed.Title" xml:space="preserve"><value>Recommandé pour vous</value></data>
+  <data name="SleepNeed.AgeQuestion" xml:space="preserve"><value>Quel âge avez-vous ?</value></data>
+  <data name="SleepNeed.AgeNote" xml:space="preserve"><value>Le besoin de sommeil change avec l'âge. Votre réponse n'est pas enregistrée.</value></data>
+  <data name="SleepNeed.NotCovered" xml:space="preserve"><value>Veyra n'a pas de recommandation pour les enfants de moins de 13 ans. Demandez à un médecin.</value></data>
+  <data name="SleepNeed.Range" xml:space="preserve"><value>Recommandé à votre âge ({0}) : de {1} à {2} par nuit.</value></data>
+  <data name="SleepNeed.Average" xml:space="preserve"><value>Vous avez dormi {0} par nuit en moyenne, sur {1} nuits enregistrées.</value></data>
+  <data name="SleepNeed.Kinds" xml:space="preserve"><value>Avant les jours de travail {0}, avant les jours libres {1}.</value></data>
+  <data name="SleepNeed.Loss" xml:space="preserve"><value>Vos nuits avant le travail sont courtes : environ {0} de sommeil en moins par semaine que votre propre moyenne.</value></data>
+  <data name="SleepNeed.Limited" xml:space="preserve"><value>Votre moyenne est hors de la plage recommandée ; la valeur la plus proche dans cette plage est donc affichée.</value></data>
+  <data name="SleepNeed.AgeOnly" xml:space="preserve"><value>C'est le milieu de cette plage. Pour tenir compte aussi de vos nuits, enregistrez votre semaine de travail et au moins 7 nuits en quatre semaines, dont 2 avant un jour de travail et 2 avant un jour libre. Enregistrées : {0}.</value></data>
+  <data name="SleepNeed.Use" xml:space="preserve"><value>Utiliser {0}</value></data>
+  <data name="SleepNeed.Used" xml:space="preserve"><value>Rempli ci-dessus. Enregistrez pour planifier avec cette durée.</value></data>
+  <data name="SleepNeed.Caution" xml:space="preserve"><value>Conseil général pour les personnes en bonne santé, pas un avis médical. Demandez à un médecin si vous restez fatigué, si vous êtes enceinte ou malade.</value></data>
+  <data name="SleepNeed.Sources" xml:space="preserve"><value>Plages d'âge : American Academy of Sleep Medicine et National Sleep Foundation. Moyennes : Munich Chronotype Questionnaire.</value></data>
+  <data name="Enum.SleepAgeGroup.Teenager" xml:space="preserve"><value>13 à 17 ans</value></data>
+  <data name="Enum.SleepAgeGroup.Adult" xml:space="preserve"><value>18 à 64 ans</value></data>
+  <data name="Enum.SleepAgeGroup.Senior" xml:space="preserve"><value>65 ans ou plus</value></data>
 </root>

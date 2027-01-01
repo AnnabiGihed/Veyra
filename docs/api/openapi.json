@@ -18545,6 +18545,108 @@
         ]
       }
     },
+    "/api/v1/sleep/recommendation": {
+      "post": {
+        "tags": [
+          "Sleep"
+        ],
+        "summary": "Recommends a sleep need from the age and the nights logged in the last four weeks. It is a POST because an age does not\nbelong in an address; nothing is stored.",
+        "operationId": "recommendSleepNeed",
+        "requestBody": {
+          "description": "The age group, when no health profile tells the age.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendSleepNeedRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendSleepNeedRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendSleepNeedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SleepAdvice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/sleep/weeks/{monday}": {
       "get": {
         "tags": [
@@ -27242,6 +27344,23 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Shows a whole recipe in the language of the person, with computed allergens and nutrition."
       },
+      "RecommendSleepNeedRequest": {
+        "type": "object",
+        "properties": {
+          "ageGroup": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets the age group of the person, or `null` to use the date of birth of the health profile. It is not\nstored, and the date of birth wins when both are known.",
+                "$ref": "#/components/schemas/SleepAgeGroup"
+              }
+            ]
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Carries what a recommended sleep need depends on and the server may not know."
+      },
       "RefreshSessionRequest": {
         "required": [
           "refreshToken"
@@ -29072,6 +29191,47 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Answers a skipped trip. The proposal is not applied."
       },
+      "SleepAdvice": {
+        "required": [
+          "outcome",
+          "recommendation"
+        ],
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "description": "Whether there is a recommendation, and why not.",
+            "$ref": "#/components/schemas/SleepAdviceOutcome"
+          },
+          "recommendation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The recommendation, or `null` for every outcome but SleepAdviceOutcome.Recommended.",
+                "$ref": "#/components/schemas/SleepRecommendation"
+              }
+            ]
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Answers the question how much sleep a person needs."
+      },
+      "SleepAdviceOutcome": {
+        "enum": [
+          "Recommended",
+          "AgeNeeded",
+          "NotCovered"
+        ],
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Says whether a sleep need could be recommended."
+      },
+      "SleepAgeGroup": {
+        "enum": [
+          "Teenager",
+          "Adult",
+          "Senior"
+        ],
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Names the ages that share one published range of sleep. Younger children are not covered."
+      },
       "SleepLogView": {
         "required": [
           "id",
@@ -29138,6 +29298,56 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Shows one logged night."
       },
+      "SleepPattern": {
+        "required": [
+          "workNightMinutes",
+          "freeNightMinutes",
+          "weekAverageMinutes",
+          "weeklyLossMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "workNightMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The average sleep before a work day, or `null` when no day is worked.",
+            "format": "int32"
+          },
+          "freeNightMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The average sleep before a free day, or `null` when every day is worked.",
+            "format": "int32"
+          },
+          "weekAverageMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The average of a week, with each kind of night counted as often as it occurs.",
+            "format": "int32"
+          },
+          "weeklyLossMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The sleep that the nights before work days lack in a week against that average; zero when they lack none.",
+            "format": "int32"
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Summarizes how long a person sleeps before work days and before free days. The averages follow the Munich\n              Chronotype Questionnaire, see docs/reference/planning-policies.md."
+      },
       "SleepProfileView": {
         "required": [
           "version",
@@ -29160,6 +29370,71 @@
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Shows the sleep profile with the version that the next save must name."
+      },
+      "SleepRecommendation": {
+        "required": [
+          "ageGroup",
+          "minimumMinutes",
+          "maximumMinutes",
+          "recommendedMinutes",
+          "nightsLogged",
+          "pattern"
+        ],
+        "type": "object",
+        "properties": {
+          "ageGroup": {
+            "description": "The age group whose range applies.",
+            "$ref": "#/components/schemas/SleepAgeGroup"
+          },
+          "minimumMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The start of the range of the age group.",
+            "format": "int32"
+          },
+          "maximumMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The end of the range of the age group.",
+            "format": "int32"
+          },
+          "recommendedMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The recommended sleep a night, inside the range.",
+            "format": "int32"
+          },
+          "nightsLogged": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The usable nights of the last weeks, also when they were too few.",
+            "format": "int32"
+          },
+          "pattern": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How the person slept, or `null` when only the age counts.",
+                "$ref": "#/components/schemas/SleepPattern"
+              }
+            ]
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Recommends a sleep need and says what it rests on, so that the person can judge it. It is general guidance\n              for healthy people and no medical advice."
       },
       "SleepSettings": {
         "required": [

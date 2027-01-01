@@ -56,6 +56,52 @@ The implementation also applies these rules:
 Two rules are provisional until the owner decides: hygiene ends before the
 wind-down starts, and the total daily reminder budget also covers water.
 
+### Recommended sleep need
+
+A person can ask how much sleep they need. The server calculates the answer,
+stores nothing and changes no plan. This is general published guidance for
+healthy people. No health professional reviewed it for Veyra, and the app says
+that it is no medical advice.
+
+The age decides the range. The server takes the date of birth from the health
+profile while that feature is on. Otherwise the app asks for an age group.
+
+| Age | Range | Recommended without own nights |
+| --- | --- | --- |
+| Under 13 | None, the app refers to a doctor | None |
+| 13 to 17 | 8 to 10 hours | 9 hours |
+| 18 to 64 | 7 to 9 hours | 8 hours |
+| 65 and older | 7 to 8 hours | 7 hours 30 minutes |
+
+The ranges follow the [sleep duration page][cdc-sleep] of the Centers for
+Disease Control and Prevention. That page cites the American Academy of Sleep
+Medicine and the National Sleep Foundation. For
+ages 18 to 60 that page gives only a minimum of 7 hours. The upper limit of
+9 hours for those ages is the range of the National Sleep Foundation.
+
+The own nights refine the answer inside the range:
+
+- The nights of the last 28 days count, one for each wake date. A night
+  entered by hand counts before an imported one.
+- The time to fall asleep is deducted from a night entered by hand.
+- At least 7 nights are needed, with at least 2 before work days and 2 before
+  free days when the week has both. A saved work week is needed too.
+- The weekly average counts each kind of night as often as it occurs in the
+  week. The weekly loss is the sleep that work nights lack against that
+  average. Both follow the Munich Chronotype Questionnaire, described for the
+  [weekly average][mctq-week] and the [weekly loss][mctq-loss]. Unlike the
+  questionnaire, Veyra reports no loss when the free nights are the short ones.
+- The recommendation is the weekly average, rounded to 15 minutes and kept
+  inside the range.
+
+The average shows how a person sleeps now. It does not prove what the person
+needs, so it never moves the recommendation outside the range. Weight, height
+and activity play no part.
+
+[cdc-sleep]: https://www.cdc.gov/sleep/about/index.html
+[mctq-week]: https://docs.ropensci.org/mctq/reference/sd_week.html
+[mctq-loss]: https://docs.ropensci.org/mctq/reference/sloss_week.html
+
 ## Meals and shopping
 
 Build weekly candidates with recipe ingredients, nutrition per serving,
