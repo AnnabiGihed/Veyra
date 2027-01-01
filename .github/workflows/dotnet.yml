@@ -55,11 +55,15 @@ jobs:
           dotnet build src/Containers/UI/Hosting/Veyra.Mobile/Veyra.Mobile.csproj -c Release --no-restore
           -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True
 
-      - name: Verify formatting
-        run: dotnet format Veyra.slnx --no-restore --verify-no-changes
-
       - name: Build
         run: dotnet build Veyra.slnx --configuration Release --no-restore
+
+      # After the build, which generates the Android Resource class that the analyzers need. `dotnet format` has no
+      # configuration option; the variable makes it read the output of the Release build instead of Debug.
+      - name: Verify formatting
+        env:
+          Configuration: Release
+        run: dotnet format Veyra.slnx --no-restore --verify-no-changes
 
       # The PostgreSQL tests start their own containers with the runner's Docker.
       - name: Test
