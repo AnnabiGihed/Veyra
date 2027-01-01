@@ -2,8 +2,8 @@ namespace Veyra.Shared.Tests.Localization;
 
 using System.Collections;
 using System.Globalization;
+using System.Reflection;
 using System.Resources;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Veyra.Shared.Localization;
 using Veyra.ViewModels.Api.Contracts;
@@ -17,6 +17,13 @@ using Veyra.ViewModels.Sessions;
 /// </summary>
 public sealed class ResourceTests
 {
+	#region Constants
+	/// <summary>
+	/// The assembly metadata in which the build stores the root of the repository.
+	/// </summary>
+	private const string RootKey = "RepositoryRoot";
+	#endregion
+
 	#region Static Instances
 	/// <summary>
 	/// The resource manager over the translated strings of the shared UI.
@@ -52,7 +59,7 @@ public sealed class ResourceTests
 	public void Sources_LiteralKeys_Exist()
 	{
 		var english = Keys(CultureInfo.InvariantCulture).ToHashSet(StringComparer.Ordinal);
-		var root = Path.GetFullPath(Path.Combine(ThisFolder(), "../../../../../../src/Containers/UI/Core"));
+		var root = Path.Combine(FindRoot(), "src", "Containers", "UI", "Core");
 		var used = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
 			.Where(path => (path.EndsWith(".cs", StringComparison.Ordinal) || path.EndsWith(".razor", StringComparison.Ordinal))
 				&& !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
@@ -106,10 +113,12 @@ public sealed class ResourceTests
 	}
 
 	/// <summary>
-	/// Thises folder.
+	/// Reads the folder of the repository, which the build stores in the assembly.
 	/// </summary>
-	/// <param name="path">Filled in by the compiler with the path of this file.</param>
-	/// <returns>The folder of the test sources.</returns>
-	private static string ThisFolder([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!; // A source file path has a directory.
+	/// <returns>The folder.</returns>
+	private static string FindRoot() => typeof(ResourceTests).Assembly
+		.GetCustomAttributes<AssemblyMetadataAttribute>()
+		.Single(attribute => string.Equals(attribute.Key, RootKey, StringComparison.Ordinal))
+		.Value ?? throw new InvalidOperationException("The build stored no repository root.");
 	#endregion
 }

@@ -107,10 +107,14 @@ public sealed class DeviceResetTests : IDisposable
 		await FillAsync();
 		var protector = new Protector();
 		var reset = new DeviceReset(folder, alarms, new Reminders(), protector);
-		var held = new FileStream(Path.Combine(folder, StoredFiles.Cache), FileMode.Open, FileAccess.Read, FileShare.None);
-		await using (held)
+		BlockDeletion();
+		try
 		{
-			await Assert.ThrowsAsync<IOException>(() => reset.ResetAsync(default));
+			await Assert.ThrowsAsync<UnauthorizedAccessException>(() => reset.ResetAsync(default));
+		}
+		finally
+		{
+			AllowDeletion();
 		}
 
 		Assert.Equal(1, protector.Resets);
@@ -125,6 +129,36 @@ public sealed class DeviceResetTests : IDisposable
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Makes the system refuse to delete the cache. Windows asks the file for that permission, other systems its folder.
+	/// </summary>
+	private void BlockDeletion()
+	{
+		if (OperatingSystem.IsWindows())
+		{
+			File.SetAttributes(Path.Combine(folder, StoredFiles.Cache), FileAttributes.ReadOnly);
+		}
+		else
+		{
+			File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+		}
+	}
+
+	/// <summary>
+	/// Takes back what <see cref="BlockDeletion"/> did.
+	/// </summary>
+	private void AllowDeletion()
+	{
+		if (OperatingSystem.IsWindows())
+		{
+			File.SetAttributes(Path.Combine(folder, StoredFiles.Cache), FileAttributes.Normal);
+		}
+		else
+		{
+			File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+		}
+	}
+
 	/// <summary>
 	/// Writes every stored file.
 	/// </summary>

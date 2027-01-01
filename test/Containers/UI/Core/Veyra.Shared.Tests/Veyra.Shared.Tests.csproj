@@ -13,6 +13,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The build server rewrites the source paths in the assembly, so a test cannot find the sources through them. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="RepositoryRoot" Value="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../../../'))" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../../../../src/Containers/UI/Core/Veyra.Shared/Veyra.Shared.csproj" />
   </ItemGroup>

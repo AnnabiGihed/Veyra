@@ -255,7 +255,10 @@ public sealed class AlarmRingerTests : IDisposable
 	{
 		Arm(1, id);
 		var path = Path.Combine(folder, "book.json");
-		using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Delete))
+
+		// Nobody can read the book, but it can be removed. Only Windows needs the permission to share for that.
+		var share = OperatingSystem.IsWindows() ? FileShare.Delete : FileShare.None;
+		using (new FileStream(path, FileMode.Open, FileAccess.Read, share))
 		{
 			registrar.Cancel(0, AlarmReconciler.MaximumRequestCode);
 		}
