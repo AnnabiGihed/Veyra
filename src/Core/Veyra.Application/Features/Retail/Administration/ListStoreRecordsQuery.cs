@@ -10,5 +10,5 @@ using Veyra.Application.Features.Shared;
 /// </summary>
 /// <param name="Page">The page, from 1.</param>
 /// <param name="PageSize">The number of items on a page.</param>
-/// <param name="Search">A part of a name or address, or nothing for every store.</param>
+/// <param name="Search">Words of a name or address in any order, or nothing for every store.</param>
 public sealed record ListStoreRecordsQuery(int Page, int PageSize, string? Search) : IQuery<PageResult<StoreView>>;

@@ -39,6 +39,44 @@ public sealed class StarterContentTests(PostgresServer server)
 	}
 
 	/// <summary>
+	/// Every shipped shop is offered once; a shop staff added at the same place stands in for it, and what staff
+	/// corrected on a shipped one stays.
+	/// </summary>
+	/// <returns>A task that completes with the check.</returns>
+	[Fact]
+	public async Task Start_ShopsOfStaff_AreKeptAndNotRepeated()
+	{
+		var connectionString = await CreateDatabaseAsync();
+		var shipped = server.Api.Services.GetRequiredService<ICatalogSampleSource>().ReadStores();
+		var own = Store.Create(shipped[0].Details with { Name = "Own shop" }, null).Value;
+		var before = Context(connectionString);
+		await using (before)
+		{
+			before.Add(own);
+			await before.SaveChangesAsync();
+		}
+
+		await StartAsync(connectionString);
+		var change = Context(connectionString);
+		await using (change)
+		{
+			var corrected = await change.Set<Store>().SingleAsync(store => store.ExternalKey == shipped[1].ExternalKey);
+			Assert.True(corrected.Update(shipped[1].Details with { Name = "Corrected shop" }).IsSuccess);
+			await change.SaveChangesAsync();
+		}
+
+		await StartAsync(connectionString);
+
+		var check = Context(connectionString);
+		await using (check)
+		{
+			Assert.Equal(shipped.Count, await check.Set<Store>().CountAsync());
+			Assert.False(await check.Set<Store>().AnyAsync(store => store.ExternalKey == shipped[0].ExternalKey));
+			Assert.Equal("Corrected shop", (await check.Set<Store>().SingleAsync(store => store.ExternalKey == shipped[1].ExternalKey)).Name);
+		}
+	}
+
+	/// <summary>
 	/// What staff renamed, withdrew or refused stays that way.
 	/// </summary>
 	/// <returns>A task that completes with the check.</returns>

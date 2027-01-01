@@ -57,7 +57,7 @@ public interface IStoreRepository
 	/// </summary>
 	/// <param name="page">The page, from 1.</param>
 	/// <param name="pageSize">The number of items on a page.</param>
-	/// <param name="search">A part of a name or address, without regard to case, or nothing for every store.</param>
+	/// <param name="search">Words that all occur in the name or address, without regard to order, case and accents, or nothing for every store.</param>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
 	/// <returns>The page.</returns>
 	Task<PageResult<Store>> ListAsync(int page, int pageSize, string? search, CancellationToken cancellationToken);

@@ -42,7 +42,7 @@ internal sealed class FixedPriceSource(SourcePrice price) : IPriceSource
 	public static FixedPriceSource For(string barcode) => new(new SourcePrice(
 		"1",
 		barcode,
-		new SourceStore("fixed:1", "Colruyt", "Colruyt Test", "1000 Brussels", 50.85, 4.35),
+		new SourceStore("fixed:1", null, "Colruyt", "Colruyt Test", "1000 Brussels", 50.85, 4.35),
 		SalesChannel.Shelf,
 		2.5m,
 		QuarantineRules.Euro,

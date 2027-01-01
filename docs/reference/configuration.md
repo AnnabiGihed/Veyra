@@ -94,10 +94,10 @@ built in. A changed number changes the hash and ends the approval.
 
 ### Starter content
 
-- `Catalog:SeedsStarterContent` lets the API add the foods, recipes, products
-  and source permissions that ship with it. It runs after each start, adds only
-  what is missing and never changes an existing record. The default is `false`.
-  The Development settings and `deploy/compose.yaml` turn it on.
+- `Catalog:SeedsStarterContent` lets the API add the foods, recipes, products,
+  shops and source permissions that ship with it. It runs after each start, adds
+  only what is missing and never changes an existing record. The default is
+  `false`. The Development settings and `deploy/compose.yaml` turn it on.
 
 ### External data sources
 

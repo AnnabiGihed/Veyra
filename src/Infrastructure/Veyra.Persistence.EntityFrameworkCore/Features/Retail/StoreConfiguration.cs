@@ -25,6 +25,7 @@ public sealed class StoreConfiguration : IEntityTypeConfiguration<Store>
 		builder.HasOne<Chain>().WithMany().HasForeignKey(row => row.ChainId).OnDelete(DeleteBehavior.Restrict);
 		builder.Property(row => row.Name).HasMaxLength(StoreDetails.MaximumNameLength);
 		builder.Property(row => row.Address).HasMaxLength(StoreDetails.MaximumAddressLength);
+		builder.Property(row => row.SearchText);
 		builder.Property(row => row.Latitude);
 		builder.Property(row => row.Longitude);
 		builder.Property(row => row.Hours).StoredAsJson();

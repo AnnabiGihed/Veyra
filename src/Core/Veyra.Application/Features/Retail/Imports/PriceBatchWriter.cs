@@ -149,7 +149,8 @@ public sealed class PriceBatchWriter(IPriceObservationRepository observations, I
 	/// <returns>The store, or nothing when no chain matches or the store is unusable.</returns>
 	private StoreId? StoreOf(SourceStore reported, ImportContext lookups)
 	{
-		if (lookups.Stores.TryGetValue(reported.ExternalKey, out var known))
+		if (lookups.Stores.TryGetValue(reported.ExternalKey, out var known)
+			|| (reported.FormerKey is { } former && lookups.Stores.TryGetValue(former, out known)))
 		{
 			return known;
 		}

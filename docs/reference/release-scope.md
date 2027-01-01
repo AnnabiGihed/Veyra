@@ -93,12 +93,14 @@ an EU OVH VPS for hosting.
   corrections. Subtract usable stock when generating lists. Match ingredients
   to buyable packs and barcodes, group by aisle, support substitutions and
   show price per pack and unit. Find stores by location, preserve provenance,
-  and compare only complete comparable baskets. Initial chains are Colruyt
-  and Carrefour wherever approved data or verified fallback covers them.
+  and compare only complete comparable baskets. Shops of 13 chains can be
+  found. The initial chains for prices are Colruyt and Carrefour, wherever
+  approved data or verified fallback covers them.
 - **SHOP-04 to SHOP-06.** Plan trips around work, travel, store hours,
   perishables and stock. Provide optional location reminders, an evening
   summary, one follow-up, cached item check-offs, actual spending and a
-  fallback meal proposal after a skipped trip.
+  fallback meal proposal after a skipped trip. Location reminders are not
+  delivered yet.
 - **WEB-01 and DATA-01.** Maintain recipes, ingredient and nutrition data,
   store and product mappings, price observations and import status in the
   admin web app. Run scheduled jobs, retry failures and expose repeated

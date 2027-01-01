@@ -78,6 +78,33 @@ public sealed class ImportRunTests : IAsyncLifetime
 	}
 	#endregion
 
+	#region Store Tests
+	/// <summary>
+	/// Verifies that a price reaches the store an earlier import added under its former key, instead of a second store.
+	/// </summary>
+	/// <returns>A task that completes with the check.</returns>
+	[Fact]
+	public async Task Import_StoreKnownByItsFormerKey_IsNotAddedAgain()
+	{
+		await GrantAsync();
+		using var first = Build(new ScriptedPriceSource(_ => Task.CompletedTask, ScriptedPriceSource.Price("1", Barcode)));
+		await ImportAsync(first);
+		var renamed = ScriptedPriceSource.Price("2", Barcode);
+		using var second = Build(new ScriptedPriceSource(
+			_ => Task.CompletedTask,
+			renamed with { Store = renamed.Store with { ExternalKey = "osm:way/1", FormerKey = renamed.Store.ExternalKey } }));
+
+		var result = await ImportAsync(second);
+
+		Assert.Equal((ImportState.Succeeded, 1), (result.Value.State, result.Value.Accepted));
+		var context = CreateContext();
+		await using (context)
+		{
+			Assert.Equal("fixed:1", (await context.Set<Store>().SingleAsync()).ExternalKey);
+		}
+	}
+	#endregion
+
 	#region Failure Tests
 	/// <summary>
 	/// Verifies that a row with text the database cannot hold is counted as malformed and the rest is imported.

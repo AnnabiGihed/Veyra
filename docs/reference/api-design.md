@@ -46,7 +46,8 @@ the field- and status-level reference. To update it after a change, follow
   summaries and preferences.
 - **Shopping.** Pantry, store lookup, shopping list and item actions, trips,
   estimates and comparable baskets. A store lookup takes either a position or
-  a text that is part of the name or address, and never both.
+  words of the name or address, and never both. See
+  [shops](shopping-and-prices.md#shops).
 - **Administration.** Curation, product mappings, price observations, source
   status and import recovery controls. Require explicit roles and audit
   authorized admin mutations.

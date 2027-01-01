@@ -5298,7 +5298,7 @@
           {
             "name": "search",
             "in": "query",
-            "description": "A part of a name or address.",
+            "description": "Words of a name or address, in any order; case and accents do not matter.",
             "schema": {
               "type": "string"
             }
@@ -13864,7 +13864,7 @@
         "tags": [
           "Retail"
         ],
-        "summary": "Find stores near a position, or by a part of their name or address.",
+        "summary": "Find stores near a position, or by words of their name or address.",
         "description": "Give either latitude and longitude, optionally with a radius (nearest first, 10 km when no radius is given), or\nsearch (by name, without distances). At most 100 stores are returned.",
         "operationId": "searchStores",
         "parameters": [
@@ -13912,7 +13912,7 @@
           {
             "name": "search",
             "in": "query",
-            "description": "A part of a name or address (municipality, postcode), at least 2 characters.",
+            "description": "Words of a name or address (municipality, postcode) in any order, at least 2 characters; case and accents do not matter.",
             "schema": {
               "maxLength": 200,
               "minLength": 2,

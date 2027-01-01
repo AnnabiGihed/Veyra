@@ -16,9 +16,13 @@
 - Look up a food by its barcode with Open Food Facts, and compare the prices
   that Open Prices knows. Many products have no price yet.
 - Type your sleep need in hours and minutes. The slider stays as a second way.
+- Find about 3,000 shops of 13 Belgian supermarket chains. The list comes from
+  OpenStreetMap. Most prices known today are of Colruyt and Carrefour.
 
 ### Changed
 
+- A shop search at `/api/v1/retail/stores` ignores accents, capitals and the
+  order of the words.
 - A side menu with every section replaces the "More" button. Android's Back
   closes it.
 - Meal plans and daily targets work on the public server. A target says that it

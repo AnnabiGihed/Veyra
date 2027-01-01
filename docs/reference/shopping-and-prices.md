@@ -63,10 +63,26 @@ The list can still ask for too little in these cases:
   line. Both then count.
 
 Schedule trips around the user's shopping day, work and activity, store
-hours, stock and perishables. Offer an opt-in location reminder, evening
-summary, at most one follow-up when incomplete, and an in-store checklist.
-When a trip is skipped, propose meals supported by pantry data and show the
-difference. Preserve a list revision when inputs change.
+hours, stock and perishables. Offer an evening summary, at
+most one follow-up when incomplete, and an in-store checklist. When a trip is
+skipped, propose meals supported by pantry data and show the difference.
+Preserve a list revision when inputs change.
+
+## Shops
+
+The API ships with the shops of 13 Belgian supermarket chains from
+OpenStreetMap ([ADR-0023][shops]). Every shop can be found and chosen. Prices
+come from Open Prices reports, which are mostly about Colruyt and Carrefour.
+
+- The app suggests shops from the third character. It waits until the user
+  stops typing and shows only the answer to the latest text.
+- A search ignores accents, capitals and the order of the words. Every word
+  must match the name or the address.
+- A search by position sends a position rounded to about one kilometre, once.
+  The app uses the last known position of the last two hours when the phone
+  finds no new one within 20 seconds.
+- When there is no position, the app says whether the permission, the location
+  setting or the reception is the cause.
 
 ## Source and ingest policy
 
@@ -123,4 +139,5 @@ savings. Scope public coverage to verified sources and store areas.
 
 [colruyt]: https://www.colruytgroup.com/en/our-brands/consumer-brands/colruyt-lowest-prices
 [carrefour]: https://www.carrefour.be/fr/help-page-terms.html
+[shops]: ../adr/0023-ship-belgian-shops-from-openstreetmap.md
 [open-prices]: https://github.com/openfoodfacts/open-prices/blob/main/docs/guides/data.md

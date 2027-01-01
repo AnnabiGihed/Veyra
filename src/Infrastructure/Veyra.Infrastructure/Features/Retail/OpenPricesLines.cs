@@ -53,7 +53,9 @@ internal static class OpenPricesLines
 		}
 
 		var address = $"{line.TextOf("osm_address_postcode")} {line.TextOf("osm_address_city")}".Trim();
-		return (id, new SourceStore(KeyPrefix + id, brand, name ?? brand, address, latitude.Value, longitude.Value));
+		var former = KeyPrefix + id;
+		var (key, formerKey) = MapKey(line) is { } mapKey ? (mapKey, former) : (former, null);
+		return (id, new SourceStore(key, formerKey, brand, name ?? brand, address, latitude.Value, longitude.Value));
 	}
 
 	/// <summary>
@@ -90,6 +92,14 @@ internal static class OpenPricesLines
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Builds the key of a location on OpenStreetMap, which the shipped stores carry too, so that prices reach them.
+	/// </summary>
+	/// <param name="line">The location line.</param>
+	/// <returns>The key, or nothing when the line does not name the element.</returns>
+	private static string? MapKey(JsonElement line) =>
+		line.TextOf("osm_type") is { } type && line.TextOf("osm_id") is { } element ? Store.MapKey(type, element) : null;
+
 	/// <summary>
 	/// Checks the kind, the currency and that the line repeats no other.
 	/// </summary>

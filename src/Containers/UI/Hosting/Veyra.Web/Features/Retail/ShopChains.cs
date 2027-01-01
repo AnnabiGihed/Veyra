@@ -28,6 +28,17 @@ public static class ShopChains
 	[
 		new(Colruyt, "Colruyt"),
 		new(Carrefour, "Carrefour"),
+		new(new("0193b000-0000-7000-8000-000000000003"), "Delhaize"),
+		new(new("0193b000-0000-7000-8000-000000000004"), "Aldi"),
+		new(new("0193b000-0000-7000-8000-000000000005"), "Lidl"),
+		new(new("0193b000-0000-7000-8000-000000000006"), "Albert Heijn"),
+		new(new("0193b000-0000-7000-8000-000000000007"), "Okay"),
+		new(new("0193b000-0000-7000-8000-000000000008"), "Spar"),
+		new(new("0193b000-0000-7000-8000-000000000009"), "Intermarché"),
+		new(new("0193b000-0000-7000-8000-00000000000a"), "Jumbo"),
+		new(new("0193b000-0000-7000-8000-00000000000b"), "Bio-Planet"),
+		new(new("0193b000-0000-7000-8000-00000000000c"), "Alvo"),
+		new(new("0193b000-0000-7000-8000-00000000000d"), "Louis Delhaize"),
 	];
 	#endregion
 

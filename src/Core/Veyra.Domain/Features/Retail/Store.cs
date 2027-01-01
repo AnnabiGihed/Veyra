@@ -15,6 +15,11 @@ public sealed class Store : LightweightAggregateRoot<StoreId>
 	/// The longest key of a store at its source.
 	/// </summary>
 	public const int MaximumExternalKeyLength = 80;
+
+	/// <summary>
+	/// The prefix that marks the key of a store as its element on OpenStreetMap.
+	/// </summary>
+	public const string MapKeyPrefix = "osm:";
 	#endregion
 
 	#region Properties
@@ -32,6 +37,11 @@ public sealed class Store : LightweightAggregateRoot<StoreId>
 	/// Gets the address.
 	/// </summary>
 	public string Address { get; private set; } = string.Empty;
+
+	/// <summary>
+	/// Gets the words of the name and the address as <see cref="StoreSearchText"/> reduces them, which a search reads.
+	/// </summary>
+	public string SearchText { get; private set; } = string.Empty;
 
 	/// <summary>
 	/// Gets the latitude.
@@ -114,6 +124,7 @@ public sealed class Store : LightweightAggregateRoot<StoreId>
 		ChainId = new ChainId(details.ChainId);
 		Name = details.Name;
 		Address = details.Address;
+		SearchText = StoreSearchText.From($"{details.Name} {details.Address}");
 		Latitude = details.Latitude;
 		Longitude = details.Longitude;
 		Hours = details.Hours;
@@ -121,6 +132,20 @@ public sealed class Store : LightweightAggregateRoot<StoreId>
 		IsVerified = details.IsVerified;
 		Version++;
 		return Result.Success();
+	}
+	#endregion
+
+	#region Public Methods
+	/// <summary>
+	/// Builds the external key of a store on OpenStreetMap.
+	/// </summary>
+	/// <param name="type">The kind of element: node, way or relation, in any case.</param>
+	/// <param name="element">The number of the element.</param>
+	/// <returns>The key.</returns>
+	public static string MapKey(string type, string element)
+	{
+		ArgumentNullException.ThrowIfNull(type);
+		return $"{MapKeyPrefix}{type.ToLowerInvariant()}/{element}";
 	}
 	#endregion
 }
