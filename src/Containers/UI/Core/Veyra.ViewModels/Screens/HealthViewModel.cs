@@ -182,6 +182,20 @@ public sealed class HealthViewModel(ScreenServices services, IDeviceSynchronizer
 	}
 
 	/// <summary>
+	/// Saves the health profile and, when one was typed, today's weight.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when the outcome is shown.</returns>
+	public async Task SaveBodyAsync(CancellationToken cancellationToken)
+	{
+		if (await SaveProfileAsync(cancellationToken).ConfigureAwait(false)
+			&& (NewWeightKg is null || await LogWeightAsync(cancellationToken).ConfigureAwait(false)))
+		{
+			Say("Profile.Saved", isProblem: false);
+		}
+	}
+
+	/// <summary>
 	/// Records today's weight.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>

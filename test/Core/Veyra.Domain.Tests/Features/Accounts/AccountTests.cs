@@ -5,7 +5,7 @@ using Veyra.Domain.Features.Accounts;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Verifies the device limit and the memory of spent refresh tokens.
+/// Purpose     : Verifies the name, the device limit and the memory of spent refresh tokens.
 /// </summary>
 public sealed class AccountTests
 {
@@ -14,6 +14,40 @@ public sealed class AccountTests
 	/// The moment of the first sign-in.
 	/// </summary>
 	private static readonly DateTimeOffset Start = new(2027, 1, 4, 8, 0, 0, TimeSpan.Zero);
+	#endregion
+
+	#region Name Tests
+	/// <summary>
+	/// Verifies that a name is kept without the spaces around it and that an empty one removes it.
+	/// </summary>
+	[Fact]
+	public void ChangeName_TypedThenEmptied_IsKeptThenRemoved()
+	{
+		var account = Account.Create("issuer", "subject", Start);
+
+		Assert.True(account.ChangeName("  Zoë O'Neil ").IsSuccess);
+		Assert.Equal("Zoë O'Neil", account.Name);
+		Assert.True(account.ChangeName("   ").IsSuccess);
+		Assert.Null(account.Name);
+	}
+
+	/// <summary>
+	/// Verifies that a name that is too long or spans lines is refused and changes nothing.
+	/// </summary>
+	/// <param name="name">The refused name.</param>
+	[Theory]
+	[InlineData("1234567890123456789012345678901234567890123456789012345678901")]
+	[InlineData("two\nlines")]
+	public void ChangeName_Unusable_IsRefused(string name)
+	{
+		var account = Account.Create("issuer", "subject", Start);
+		_ = account.ChangeName("Kim");
+
+		var result = account.ChangeName(name);
+
+		Assert.Equal(AccountErrors.NameInvalid, result.Error);
+		Assert.Equal("Kim", account.Name);
+	}
 	#endregion
 
 	#region Device Limit Tests

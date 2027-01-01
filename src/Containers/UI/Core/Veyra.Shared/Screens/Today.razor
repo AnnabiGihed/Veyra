@@ -3,7 +3,7 @@
 
 <AlarmNotices Report="Model.Alarms" Only="Problems" />
 
-<ScreenFrame Model="Model" Title="@T("Nav.Today")" Subtitle="@(Model.Day is { } shown ? Day(shown.Date) : null)" EmptyText="@T("Today.Empty")">
+<ScreenFrame Model="Model" Title="@(Model.PersonName is { } name ? F("Today.Hello", name) : T("Nav.Today"))" Subtitle="@(Model.Day is { } shown ? Day(shown.Date) : null)" EmptyText="@T("Today.Empty")">
 	<Empty>
 		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="@(Model.HasNoFeatures ? "setup" : "settings")">@T("Today.ChooseFeatures")</a>
 	</Empty>

@@ -60,7 +60,7 @@ public sealed class NavigationTests : AppContext
 
 		await layout.InvokeAsync(() => layout.Find("button.vy-menu").ClickAsync(new MouseEventArgs()));
 		Assert.True(IsOpen(layout));
-		Assert.Equal(12, layout.FindAll("nav.vy-side a").Count);
+		Assert.Equal(13, layout.FindAll("nav.vy-side a").Count);
 		Assert.Equal("true", layout.Find("button.vy-menu").GetAttribute("aria-expanded"));
 		Assert.True(layout.Find("div.vy-page").HasAttribute("inert"));
 

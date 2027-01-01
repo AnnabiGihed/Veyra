@@ -26,7 +26,7 @@ public sealed class AccountDataSource(VeyraDbContext dbContext) : IAccountDataSo
 	{
 		var account = await dbContext.Set<Account>().AsNoTracking()
 			.Where(account => account.Id == accountId)
-			.Select(account => new { account.Issuer, account.Subject, account.Language, account.TimeZoneId, account.CreatedAtUtc })
+			.Select(account => new { account.Issuer, account.Subject, account.Name, account.Language, account.TimeZoneId, account.CreatedAtUtc })
 			.SingleAsync(cancellationToken)
 			.ConfigureAwait(false);
 		var devices = await dbContext.Set<Account>().AsNoTracking()

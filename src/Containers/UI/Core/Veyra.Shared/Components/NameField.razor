@@ -1,0 +1,3 @@
+@inherits FormPanels<ProfileViewModel>
+
+<label class="vy-field">@T("Profile.Name")<input type="text" class="vy-name" autocomplete="name" maxlength="@ProfileViewModel.MaximumNameLength" @bind="Model.Name" /><small>@T("Profile.NameNote")</small></label>

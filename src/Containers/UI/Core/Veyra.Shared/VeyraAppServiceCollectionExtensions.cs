@@ -122,6 +122,7 @@ public static class VeyraAppServiceCollectionExtensions
 		services.AddTransient<GuidanceViewModel>();
 		services.AddTransient<ActivityViewModel>();
 		services.AddTransient<SupplementsViewModel>();
+		services.AddTransient<ProfileViewModel>();
 		services.AddTransient<SettingsViewModel>();
 		services.AddTransient<StatusViewModel>();
 	}

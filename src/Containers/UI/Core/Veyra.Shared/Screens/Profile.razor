@@ -1,0 +1,11 @@
+@page "/profile"
+@inherits ScreenBase<ProfileViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Nav.Profile")" Subtitle="@T("Profile.Intro")">
+	<Panel Title="@T("Profile.You")" Icon="badge">
+		<NameField Model="Model" Cancel="Cancel" />
+		<RadzenButton class="vy-save-name vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveAsync(Cancel)" />
+	</Panel>
+	<ProfileBody />
+	<a class="vy-link" href="settings"><span>@T("Profile.LanguageAndZone")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
+</ScreenFrame>

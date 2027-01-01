@@ -956,4 +956,16 @@
   <data name="ReminderNote.WeighIn" xml:space="preserve"><value>Op maandag om 08:00, om één keer per week je gewicht te noteren.</value></data>
   <data name="ReminderNote.CheckIn" xml:space="preserve"><value>Als het tijd is om met je arts over een controle te praten, of als er gegevens ontbreken in Veyra.</value></data>
   <data name="Shopping.LocationSettings" xml:space="preserve"><value>Instellingen van je telefoon openen</value></data>
+  <data name="Nav.Profile" xml:space="preserve"><value>Profiel</value></data>
+  <data name="Profile.Intro" xml:space="preserve"><value>Je naam en basisgegevens</value></data>
+  <data name="Profile.You" xml:space="preserve"><value>Over jou</value></data>
+  <data name="Profile.Name" xml:space="preserve"><value>Je naam</value></data>
+  <data name="Profile.NameNote" xml:space="preserve"><value>Veyra begroet je ermee. Je mag het leeg laten. Andere gebruikers zien het niet.</value></data>
+  <data name="Profile.Body" xml:space="preserve"><value>Basisgegevens</value></data>
+  <data name="Profile.BodyNote" xml:space="preserve"><value>Veyra gebruikt dit voor je dagdoel, je porties en je slaapadvies.</value></data>
+  <data name="Profile.BodyOff" xml:space="preserve"><value>Geboortedatum, lengte en gewicht horen bij het gezondheidsprofiel, dat uitstaat. Zet het aan in de instellingen om ze in te vullen.</value></data>
+  <data name="Profile.LanguageAndZone" xml:space="preserve"><value>Taal en tijdzone</value></data>
+  <data name="Profile.Saved" xml:space="preserve"><value>Je profiel is opgeslagen.</value></data>
+  <data name="Today.Hello" xml:space="preserve"><value>Hallo, {0}</value></data>
+  <data name="Error.Account.Name.Invalid" xml:space="preserve"><value>De naam is te lang. Gebruik hoogstens 60 tekens op één regel.</value></data>
 </root>

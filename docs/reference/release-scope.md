@@ -17,8 +17,9 @@ an EU OVH VPS for hosting.
   consent by purpose, localized privacy information, export, in-app account
   deletion and a web deletion request.
 - **Guided setup.** The first start asks for the features and then for the
-  values that those features need. The user can skip each step. Today and a
-  weekly reminder name what is still missing.
+  values that those features need. It also asks for a name. The
+  user can skip each step. Today and a weekly reminder name what is still
+  missing.
 - **Feature controls.** All user-facing features are opt-in. Users can skip,
   enable and disable them independently. Stop the disabled feature's work and
   reminders, remove it from Today, and retain history until separately deleted.
@@ -29,6 +30,9 @@ an EU OVH VPS for hosting.
 
 ## Profile, goals and professional guidance
 
+- **Profile.** A profile screen shows the name and the basic body data. The name
+  is optional. The app greets the person with it. The app never takes it from
+  Google. Body data stays behind the health profile feature.
 - **AC-03 to AC-05.** Record the inputs needed for approved formulas, optional
   waist measurement, dated weight history, weigh-in reminders, BMI, trend and
   progress against optional target weight and date. Support lose, maintain and

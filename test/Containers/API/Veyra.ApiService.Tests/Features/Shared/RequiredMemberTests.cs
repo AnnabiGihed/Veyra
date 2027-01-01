@@ -21,6 +21,7 @@ public sealed class RequiredMemberTests(PostgresServer server)
 	/// <param name="path">The route.</param>
 	/// <returns>A task that completes with the check.</returns>
 	[Theory]
+	[InlineData("PUT", "account/name")]
 	[InlineData("PUT", "account/preferences")]
 	[InlineData("POST", "activity/sessions")]
 	[InlineData("PUT", "activity/steps/2027-01-01")]

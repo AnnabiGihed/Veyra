@@ -1,0 +1,33 @@
+@inherits ScreenBase<HealthViewModel>
+
+<Panel Title="@T("Profile.Body")" Icon="accessibility_new" Tone="Tone.Health" Class="vy-profile-body">
+	@if (Model.State == ScreenState.FeatureOff)
+	{
+		<p class="vy-note">@T("Profile.BodyOff")</p>
+		<a class="vy-link" href="settings"><span>@T("Nav.Settings")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
+	}
+	else if (Model.State == ScreenState.Loading)
+	{
+		<p role="status">@T("Common.Loading")</p>
+	}
+	else if (Model.State == ScreenState.Failed)
+	{
+		<p role="alert">@Model.Message</p>
+		<RadzenButton class="vy-wide" Text="@T("Common.Retry")" Icon="refresh" Click="() => Model.LoadAsync(Cancel)" />
+	}
+	else
+	{
+		<p class="vy-note">@T("Profile.BodyNote")</p>
+		<BodyFields Model="Model" Cancel="Cancel" />
+		@if (Model.Weights.Count > 0)
+		{
+			<p class="vy-last-weight"><strong>@F("Health.LastWeight", Amount(Model.Weights[0].WeightKg), Day(Model.Weights[0].Date))</strong></p>
+		}
+		<NumberField Label="@T("Health.WeightKg")" @bind-Value="Model.NewWeightKg" class="vy-new-weight" />
+		@if (Model.Message is not null)
+		{
+			<p role="@(Model.IsProblem ? "alert" : "status")" class="vy-body-message">@Model.Message</p>
+		}
+		<RadzenButton class="vy-save-body vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveBodyAsync(Cancel)" />
+	}
+</Panel>

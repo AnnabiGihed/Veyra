@@ -32,6 +32,7 @@ public sealed partial class MainLayout : IDisposable
 		new("health", "Nav.Health", "favorite", IsInBar: false, IsInDemo: false),
 		new("activity", "Nav.Activity", "directions_walk", IsInBar: false, IsInDemo: false),
 		new("supplements", "Nav.Supplements", "medication", IsInBar: false, IsInDemo: false),
+		new("profile", "Nav.Profile", "person", IsInBar: false, IsInDemo: false),
 		new("settings", "Nav.Settings", "settings", IsInBar: false, IsInDemo: false),
 	];
 	#endregion

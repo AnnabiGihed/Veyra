@@ -67,6 +67,13 @@ public static class Endpoints
 	public static ApiRequest<NoContent> DeleteAccount() => new(HttpMethod.Delete, "account");
 
 	/// <summary>
+	/// Changes or removes the name of the person.
+	/// </summary>
+	/// <param name="body">The new name.</param>
+	/// <returns>The call.</returns>
+	public static ApiRequest<AccountProfile> ChangeName(ChangeNameRequest body) => new(HttpMethod.Put, "account/name", body);
+
+	/// <summary>
 	/// Changes the language and home time zone.
 	/// </summary>
 	/// <param name="body">The new language and time zone.</param>

@@ -4,6 +4,11 @@
 
 ### Added
 
+- Add your name and change your birth date, height and weight on the new
+  Profile screen in the side menu. The guided setup asks for your name too, and
+  Today greets you with it.
+- Set or remove the name of the person at `PUT /api/v1/account/name`. The
+  account and its export contain the name.
 - Ask how much sleep you need at `/api/v1/sleep/recommendation`. The answer
   uses your age and, when you logged enough nights, how you sleep before work
   days and free days. The app shows the reasons and the sources.
