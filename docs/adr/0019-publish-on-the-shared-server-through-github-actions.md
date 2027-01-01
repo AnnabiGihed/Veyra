@@ -1,0 +1,84 @@
+# ADR-0019: Publish on the shared server through GitHub Actions
+
+- Status: Proposed
+- Date: 2026-12-29
+- Deciders: @AnnabiGihed
+- Supersedes: ADR-0010 (in part: its own reverse proxy and server)
+
+## Context
+
+ADR-0010 places Veyra on an OVH virtual private server (VPS) in the EU with
+its own reverse proxy. The owner already runs such a server for other
+applications and asked to publish the API and the Android package (APK) the
+way the Parking Tracker project does.
+
+These forces shape the decision:
+
+- The server has 4 GB of memory. The other applications already plan to use
+  about all of it.
+- Veyra stores health data. A neighbour on the same server must not reach it.
+- ADR-0010 requires encrypted backups outside the server. Parking Tracker
+  keeps its backups with the same provider only.
+- The repository is public, so a published GitHub release is public too.
+  ADR-0012 requires device, health, privacy and recovery evidence first.
+
+## Decision
+
+We publish from GitHub Actions to the shared OVH server.
+
+- **Images.** We build the API, jobs, web and migrator images and test them
+  together. We then build them again from the same commit and build cache, and
+  push them to private packages in GitHub Container Registry.
+  A pushed tag never changes. The server runs images by digest.
+- **Deployment.** We deploy over SSH to a forced command that accepts only
+  `deploy`, `rollback` and `status`. It dumps the database, migrates once as
+  the owner role, starts the release, and checks the API, the admin site and
+  the worker heartbeat. It restores the previous release when a check fails.
+- **Isolation.** The shared Caddy proxy is the only public entry. The database
+  sits on an internal network. The web host has no database access. The worker
+  reaches the internet through its own filtered bridge. Each host has its own
+  database role, and the worker cannot read health data.
+- **Recovery.** We encrypt database dumps with `age` and copy them off the
+  server twice a day. We copy the record of deletions, withdrawals and
+  opt-outs every five minutes.
+- **APK.** We sign the APK with a key that belongs to Veyra only. We release
+  it only after the server runs the same commit, with a higher version and an
+  unchanged certificate.
+- **Release channel.** The variable `VEYRA_RELEASE_CHANNEL` starts as
+  `private-test`, which creates a draft release that only maintainers see.
+  With `public`, releases are published, and only while the off-server copies
+  and the restore drill are recent.
+- **Memory.** We refuse a first deployment when the server has less than
+  1,200 MB of memory available.
+
+The off-server backup and restore drill of ADR-0010 stay in force. The worker
+creates its own Hangfire tables, in a schema that it owns.
+
+## Consequences
+
+### Positive
+
+- The owner operates one known deployment model for both applications.
+- A failed release returns to the previous one without a person.
+- Recovery does not depend on the server or its provider.
+
+### Negative
+
+- The applications share one server, one proxy and one failure domain.
+- The server probably needs an upgrade to 8 GB before the first deployment.
+- Outbound traffic of the API crosses the shared proxy network unfiltered.
+- Losing the server can lose up to five minutes of deletion records.
+- Migrations must keep the previous release working, so some changes take two
+  releases.
+- A second storage provider and its keys need care.
+- The pushed images are not the exact files that were tested. When the build
+  cache is gone, they are rebuilt from the same pinned inputs.
+
+## Alternatives considered
+
+- **A dedicated server.** Rejected for now. It isolates health data better but
+  adds a second server to run. It stays the way out if sharing fails.
+- **Backups with the server provider only.** Rejected. ADR-0010 and the
+  deletion record require a copy elsewhere.
+- **Published releases from the first merge.** Rejected. Anyone could install
+  an app that has not passed its health and privacy checks.
