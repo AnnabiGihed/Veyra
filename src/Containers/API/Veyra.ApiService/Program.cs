@@ -1,6 +1,6 @@
 namespace Veyra.ApiService;
 
-using Scalar.AspNetCore;
+using Veyra.ApiService.Features.Hosting;
 using Veyra.ServiceDefaults;
 
 /// <summary>
@@ -18,18 +18,11 @@ internal static class Program
 	public static void Main(string[] args)
 	{
 		var builder = WebApplication.CreateBuilder(args);
-		builder.AddServiceDefaults();
-		builder.Services.AddOpenApi();
+		builder.Configuration.AddVeyraSecretFiles();
+		builder.AddVeyraApi();
 
 		var app = builder.Build();
-		app.MapHealthChecks(ServiceDefaultsExtensions.HealthPath);
-		app.MapOpenApi();
-
-		if (app.Environment.IsDevelopment())
-		{
-			app.MapScalarApiReference();
-		}
-
+		app.UseVeyraApi();
 		app.Run();
 	}
 	#endregion
