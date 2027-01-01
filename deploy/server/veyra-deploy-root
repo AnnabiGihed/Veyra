@@ -1,0 +1,711 @@
+#!/usr/bin/env bash
+# Root helper of veyra-deploy (ADR-0019): deploys, rolls back and reports a Veyra release.
+#
+# Usage (through veyra-deploy and its sudoers line only):
+#   veyra-deploy-root deploy sha-<12 hex> [force] [drill]
+#   veyra-deploy-root rollback [force]  refused without `force` when the grants in force, those of the newest migrated
+#                                       release, took away rights that the older release had, or when that cannot be told
+#   veyra-deploy-root start             starts the hosts of the current release, with the same checks and lock; for root
+#                                       on the server only, the forced SSH command does not accept it
+#   veyra-deploy-root status
+#   veyra-deploy-root public-ready      exit 0 when the off-server copies allow a public release, 5 when they do not
+#
+# A deployment, under a lock so that two never overlap:
+#   1. refuses between 02:00 and 05:30 Brussels time unless `force` (the jobs of Veyra and of the server run then);
+#      refuses when the egress firewall is not in place, when a secret that the owner fills is still empty, and, for the
+#      first release, when less than 1200 MB of memory or 5 GB of disk is available;
+#   2. pulls the migrator image by tag with the read-only GHCR token and records its digest;
+#   3. copies /deploy out of the migrator image into a staging folder, refuses anything but regular files (a symlink
+#      could make root write elsewhere), pulls the other images and records their digests, writes the .env, and refuses
+#      the release when veyra_compose_check.py finds anything outside its allow-list, before and after Compose renders
+#      the file; only then the folder becomes releases/<sha>;
+#   4. starts PostgreSQL, applies sql/roles.sql, dumps the database (veyra-backup pre-deploy, keeps 5), runs the
+#      migrator once and applies the sql/grants.sql of the newest migrated release (the `migrated` link, ordered by
+#      sql/../release-order), so that an older release never takes away rights on newer tables; a failure here leaves the
+#      running release untouched. A fall-back and a rollback apply the same grants;
+#   5. starts the new release and waits, 90 seconds for each check, until the API and the back office run the pulled
+#      image and answer /health/ready through the shared Caddy and the worker sends a Hangfire heartbeat; `drill` polls
+#      a path that is never healthy, to prove the rollback;
+#   6. on success moves the `current` and `previous` links, appends to releases.log and removes what is no longer
+#      needed; otherwise starts the fallback release again and makes it `current`.
+# Deploying the running release again is refused, except as a drill, and once for a release that was installed while the
+# server waited, so that the deployment job of that release can pass after the restore. While a restore is unfinished (veyra-restore left
+# restore-in-progress), deploy, rollback and drill are refused and `status` says so. On a server that waits for a restore
+# (waiting-for-restore) a deployment installs the release and migrates the empty database, starts no host and ends with
+# exit code 4; rollback and drill are refused.
+# Exit codes: 0 done, 1 failed, 2 refused, 3 rolled back to the fallback release after the health gate (the only result
+# a drill accepts), 4 installed but waiting for a restore, 5 not public-ready.
+#
+# provision.sh installs this file to /usr/local/sbin; a deployment never replaces it.
+set -euo pipefail
+# A failure inside $(...) ends it. Errexit is still off in a condition, so a failure that matters is handled by hand.
+shopt -s inherit_errexit
+
+readonly APP_DIR=/opt/apps/veyra
+readonly RELEASES_DIR=$APP_DIR/releases
+readonly SECRETS_DIR=$APP_DIR/secrets
+readonly RELEASES_LOG=$APP_DIR/releases.log
+readonly DOCKER_CONFIG_DIR=$APP_DIR/.docker
+readonly LOCK_FILE=/run/lock/veyra-deploy.lock
+# The sweep of veyra-backup holds the lock for a moment every 5 minutes.
+readonly LOCK_WAIT_SECONDS=30
+# Written and removed by veyra-restore; veyra-backup reads the same path.
+readonly RESTORE_MARKER=$APP_DIR/restore-in-progress
+# Written by provision.sh --for-restore on a new server, removed by veyra-restore.
+readonly WAITING_MARKER=$APP_DIR/waiting-for-restore
+readonly EXIT_WAITING=4
+# Names the release that was installed while the server waited and has not yet been deployed with its hosts.
+readonly INSTALLED_MARKER=$APP_DIR/installed-while-waiting
+readonly COMPOSE_CHECK=/usr/local/sbin/veyra_compose_check.py
+readonly EGRESS_FIREWALL=/usr/local/sbin/veyra-egress-firewall
+# Written by veyra-restore when the data is back but its hosts did not pass; any later healthy start removes it.
+readonly UNHEALTHY_MARKER=$APP_DIR/restored-unhealthy
+readonly BACKUP=/usr/local/sbin/veyra-backup
+readonly MEMINFO=/proc/meminfo
+readonly REGISTRY=ghcr.io/annabigihed
+readonly PROJECT=veyra
+readonly DATABASE=veyra
+readonly API_HEALTH_URL=https://api.veyra.pivotsoftwares.com/health/ready
+readonly WEB_HEALTH_URL=https://admin.veyra.pivotsoftwares.com/health/ready
+# Answered with 404 by the shared Caddy, so it is never healthy.
+readonly DRILL_URL=https://api.veyra.pivotsoftwares.com/health/drill-is-never-healthy
+readonly GATE_TIMEOUT_SECONDS=90
+readonly KNOWN_IMAGES="API JOBS WEB MIGRATOR"
+# The secrets that only the owner can provide; without them a release starts and then fails at every sign-in.
+readonly OWNER_SECRETS="google_client_id google_web_client_id google_web_client_secret"
+readonly MIN_AVAILABLE_KB=$((1200 * 1024))
+readonly MIN_FREE_DISK_KB=$((5 * 1024 * 1024))
+readonly KEEP_RELEASE_DIRS=5
+readonly EXIT_ROLLED_BACK=3
+
+log() { echo "veyra-deploy: $*" >&2; }
+fail() { log "$*"; exit 1; }
+refuse() { log "refused: $*"; exit 2; }
+rolled_back() { log "$*"; exit "$EXIT_ROLLED_BACK"; }
+
+# Validates the arguments again, independently of veyra-deploy; returns 1 for anything veyra-deploy would refuse.
+valid_arguments() {
+	local joined="$*"
+	[[ $joined =~ ^[a-z0-9\ -]{1,40}$ ]] || return 1
+	case "${1:-}" in
+		deploy)
+			(($# >= 2 && $# <= 4)) || return 1
+			[[ $2 =~ ^sha-[0-9a-f]{12}$ ]] || return 1
+			local seen=" " option
+			for option in "${@:3}"; do
+				[[ $option == force || $option == drill ]] || return 1
+				[[ $seen != *" $option "* ]] || return 1
+				seen+="$option "
+			done
+			;;
+		rollback) (($# == 1)) || [[ $# -eq 2 && $2 == force ]] || return 1 ;;
+		start | status | public-ready) (($# == 1)) || return 1 ;;
+		*) return 1 ;;
+	esac
+}
+
+# True when a time given as HHMM falls in 02:00 to 05:29, when the clean-up, the daily import and the nightly work of
+# the server run.
+in_job_window() {
+	local hhmm=$((10#$1))
+	((hhmm >= 200 && hhmm < 530))
+}
+
+brussels_hhmm() { TZ=Europe/Brussels date +%H%M; }
+
+egress_firewall_in_place() {
+	[[ -x $EGRESS_FIREWALL ]] && "$EGRESS_FIREWALL" check >/dev/null
+}
+
+# Refuses while a secret that the owner fills is missing or empty, naming it.
+require_owner_secrets() {
+	local name
+	for name in $OWNER_SECRETS; do
+		[[ -s $SECRETS_DIR/app/$name ]] || refuse "$SECRETS_DIR/app/$name is empty; write the value into it (docs/how-to/deploy-and-recover.md)"
+	done
+}
+
+available_memory_kb() { awk '$1 == "MemAvailable:" { print $2 }' "$MEMINFO"; }
+
+free_disk_kb() { df -Pk "$APP_DIR" | awk 'NR == 2 { print $4 }'; }
+
+# The other applications share the server, so a first release is refused when it would not fit.
+require_room() {
+	local memory disk
+	memory=$(available_memory_kb)
+	disk=$(free_disk_kb)
+	[[ $memory =~ ^[0-9]+$ && $disk =~ ^[0-9]+$ ]] || refuse "the available memory or disk cannot be read"
+	((memory >= MIN_AVAILABLE_KB)) || refuse "only $((memory / 1024)) MB of memory is available; the first release needs $((MIN_AVAILABLE_KB / 1024)) MB"
+	((disk >= MIN_FREE_DISK_KB)) || refuse "only $((disk / 1024)) MB of disk is free; the first release needs $((MIN_FREE_DISK_KB / 1024)) MB"
+}
+
+compose() {
+	local release_dir=$1
+	shift
+	docker compose -p "$PROJECT" --project-directory "$release_dir" -f "$release_dir/compose.yaml" \
+		--env-file "$release_dir/.env" "$@"
+}
+
+release_of_link() {
+	local link=$APP_DIR/$1
+	if [[ -L $link ]]; then
+		basename "$(readlink -f "$link")"
+	fi
+}
+
+# Prints the image variables (API_IMAGE, ...) that a compose.yaml uses in an `image:` line, limited to KNOWN_IMAGES.
+release_image_variables() {
+	local compose_file=$1 name
+	for name in $KNOWN_IMAGES; do
+		if grep -Eq "^[[:space:]]*image:[[:space:]]*\"?\\$\{${name}_IMAGE[:}]" "$compose_file"; then
+			echo "${name}_IMAGE"
+		fi
+	done
+}
+
+image_of() {
+	local release_dir=$1 variable=$2
+	grep -E "^${variable}=" "$release_dir/.env" | cut -d= -f2-
+}
+
+# Prints the long-running services of a release, one per line: every service but PostgreSQL (the migrator sits behind
+# its profile and is not listed). Fails when Compose cannot list them.
+app_services() {
+	local all
+	all=$(compose "$1" config --services) || return 1
+	grep -vx postgres <<<"$all"
+}
+
+# Fills the caller's array `services`. An empty list must never reach Compose, which would take it for every service.
+read_services() {
+	local list
+	list=$(app_services "$1") || return 1
+	mapfile -t services <<<"$list"
+}
+
+# The number that orders releases: the run of the workflow that built the migrator image (/deploy/release-order).
+order_of() {
+	local file=$RELEASES_DIR/$1/release-order value=0
+	if [[ -f $file ]]; then
+		value=$(head -n 1 "$file") || return 1
+	fi
+	[[ $value =~ ^[0-9]{1,12}$ ]] || value=0
+	echo $((10#$value))
+}
+
+# Records the release as migrated, unless a newer one already was: the schema is then that of the newer one.
+record_migrated() {
+	local sha=$1 migrated newest=$1 old new
+	migrated=$(release_of_link migrated)
+	if [[ -n $migrated && -f $RELEASES_DIR/$migrated/sql/grants.sql ]]; then
+		old=$(order_of "$migrated") || return 1
+		new=$(order_of "$sha") || return 1
+		((old <= new)) || newest=$migrated
+	fi
+	ln -sfn "$RELEASES_DIR/$newest" "$APP_DIR/migrated"
+}
+
+# Applies the grants of the newest migrated release through the postgres container of a release. An older grants.sql
+# would take every right away from the tables that it does not know.
+apply_migrated_grants() {
+	local release_dir=$1 migrated
+	migrated=$(release_of_link migrated)
+	[[ -n $migrated ]] || return 0
+	compose "$release_dir" exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d "$DATABASE" -f - \
+		<"$RELEASES_DIR/$migrated/sql/grants.sql" >/dev/null
+}
+
+contains() {
+	local word=$1 item
+	shift
+	for item in "$@"; do [[ $item == "$word" ]] && return 0; done
+	return 1
+}
+
+# Prints the query that counts the fresh heartbeats of the release's Hangfire server; refuses anything but a release
+# name, so nothing else can reach the SQL.
+jobs_heartbeat_query() {
+	[[ ${1:-} =~ ^sha-[0-9a-f]{12}$ ]] || return 1
+	printf "SELECT count(*) FROM hangfire.server WHERE id LIKE 'jobs-%s:%%' AND lastheartbeat > now() - interval '2 minutes'" "$1"
+}
+
+pull_digest() {
+	local image=$1
+	# Called in a condition, where errexit is off: an older local image must not stand in for a failed pull.
+	docker --config "$DOCKER_CONFIG_DIR" pull --quiet "$image" >/dev/null || return 1
+	docker image inspect --format '{{index .RepoDigests 0}}' "$image"
+}
+
+login_registry() {
+	[[ -s $SECRETS_DIR/ghcr_token ]] || fail "$SECRETS_DIR/ghcr_token is missing; run provision.sh"
+	docker --config "$DOCKER_CONFIG_DIR" login ghcr.io --username veyra --password-stdin \
+		<"$SECRETS_DIR/ghcr_token" >/dev/null
+}
+
+# Builds releases/<sha> from the migrator image's /deploy in a staging folder and moves it into place only once every
+# check passed, so a failed or refused release never touches the folder of a running one.
+prepare_release() {
+	local sha=$1 release_dir=$2 migrator_image=$3
+	local staging=$RELEASES_DIR/.staging-$sha
+	rm -rf "$staging"
+	install -d -m 700 "$staging"
+	local container
+	container=$(docker create "$migrator_image")
+	docker cp "$container:/deploy/." "$staging/" >/dev/null
+	docker rm "$container" >/dev/null
+	local irregular
+	irregular=$(find "$staging" ! -type f ! -type d -print -quit) || fail "the /deploy folder of $sha cannot be read"
+	if [[ -n $irregular ]]; then
+		rm -rf "$staging"
+		refuse "the /deploy folder of $sha holds something other than regular files and folders"
+	fi
+	local required
+	for required in compose.yaml sql/roles.sql sql/grants.sql release-order; do
+		if [[ ! -f $staging/$required ]]; then
+			rm -rf "$staging"
+			fail "the migrator image of $sha has no /deploy/$required"
+		fi
+	done
+	local -a variables=()
+	mapfile -t variables < <(release_image_variables "$staging/compose.yaml")
+	local name
+	for name in $KNOWN_IMAGES; do
+		if ! contains "${name}_IMAGE" "${variables[@]}"; then
+			rm -rf "$staging"
+			refuse "the compose.yaml of $sha names no ${name}_IMAGE"
+		fi
+	done
+	rm -f "$staging/.env"
+	(umask 077 && printf 'MIGRATOR_IMAGE=%s\n' "$migrator_image" >"$staging/.env")
+	local variable image
+	for variable in "${variables[@]}"; do
+		[[ $variable == MIGRATOR_IMAGE ]] && continue
+		name=${variable%_IMAGE}
+		image=$(pull_digest "$REGISTRY/veyra-${name,,}:$sha") || {
+			rm -rf "$staging"
+			fail "could not pull veyra-${name,,}:$sha"
+		}
+		(umask 077 && printf '%s=%s\n' "$variable" "$image" >>"$staging/.env")
+	done
+	(umask 077 && printf 'VEYRA_SECRETS=%s\nRELEASE=%s\n' "$SECRETS_DIR" "$sha" >>"$staging/.env")
+	if ! python3 "$COMPOSE_CHECK" --raw <"$staging/compose.yaml" ||
+		! compose "$staging" --profile migrate config --format json --no-env-resolution | python3 "$COMPOSE_CHECK"; then
+		rm -rf "$staging"
+		refuse "the compose.yaml of $sha asks for more than the shared server allows"
+	fi
+	rm -rf "$release_dir"
+	mv "$staging" "$release_dir"
+}
+
+# The hosts passed their checks, so a restore before this is no longer a restore whose hosts did not pass.
+hosts_passed() {
+	rm -f "$UNHEALTHY_MARKER" || log "$UNHEALTHY_MARKER could not be removed"
+}
+
+# Starts the fallback release's services after a failed start or gate, and exits 3, or 1 when even that fails.
+fall_back() {
+	local sha=$1 release_dir=$2 fallback=$3 drill=$4 reason=$5
+	if [[ -z $fallback ]]; then
+		local -a services=()
+		if read_services "$release_dir"; then
+			compose "$release_dir" stop "${services[@]}" || true
+		else
+			log "the services of $sha cannot be listed; stop them by hand"
+		fi
+		record failed "$sha"
+		fail "$sha $reason and there is no earlier release; its services are stopped"
+	fi
+	apply_migrated_grants "$RELEASES_DIR/$fallback" || log "the grants of the newest migrated release could not be applied"
+	local -a services=()
+	if ! read_services "$RELEASES_DIR/$fallback" ||
+		! compose "$RELEASES_DIR/$fallback" up -d --no-deps --remove-orphans "${services[@]}"; then
+		record failed "$sha; the fallback $fallback did not start either"
+		fail "$sha $reason, and $fallback did not start either; run 'status' and see the runbook"
+	fi
+	ln -sfn "$RELEASES_DIR/$fallback" "$APP_DIR/current"
+	# After a drill the drilled release is good, so `rollback` may return to it; a release that really failed is never
+	# linked as `previous`.
+	if $drill; then
+		ln -sfn "$release_dir" "$APP_DIR/previous"
+	fi
+	local unhealthy
+	if unhealthy=$(failed_checks "$RELEASES_DIR/$fallback" "$fallback" false); then
+		hosts_passed
+		record rolled-back "$sha -> $fallback"
+		rolled_back "$sha $reason; $fallback runs again (the schema stays migrated)"
+	fi
+	record failed "$sha; the fallback $fallback is unhealthy"
+	fail "$sha $reason, and the fallback $fallback $unhealthy; run 'status' and see the runbook"
+}
+
+# Asks a running container whether it is ready; a deployment asks through the shared Caddy. veyra-restore replaces this.
+probe_ready() {
+	curl -fsS --max-time 5 -o /dev/null "$2"
+}
+
+# Waits until the container of a service runs the expected image and the URL answers 200 through Caddy.
+healthy_within_timeout() {
+	local release_dir=$1 service=$2 expected_image=$3 url=$4
+	local expected_id deadline container running_id
+	# Explicit: in a condition a failure here would leave both ids empty, and they would match.
+	expected_id=$(docker image inspect --format '{{.Id}}' "$expected_image") || return 1
+	[[ -n $expected_id ]] || return 1
+	deadline=$((SECONDS + GATE_TIMEOUT_SECONDS))
+	while ((SECONDS < deadline)); do
+		container=$(compose "$release_dir" ps -q "$service" || true)
+		running_id=""
+		if [[ -n $container ]]; then
+			running_id=$(docker inspect --format '{{.Image}}' "$container" || true)
+		fi
+		if [[ $running_id == "$expected_id" ]] && probe_ready "$container" "$url"; then
+			return 0
+		fi
+		sleep 3
+	done
+	return 1
+}
+
+# Waits until the worker's container runs the expected image and its Hangfire server has sent a heartbeat.
+jobs_alive_within_timeout() {
+	local release_dir=$1 expected_image=$2 sha=$3 expected_id deadline container running_id beats query
+	query=$(jobs_heartbeat_query "$sha") || return 1
+	expected_id=$(docker image inspect --format '{{.Id}}' "$expected_image") || return 1
+	[[ -n $expected_id ]] || return 1
+	deadline=$((SECONDS + GATE_TIMEOUT_SECONDS))
+	while ((SECONDS < deadline)); do
+		container=$(compose "$release_dir" ps -q veyra-jobs || true)
+		running_id=""
+		if [[ -n $container ]]; then
+			running_id=$(docker inspect --format '{{.Image}}' "$container" || true)
+		fi
+		if [[ $running_id == "$expected_id" ]]; then
+			beats=$(compose "$release_dir" exec -T postgres psql -U postgres -d "$DATABASE" -tAc "$query" 2>/dev/null || true)
+			[[ $beats =~ ^[1-9][0-9]*$ ]] && return 0
+		fi
+		sleep 3
+	done
+	return 1
+}
+
+# The gate of a release, the same for a deployment, a fall-back and a rollback: the API, the back office and the worker.
+# Prints what failed and returns 1; prints nothing and returns 0 when all three pass. A drill polls a dead path.
+failed_checks() {
+	local release_dir=$1 sha=$2 drill=$3 url=$API_HEALTH_URL
+	$drill && url=$DRILL_URL
+	if ! healthy_within_timeout "$release_dir" veyra-api "$(image_of "$release_dir" API_IMAGE)" "$url"; then
+		echo "was not healthy within ${GATE_TIMEOUT_SECONDS}s"
+		return 1
+	fi
+	if ! healthy_within_timeout "$release_dir" veyra-web "$(image_of "$release_dir" WEB_IMAGE)" "$WEB_HEALTH_URL"; then
+		echo "has a back office that was not healthy within ${GATE_TIMEOUT_SECONDS}s"
+		return 1
+	fi
+	if ! jobs_alive_within_timeout "$release_dir" "$(image_of "$release_dir" JOBS_IMAGE)" "$sha"; then
+		echo "sent no Hangfire heartbeat within ${GATE_TIMEOUT_SECONDS}s"
+		return 1
+	fi
+}
+
+record() {
+	printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" >>"$RELEASES_LOG"
+}
+
+clean_up() {
+	local keep_current keep_previous
+	keep_current=$(release_of_link current)
+	keep_previous=$(release_of_link previous)
+	local keep_migrated
+	keep_migrated=$(release_of_link migrated)
+	# Every step below may find nothing (a first release has no previous one and nothing to remove), which is normal:
+	# no command's status may leak out as the function's own under set -e and pipefail.
+	local -a in_use=()
+	local dir
+	for dir in "$keep_current" "$keep_previous" "$keep_migrated"; do
+		if [[ -n $dir && -f $RELEASES_DIR/$dir/.env ]]; then
+			mapfile -t -O "${#in_use[@]}" in_use < <(grep -E '^[A-Z]+_IMAGE=' "$RELEASES_DIR/$dir/.env" | cut -d= -f2-)
+		fi
+	done
+	# A plain loop, not a pipe into grep -q: under pipefail an early grep exit could fail the writer with SIGPIPE and
+	# make an image of `previous` look unused.
+	local image kept used
+	while read -r image; do
+		[[ -n $image ]] || continue
+		used=false
+		for kept in "${in_use[@]}"; do
+			[[ $kept == "$image" ]] && used=true
+		done
+		if ! $used; then
+			docker image rm "$image" >/dev/null 2>&1 || true
+		fi
+	done < <(docker image ls --digests --format '{{.Repository}}@{{.Digest}}' "$REGISTRY/veyra-*" || true)
+	local -a stale=()
+	mapfile -t stale < <(find "$RELEASES_DIR" -mindepth 1 -maxdepth 1 -type d -name 'sha-*' -printf '%T@ %f\n' 2>/dev/null |
+		sort -rn | cut -d' ' -f2 | { grep -vxF -e "${keep_current:-none}" -e "${keep_previous:-none}" -e "${keep_migrated:-none}" || true; } |
+		tail -n +$((KEEP_RELEASE_DIRS + 1)))
+	for dir in "${stale[@]}"; do
+		rm -rf "${RELEASES_DIR:?}/$dir"
+	done
+	return 0
+}
+
+# A host started on a restored database without the record would show erased accounts and withdrawn choices again.
+require_finished_restore() {
+	[[ ! -e $RESTORE_MARKER ]] ||
+		refuse "a restore of the database is unfinished; run 'veyra-restore <dump> <record> --commit' until it succeeds"
+}
+
+deploy() {
+	require_finished_restore
+	local sha=$1 force=false drill=false option
+	for option in "${@:2}"; do
+		[[ $option == force ]] && force=true
+		[[ $option == drill ]] && drill=true
+	done
+	local hhmm
+	hhmm=$(brussels_hhmm) || fail "the time cannot be read"
+	local waiting=false
+	[[ ! -e $WAITING_MARKER ]] || waiting=true
+	if $waiting && $drill; then
+		refuse "this server is waiting for a restore, so there is nothing to drill"
+	fi
+	if ! $force && in_job_window "$hhmm"; then
+		refuse "02:00 to 05:30 Brussels time is the job window; add 'force' to deploy anyway"
+	fi
+	egress_firewall_in_place || refuse "the egress firewall is not in place; run 'sudo systemctl start veyra-egress-firewall.service'"
+	require_owner_secrets
+	# The release a failure falls back to: the running one, or, for a drill of the running release, the one before it.
+	local current fallback
+	current=$(release_of_link current)
+	fallback=$current
+	if ! $waiting && [[ -n $current && $current == "$sha" ]]; then
+		local installed=""
+		[[ ! -f $INSTALLED_MARKER ]] || installed=$(head -n 1 "$INSTALLED_MARKER") || fail "$INSTALLED_MARKER cannot be read"
+		$drill || [[ $installed == "$sha" ]] || refuse "$sha is already running; only a drill deploys the running release again"
+		fallback=$(release_of_link previous)
+	fi
+	if $drill && [[ -z $fallback ]]; then
+		refuse "a drill needs an earlier release than $sha to roll back to"
+	fi
+	[[ -n $current ]] || require_room
+
+	login_registry
+	local migrator_image
+	migrator_image=$(pull_digest "$REGISTRY/veyra-migrator:$sha")
+	local release_dir=$RELEASES_DIR/$sha
+	prepare_release "$sha" "$release_dir" "$migrator_image"
+
+	# Until the new services start, a failure leaves the running release as it is.
+	compose "$release_dir" up -d --wait postgres || fail "PostgreSQL did not become healthy for $sha; nothing else changed"
+	compose "$release_dir" exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d postgres -f - \
+		<"$release_dir/sql/roles.sql" >/dev/null || fail "sql/roles.sql of $sha failed; the running release is unchanged"
+	# A waiting server holds an empty database: there is nothing to dump.
+	$waiting || "$BACKUP" pre-deploy "$sha" >/dev/null || fail "the dump before $sha failed; the running release is unchanged"
+	compose "$release_dir" --profile migrate run --rm migrator ||
+		fail "the migration of $sha failed; the running release is unchanged"
+	record_migrated "$sha" || fail "the migrated release could not be recorded"
+	apply_migrated_grants "$release_dir" ||
+		fail "the grants of the newest migrated release failed; the running release is unchanged"
+
+	if $waiting; then
+		ln -sfn "$release_dir" "$APP_DIR/current"
+		if [[ -n $current && $current != "$sha" ]]; then
+			ln -sfn "$RELEASES_DIR/$current" "$APP_DIR/previous"
+		fi
+		echo "$sha" >"$INSTALLED_MARKER"
+		record installed "$sha; waiting for a restore"
+		log "$sha is installed and no host is started: this server is waiting for a restore; run 'veyra-restore'"
+		exit "$EXIT_WAITING"
+	fi
+
+	local -a services=()
+	read_services "$release_dir" || fail "the services of $sha cannot be listed"
+	local service
+	for service in veyra-api veyra-jobs veyra-web; do
+		contains "$service" "${services[@]}" || fail "the compose.yaml of $sha has no $service service"
+	done
+	if ! compose "$release_dir" up -d --no-deps --remove-orphans "${services[@]}"; then
+		fall_back "$sha" "$release_dir" "$fallback" "$drill" "did not start"
+	fi
+	local reason
+	if ! reason=$(failed_checks "$release_dir" "$sha" "$drill"); then
+		fall_back "$sha" "$release_dir" "$fallback" "$drill" "$reason"
+	fi
+	ln -sfn "$release_dir" "$APP_DIR/current"
+	if [[ -n $current && $current != "$sha" ]]; then
+		ln -sfn "$RELEASES_DIR/$current" "$APP_DIR/previous"
+	fi
+	rm -f "$INSTALLED_MARKER"
+	hosts_passed
+	record deployed "$sha $(image_of "$release_dir" API_IMAGE)"
+	clean_up
+	log "$sha is live"
+}
+
+# Prints every right that the grants of one release give and the grants in force do not, by applying both to the live
+# database in one transaction that is rolled back. Fails, with the reason on standard error, when that cannot be done
+# safely or at all, for example when the older file names a table that a later migration dropped or renamed.
+# Usage: lost_rights <release dir for the container> <older grants file> <newer grants file>
+lost_rights() {
+	local release_dir=$1 older=$2 newer=$3 older_body newer_body snapshot statements
+	# Without their own BEGIN and COMMIT, so that nothing is kept; any other transaction word or psql command stops here.
+	older_body=$(sed -E '/^(BEGIN|COMMIT);[[:space:]]*$/d; /^[[:space:]]*--/d' "$older") || return 1
+	newer_body=$(sed -E '/^(BEGIN|COMMIT);[[:space:]]*$/d; /^[[:space:]]*--/d' "$newer") || return 1
+	if grep -qiE '(^|;)[[:space:]]*(begin|commit|rollback|end|abort|savepoint|start)\b|[\\]' <<<"$older_body"$'\n'"$newer_body"; then
+		echo "the grants files hold transaction words or psql commands" >&2
+		return 1
+	fi
+	snapshot="SELECT r.role, p.priv, n.nspname AS nsp, c.relname AS rel, NULL::name AS col
+	FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+	CROSS JOIN (VALUES ('veyra_api'), ('veyra_jobs')) r(role)
+	CROSS JOIN (VALUES ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE')) p(priv)
+	WHERE c.relkind IN ('r', 'p', 'v', 'm') AND n.nspname NOT IN ('pg_catalog', 'information_schema', 'hangfire')
+		AND n.nspname NOT LIKE 'pg\_%' AND has_table_privilege(r.role, c.oid, p.priv)
+	UNION ALL
+	SELECT r.role, p.priv, n.nspname, c.relname, a.attname
+	FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+	CROSS JOIN (VALUES ('veyra_api'), ('veyra_jobs')) r(role)
+	CROSS JOIN (VALUES ('SELECT'), ('UPDATE')) p(priv)
+	WHERE c.relkind IN ('r', 'p') AND a.attnum > 0 AND NOT a.attisdropped
+		AND n.nspname NOT IN ('pg_catalog', 'information_schema', 'hangfire') AND n.nspname NOT LIKE 'pg\_%'
+		AND has_column_privilege(r.role, c.oid, a.attnum, p.priv)"
+	statements=$(printf 'BEGIN;\n%s\nCREATE TEMP TABLE veyra_older ON COMMIT DROP AS %s;\n%s\n%s\nROLLBACK;\n' \
+		"$older_body" "$snapshot" "$newer_body" "WITH lost AS (SELECT * FROM veyra_older EXCEPT ($snapshot))
+	SELECT format('%s %s on %s.%s', role, priv, nsp, rel) || coalesce(' (' || col || ')', '') FROM lost l
+	WHERE col IS NULL OR NOT EXISTS (SELECT 1 FROM lost t WHERE t.col IS NULL AND (t.role, t.priv, t.nsp, t.rel) = (l.role, l.priv, l.nsp, l.rel))
+	ORDER BY 1;") || return 1
+	compose "$release_dir" exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d "$DATABASE" -q -tA -f - <<<"$statements"
+}
+
+# Refuses a rollback to a release that would, or might, run with fewer rights than its own grants gave it.
+check_rollback_rights() {
+	local previous=$1 force=$2 migrated older newer lost
+	migrated=$(release_of_link migrated)
+	[[ -n $migrated ]] || return 0
+	older=$RELEASES_DIR/$previous/sql/grants.sql
+	newer=$RELEASES_DIR/$migrated/sql/grants.sql
+	if cmp -s "$older" "$newer"; then
+		return 0
+	fi
+	if ! lost=$(lost_rights "$RELEASES_DIR/$previous" "$older" "$newer"); then
+		log "the rights of $previous and $migrated cannot be compared, for the reason above"
+		[[ $force == force ]] || refuse "add 'force' to roll back with the grants of $migrated anyway"
+		return 0
+	fi
+	[[ -n $lost ]] || return 0
+	log "the grants of $migrated, which stay in force, do not give these rights that $previous had:"
+	printf '%s\n' "$lost" >&2
+	[[ $force == force ]] || refuse "add 'force' to roll back anyway"
+}
+
+rollback() {
+	local force=${1:-}
+	require_finished_restore
+	[[ ! -e $WAITING_MARKER ]] || refuse "this server is waiting for a restore; run 'veyra-restore'"
+	local current previous
+	current=$(release_of_link current)
+	previous=$(release_of_link previous)
+	[[ -n $previous && -d $RELEASES_DIR/$previous ]] || refuse "there is no previous release"
+	local -a services=()
+	read_services "$RELEASES_DIR/$previous" || fail "the services of $previous cannot be listed; nothing was changed"
+	check_rollback_rights "$previous" "$force"
+	apply_migrated_grants "$RELEASES_DIR/$previous" ||
+		fail "the grants of the newest migrated release could not be applied; nothing was changed"
+	compose "$RELEASES_DIR/$previous" up -d --no-deps --remove-orphans "${services[@]}" || fail "$previous did not start; $current may be stopped"
+	ln -sfn "$RELEASES_DIR/$previous" "$APP_DIR/current"
+	ln -sfn "$RELEASES_DIR/$current" "$APP_DIR/previous"
+	record rollback "$current -> $previous"
+	local reason
+	if ! reason=$(failed_checks "$RELEASES_DIR/$previous" "$previous" false); then
+		fail "$previous runs again but it $reason; run 'status'"
+	fi
+	hosts_passed
+	log "$previous runs again and is healthy; $current is the previous release now"
+}
+
+# Starts the hosts of the current release again, for example after a restore whose `up` failed.
+start() {
+	require_finished_restore
+	[[ ! -e $WAITING_MARKER ]] || refuse "this server is waiting for a restore; run 'veyra-restore'"
+	local current
+	current=$(release_of_link current)
+	[[ -n $current && -d $RELEASES_DIR/$current ]] || refuse "there is no current release"
+	egress_firewall_in_place || refuse "the egress firewall is not in place; run 'sudo systemctl start veyra-egress-firewall.service'"
+	local release_dir=$RELEASES_DIR/$current
+	local -a services=()
+	read_services "$release_dir" || fail "the services of $current cannot be listed; nothing was changed"
+	compose "$release_dir" up -d --wait postgres || fail "PostgreSQL did not become healthy; no host was started"
+	apply_migrated_grants "$release_dir" || fail "the grants of the newest migrated release could not be applied; no host was started"
+	compose "$release_dir" up -d --no-deps --remove-orphans "${services[@]}" || fail "the hosts of $current did not start"
+	local reason
+	if ! reason=$(failed_checks "$release_dir" "$current" false); then
+		fail "$current was started but it $reason; run 'status'"
+	fi
+	hosts_passed
+	record started "$current"
+	log "$current runs and is healthy"
+}
+
+# Takes the deploy lock for the rest of the process.
+take_lock() {
+	exec 9>"$LOCK_FILE"
+	flock -w "$LOCK_WAIT_SECONDS" 9
+}
+
+# Prints the Hangfire servers with their last heartbeat in Brussels time.
+jobs_status() {
+	local out
+	out=$(compose "$1" exec -T postgres psql -U postgres -d "$DATABASE" -tA -F ' ' -c \
+		"SELECT id, to_char(lastheartbeat AT TIME ZONE 'Europe/Brussels', 'YYYY-MM-DD HH24:MI:SS') FROM hangfire.server ORDER BY lastheartbeat DESC" 2>/dev/null) || out=""
+	# The worker writes these ids: every line is prefixed and cleaned, so that none can look like a line of its own.
+	printf '%s\n' "${out:-no Hangfire server}" | LC_ALL=C tr -c 'A-Za-z0-9 ._:\n-' '?' | cut -c1-120 |
+		head -n 5 | sed 's/^/jobs:     /'
+}
+
+health_line() {
+	if curl -fsS --max-time 5 -o /dev/null "$2"; then echo "$1 ready"; else echo "$1 not ready"; fi
+}
+
+status() {
+	local current previous
+	current=$(release_of_link current)
+	previous=$(release_of_link previous)
+	echo "current:  ${current:-none}"
+	echo "previous: ${previous:-none}"
+	if [[ -e $WAITING_MARKER ]]; then
+		echo "restore:  WAITING for a restore; no host is started until 'veyra-restore ... --commit' succeeds"
+	fi
+	if [[ -e $RESTORE_MARKER ]]; then
+		echo "restore:  UNFINISHED; deploy and rollback are refused until 'veyra-restore ... --commit' succeeds"
+	fi
+	if [[ -n $current ]]; then
+		grep -E '^[A-Z]+_IMAGE=' "$RELEASES_DIR/$current/.env" || true
+		compose "$RELEASES_DIR/$current" ps || true
+		jobs_status "$RELEASES_DIR/$current"
+	fi
+	health_line "api:     " "$API_HEALTH_URL"
+	health_line "web:     " "$WEB_HEALTH_URL"
+	if egress_firewall_in_place; then echo "egress:   firewall in place"; else echo "egress:   firewall NOT in place"; fi
+	"$BACKUP" status || echo "public-ready: no (veyra-backup status failed)"
+	tail -n 5 "$RELEASES_LOG" 2>/dev/null || true
+}
+
+main() {
+	valid_arguments "$@" || refuse "use: deploy sha-<12 hex> [force] [drill] | rollback [force] | start | status | public-ready"
+	[[ $EUID -eq 0 ]] || refuse "run through veyra-deploy (sudo)"
+	install -d -m 700 "$RELEASES_DIR"
+	# A status must answer while a deployment runs, so only the commands that change something take the lock.
+	if [[ $1 != status && $1 != public-ready ]]; then
+		take_lock || refuse "another deployment or a restore is running"
+	fi
+	case "$1" in
+		deploy) deploy "${@:2}" ;;
+		rollback) rollback "${2:-}" ;;
+		start) start ;;
+		status) status ;;
+		public-ready) "$BACKUP" public-ready ;;
+	esac
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	main "$@"
+fi

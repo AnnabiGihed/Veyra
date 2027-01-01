@@ -1,0 +1,17 @@
+# Applies the egress firewall of the veyra-egress bridge (ADR-0019): at boot after Docker, whenever Docker starts, and
+# every 5 minutes through its timer. Requisite, not Requires: the timer never starts a Docker that was stopped on
+# purpose; the run fails instead.
+[Unit]
+Description=Veyra egress firewall (rules of the veyra-egress bridge only)
+After=docker.service
+Requisite=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/veyra-egress-firewall apply
+# This unit runs at boot and every 5 minutes, also while a failed restore has stopped the backup timers: it removes the
+# decrypted copies and throw-away containers that a killed restore or restore test left.
+ExecStartPost=-/usr/local/sbin/veyra-backup sweep
+
+[Install]
+WantedBy=multi-user.target docker.service

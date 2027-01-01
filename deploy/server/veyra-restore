@@ -1,0 +1,460 @@
+#!/usr/bin/env bash
+# Replaces the database with a dump and applies the record of erasures, withdrawals and opt-outs to it before any host
+# starts again (ADR-0019; docs/how-to/deploy-and-recover.md, "Restore the database").
+#
+# Usage, as root:
+#   veyra-restore <dump file> <record file>            DRY RUN: checks and rehearses, changes nothing of this server
+#   veyra-restore <dump file> <record file> --commit   does it
+#   ... --commit --without-safety-dump                 also when the current database cannot be dumped or read; what is
+#                                                      only in it is lost
+#   ... --commit --again                               after a restore that put the data back but whose hosts did not
+#                                                      pass: restores once more and undoes what was written since
+# <dump file> is a decrypted custom-format dump, <record file> the decrypted or exported record. Both are decrypted where
+# the private key is kept, never here. The backup settings of this server are not needed.
+# Every mode runs under the deploy lock and first removes what a killed run left. Checks: a release is deployed, the egress
+# firewall is in place, the record passes the line check of veyra-recovery-reapply, the disk has room, PostgreSQL runs and
+# the whole dump can be read. Then the whole restore is rehearsed in a throw-away PostgreSQL without a network: restore,
+# migrator of the current release, grants, record and restore checks. A dump without a migration history, or with a
+# migration that the release does not know, is refused.
+# With --commit: marks the restore as unfinished (restore-in-progress, root only), stops the dump and recovery-record
+# timers, removes the host containers (PostgreSQL keeps running), exports the record of the live database and joins it
+# with the given one (kept in restore-record.csv beside the mark), dumps the current database to backups/safety and names
+# that dump in the mark, drops the database, runs sql/roles.sql, restores the dump, runs the migrator and sql/grants.sql,
+# applies the joined record and runs sql/restore-checks.sql. The data is then right: the marks are removed (also
+# waiting-for-restore of a new server) and the timers started. Then the hosts are started and their containers checked
+# (never the public names).
+# A failure before the data is right leaves the hosts removed and the timers stopped; run the same command again once its
+# cause is fixed. It makes no second safety dump and does not export a half-restored database. While the mark exists,
+# veyra-deploy-root refuses deploy and rollback, and veyra-backup and veyra-recovery-record store no copy. When only the
+# hosts do not pass, do not run the command again: deploy a correction, or remove the cause and run
+# `veyra-deploy-root start`.
+# Exit codes: 0 done, 1 failed, 2 refused (nothing was changed) or usage.
+#
+# provision.sh installs this file to /usr/local/sbin, next to veyra-deploy-root and veyra-scratch, whose functions it uses.
+set -euo pipefail
+shopt -s inherit_errexit
+
+# shellcheck source=veyra-deploy-root
+source "$(dirname "${BASH_SOURCE[0]}")/veyra-deploy-root"
+# shellcheck source=veyra-scratch
+source "$(dirname "${BASH_SOURCE[0]}")/veyra-scratch"
+
+readonly REAPPLY=/usr/local/sbin/veyra-recovery-reapply
+readonly RECORD=/usr/local/sbin/veyra-recovery-record
+# The given record joined with the one of the live database, kept as long as the mark, for a retry.
+readonly KEPT_RECORD=$APP_DIR/restore-record.csv
+readonly TIMERS="veyra-recovery-record.timer veyra-dump.timer"
+# A run that a timer started before it was stopped must end too, or it would read a half-restored database.
+readonly TIMER_SERVICES="veyra-recovery-record.service veyra-dump.service"
+readonly BASE_FREE_KB=$((1024 * 1024))
+# A compressed dump grows several times over in a database: once for the rehearsal, once for the real one, next to the
+# safety dump of the current one.
+readonly DUMP_SPACE_FACTOR=20
+
+# A terminal that is gone must not end the run between two steps, so a line that cannot be written is dropped.
+log() { echo "veyra-restore: $*" >&2 || true; }
+restore_usage() { echo "usage: veyra-restore <dump file> <record file> [--commit [--without-safety-dump] [--again]]" >&2; exit 2; }
+require_root() { [[ $EUID -eq 0 ]] || refuse "run with sudo"; }
+
+# Script-level, because the EXIT trap outlives the functions.
+work=""
+release=""
+release_dir=""
+scratch=""
+safety=""
+rehearsing=false
+stopped_for_restore=false
+data_restored=false
+
+# Removed rather than stopped: a removed container cannot come back with the server.
+remove_hosts() { compose "$release_dir" rm --stop --force "$@"; }
+
+# Runs a program in the PostgreSQL that the current step works on: the throw-away one, or the live one.
+target_exec() {
+	if [[ -n $scratch ]]; then
+		docker exec -i "$scratch" "$@"
+	else
+		compose "$release_dir" exec -T postgres "$@"
+	fi
+}
+
+run_sql() {
+	local file=$1 database=$2
+	target_exec psql -v ON_ERROR_STOP=1 -U postgres -d "$database" -f - <"$release_dir/sql/$file" >/dev/null ||
+		fail "sql/$file of $release failed"
+}
+
+# Runs the migrator of the release against the database of the current step.
+migrate_target() {
+	local image
+	if [[ -z $scratch ]]; then
+		compose "$release_dir" --profile migrate run --rm --no-deps -T migrator || fail "the migrator of $release failed"
+		return
+	fi
+	image=$(image_of "$release_dir" MIGRATOR_IMAGE) || fail "$release names no migrator image"
+	# In the network of the throw-away database, which has no network but its own loopback.
+	docker run --rm --name "veyra-restore-migrator-$$" --network "container:$scratch" --read-only --tmpfs /tmp --user 1654:1654 --cap-drop ALL \
+		--security-opt no-new-privileges:true --memory 128m -v "$work/connection:/run/secrets/veyra_connection:ro" \
+		-e VEYRA_CONNECTION_FILE=/run/secrets/veyra_connection -e DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp "$image" ||
+		fail "the migrator of $release failed"
+}
+
+reapply_target() {
+	local record=$1
+	if [[ -z $scratch ]]; then
+		"$REAPPLY" "$record" --commit || fail "the record could not be applied"
+		return
+	fi
+	bash -c 'set -euo pipefail; source "$1"; build_script "$2" COMMIT "$3"' _ "$REAPPLY" "$record" \
+		"$release_dir/sql/recovery-reapply.sql" | target_exec psql -U postgres -d "$DATABASE" -q >/dev/null ||
+		fail "the record could not be applied"
+}
+
+migration_ids() {
+	target_exec psql -v ON_ERROR_STOP=1 -U postgres -d "$DATABASE" -tAc 'SELECT "MigrationId" FROM "__EFMigrationsHistory"' \
+		</dev/null
+}
+
+import_dump() {
+	local dump=$1
+	run_sql roles.sql postgres
+	target_exec pg_restore -U postgres -d "$DATABASE" --exit-on-error <"$dump" || fail "pg_restore failed"
+}
+
+# Everything that follows the dump itself, the same in the rehearsal and for real.
+finish_import() {
+	local record=$1
+	migrate_target
+	run_sql grants.sql "$DATABASE"
+	reapply_target "$record"
+	# After the record, because the dump may be older than an erasure that the record holds.
+	run_sql restore-checks.sql "$DATABASE"
+}
+
+# Refuses a dump that the release could not have written: another database, or one that a newer release migrated.
+require_known_migrations() {
+	local known=$1 dumped id
+	dumped=$(migration_ids) || fail "the dump has no migration history; it is not a dump of Veyra"
+	[[ -n $dumped ]] || fail "the dump has an empty migration history; it is not a dump of Veyra"
+	while IFS= read -r id; do
+		grep -qxF -- "$id" <<<"$known" ||
+			fail "the dump has the migration $id, which $release does not know; deploy the release that wrote the dump"
+	done <<<"$dumped"
+}
+
+# The whole restore in a throw-away database, before anything of this server changes.
+rehearse() {
+	local dump=$1 record=$2 container image known name
+	container=$(compose "$release_dir" ps -q postgres) || fail "the postgres container cannot be found"
+	image=$(docker inspect --format '{{.Config.Image}}' "$container") || fail "the PostgreSQL image cannot be read"
+	# Passwords of a database that nothing else reaches; roles.sql reads them as it does for real.
+	install -d -m 755 "$work/secrets"
+	for name in veyra_owner_password veyra_api_password veyra_jobs_password; do
+		openssl rand -hex 16 >"$work/secrets/$name" || fail "openssl could not make a password"
+		chmod 444 "$work/secrets/$name"
+	done
+	printf 'Host=127.0.0.1;Port=5432;Database=%s;Username=veyra_owner' "$DATABASE" >"$work/connection"
+	chmod 444 "$work/connection"
+
+	rehearsing=true
+	scratch=veyra-restore-rehearsal-$$
+	start_scratch_database "$scratch" "$image" -v "$work/secrets:/run/secrets:ro" ||
+		fail "the throw-away database did not start"
+	# What the release knows: the history that its migrator leaves in an empty database.
+	run_sql roles.sql postgres
+	migrate_target
+	known=$(migration_ids) || fail "the migrations of $release cannot be read"
+	[[ -n $known ]] || fail "the migrator of $release records no migration"
+	target_exec psql -v ON_ERROR_STOP=1 -U postgres -d postgres -c "DROP DATABASE $DATABASE" </dev/null >/dev/null ||
+		fail "the throw-away database could not be emptied"
+	import_dump "$dump"
+	require_known_migrations "$known"
+	finish_import "$record"
+	remove_scratch_database "$scratch"
+	scratch=""
+	rehearsing=false
+	log "the rehearsal in a throw-away database passed"
+}
+
+require_release() {
+	release=$(release_of_link current)
+	[[ -n $release ]] || refuse "no release is deployed; deploy the release that matches the dump first"
+	release_dir=$RELEASES_DIR/$release
+	local file
+	for file in .env compose.yaml sql/roles.sql sql/grants.sql sql/restore-checks.sql sql/recovery-reapply.sql; do
+		[[ -f $release_dir/$file ]] || refuse "$release has no $file"
+	done
+}
+
+# The line check is the one of veyra-recovery-reapply, run in its own shell.
+require_record() {
+	bash -c 'set -euo pipefail; source "$1"; valid_record_file "$2"' _ "$REAPPLY" "$1" ||
+		refuse "$1 is not a recovery record"
+}
+
+require_disk() {
+	local dump=$1 free size needed
+	free=$(free_disk_kb) || refuse "the free disk cannot be read"
+	size=$(stat -c %s "$dump") || refuse "$dump cannot be read"
+	needed=$((BASE_FREE_KB + DUMP_SPACE_FACTOR * (size / 1024)))
+	[[ $free =~ ^[0-9]+$ ]] || refuse "the free disk cannot be read"
+	((free >= needed)) || refuse "only $((free / 1024)) MB of disk is free; this restore needs $((needed / 1024)) MB"
+}
+
+# Reads the whole archive, not only its table of contents, because the current database is dropped before it is restored.
+require_readable_dump() {
+	local dump=$1 container
+	container=$(compose "$release_dir" ps -q postgres) || refuse "the postgres container cannot be found"
+	[[ -n $container ]] || refuse "the postgres container is not running"
+	target_exec pg_restore --list <"$dump" >/dev/null || refuse "the dump cannot be read (is it still encrypted?)"
+	target_exec pg_restore -f /dev/null <"$dump" || refuse "the dump is damaged or cut off"
+}
+
+# The mark of an unfinished restore: the time, then `safety=` once it is settled which dump holds the data as it was.
+# Written beside the mark and moved over it, so that it is never half there and a failure leaves what was.
+write_mark() {
+	local safety_line=${1:-} temp
+	temp=$(umask 077 && mktemp "$RESTORE_MARKER.XXXXXX") || return 1
+	if ! { date -u +%Y-%m-%dT%H:%M:%SZ >"$temp" && { [[ -z $safety_line ]] || echo "safety=$safety_line" >>"$temp"; } &&
+		sync "$temp" && mv -f -- "$temp" "$RESTORE_MARKER" && sync "$APP_DIR"; }; then
+		rm -f -- "$temp"
+		return 1
+	fi
+}
+
+marked_safety() {
+	[[ ! -e $RESTORE_MARKER ]] || sed -n 's/^safety=//p' "$RESTORE_MARKER"
+}
+
+report_safety() {
+	case $safety in
+		"") ;;
+		none) log "There was no database to dump before this restore." ;;
+		skipped) log "No safety dump of the data as it was: the restore ran with --without-safety-dump." ;;
+		*) log "The data as it was before the restore is in $safety" ;;
+	esac
+}
+
+# Removes what this run made, removes the hosts again after a failure, and says where the data as it was is.
+finish_restore() {
+	local status=$?
+	trap - EXIT
+	# The terminal may be gone: a line that cannot be written must not end the clean-up.
+	set +e
+	trap '' PIPE HUP INT TERM
+	if [[ -n $scratch ]]; then
+		docker rm -f "veyra-restore-migrator-$$" >/dev/null 2>&1
+		remove_scratch_database "$scratch" 2>/dev/null
+		scratch=""
+	fi
+	[[ -z $work ]] || rm -rf "$work"
+	if ((status != 0)) && $rehearsing; then
+		log "refused: the rehearsal failed; nothing of this server was changed"
+		status=2
+	fi
+	if $stopped_for_restore; then
+		local -a services=()
+		local removed=false
+		read_services "$release_dir" && remove_hosts "${services[@]}" >/dev/null 2>&1 && removed=true
+		log "the restore did not finish. Fix the cause shown above and run the same command again."
+		log "Deploy and rollback are refused until it succeeds. Start no host by hand: erased accounts could show."
+		if $removed; then
+			log "the hosts and the timers are stopped."
+		else
+			log "THE HOSTS COULD NOT BE REMOVED; remove them by hand: docker compose -p $PROJECT rm --stop veyra-api veyra-jobs veyra-web"
+		fi
+	elif ((status != 0)) && $data_restored && [[ -e $UNHEALTHY_MARKER ]]; then
+		log "the database is restored and correct, but the hosts did not pass."
+		log "Do NOT run this command again: it would undo everything written since. Instead, deploy a correction,"
+		log "or remove the cause on this server and run: sudo veyra-deploy-root start"
+	fi
+	((status == 0)) || report_safety
+	exit "$status"
+}
+
+print_plan() {
+	local dump=$1 record=$2
+	cat <<PLAN
+Everything is in place and the rehearsal passed. With --commit this would, for release $release:
+  1. stop $TIMERS and remove the host containers, keeping PostgreSQL;
+  2. export the record of the live database, join it with $record, and dump the current database to
+     $APP_DIR/backups/safety (both only once: a retry uses what the first try kept);
+  3. DROP the database $DATABASE, run roles.sql, restore $dump, run the migrator and grants.sql;
+  4. apply the joined record and run restore-checks.sql (every device session ends);
+  5. start the timers and the hosts, and check the containers of the hosts.
+Nothing was changed.
+PLAN
+}
+
+# The health checks of a restore ask the containers on this server, over the network they share with the proxy: a public
+# name could be answered by another server, such as production during a drill.
+probe_ready() {
+	local container=$1 address
+	address=$(docker inspect --format '{{with index .NetworkSettings.Networks "web"}}{{.IPAddress}}{{end}}' "$container") ||
+		return 1
+	[[ -n $address ]] || return 1
+	curl -fsS --noproxy '*' --max-time 5 -o /dev/null "http://$address:8080/health/ready"
+}
+
+# Joins records into one file, with the line format and the union of veyra-recovery-reapply.
+merge_into() {
+	local target=$1
+	shift
+	bash -c 'set -euo pipefail; source "$1"; shift; merge_records "$@"' _ "$REAPPLY" "$@" >"$target.partial" &&
+		mv -f -- "$target.partial" "$target"
+}
+
+# Exports the record of the live database, which holds the choices made after the given record was. A database that does
+# not exist has none.
+export_live_record() {
+	local file=$1 exists
+	exists=$(target_exec psql -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$DATABASE'" </dev/null) ||
+		return 1
+	[[ $exists == 1 ]] || return 0
+	VEYRA_IN_RESTORE=1 "$RECORD" export "$file" >&2
+}
+
+# Writes the record that will be applied over $record: with the live one while the database is still whole, and with what
+# an earlier try kept. Kept beside the mark for the next try.
+collect_record() {
+	local record=$1 without_safety=$2 original=$3 live=$work/live.csv
+	local -a parts=("$record")
+	[[ ! -f $KEPT_RECORD ]] || parts+=("$KEPT_RECORD")
+	# A safety line in the mark means that the database may already be replaced.
+	if [[ -z $safety ]]; then
+		if export_live_record "$live"; then
+			[[ ! -f $live ]] || parts+=("$live")
+		else
+			$without_safety || fail "the record of the live database could not be read, so nothing was dropped"
+			log "WARNING: the record of the live database could not be read. Erasures, withdrawals and opt-outs made after"
+			log "WARNING: $original was exported are lost: those accounts and choices can come back."
+		fi
+	fi
+	merge_into "$work/joined.csv" "${parts[@]}" || fail "the records could not be joined"
+	require_record "$work/joined.csv"
+	if ! { (umask 077 && cp -- "$work/joined.csv" "$KEPT_RECORD.partial") && sync "$KEPT_RECORD.partial" &&
+		mv -f -- "$KEPT_RECORD.partial" "$KEPT_RECORD"; }; then
+		fail "the joined record could not be kept"
+	fi
+	cp -- "$work/joined.csv" "$record" || fail "the joined record could not be used"
+}
+
+# After a rollback, `previous` can be newer than the restored release; a later rollback would start it on a schema that
+# lacks its migrations.
+remove_newer_previous() {
+	local previous restored older
+	previous=$(release_of_link previous)
+	[[ -n $previous ]] || return 0
+	restored=$(order_of "$release") && older=$(order_of "$previous") && ((older <= restored)) && return 0
+	rm -f "$APP_DIR/previous" || fail "$APP_DIR/previous could not be removed; $previous is newer than $release"
+	log "$previous is newer than the restored $release, so it is no longer the previous release"
+}
+
+# Drops the database and builds it again from the dump, then starts the timers and the hosts.
+restore() {
+	local dump=$1 record=$2 without_safety=$3 original=$4 original_record=$5
+	local -a services=()
+	read_services "$release_dir" || fail "the services of $release cannot be listed"
+
+	# First the mark, then the flag: a mark that cannot be written changes nothing.
+	write_mark "$safety" || fail "the restore could not be marked as unfinished; nothing was changed"
+	stopped_for_restore=true
+	# The units are separate words.
+	# shellcheck disable=SC2086
+	systemctl stop $TIMERS $TIMER_SERVICES || fail "the timers could not be stopped"
+	# Removed before the record and the dump, so that they hold every write and a failure leaves nothing running.
+	remove_hosts "${services[@]}" || fail "the hosts could not be removed"
+	collect_record "$record" "$without_safety" "$original_record"
+
+	# Only once: a later run would dump a half-restored database.
+	if [[ -z $safety ]]; then
+		if $without_safety; then
+			safety=skipped
+			log "WARNING: the current database is dropped without a copy. Everything that is in it and not in $original"
+			log "WARNING: is lost for good: all that was written since that dump was taken. Only the erasures, withdrawals"
+			log "WARNING: and opt-outs of the record are applied again."
+		else
+			safety=$("$BACKUP" safety "$release") ||
+				fail "the dump of the current database failed; it was not replaced. If it is too damaged to dump, add --without-safety-dump"
+			safety=${safety:-none}
+		fi
+		write_mark "$safety" || fail "the mark could not record the safety dump; the database was not replaced"
+	fi
+
+	target_exec psql -v ON_ERROR_STOP=1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS $DATABASE WITH (FORCE)" \
+		</dev/null >/dev/null || fail "the database could not be dropped"
+	import_dump "$dump"
+	finish_import "$record"
+
+	# The data is right from here, whatever the hosts do. The schema is that of this release, so its grants are in force.
+	ln -sfn "$release_dir" "$APP_DIR/migrated" || fail "the migrated release could not be recorded"
+	(umask 077 && echo "safety=$safety" >"$UNHEALTHY_MARKER") || fail "$UNHEALTHY_MARKER could not be written"
+	# The mark goes before the record it protects: a kill in between must not leave a retry without the later choices.
+	rm -f "$WAITING_MARKER" "$RESTORE_MARKER" || fail "the marks of the restore could not be removed"
+	stopped_for_restore=false
+	data_restored=true
+	rm -f "$KEPT_RECORD" || log "warning: remove $KEPT_RECORD by hand; it holds account identifiers"
+	remove_newer_previous
+
+	local timers_started=true reason
+	# The units are separate words.
+	# shellcheck disable=SC2086
+	systemctl start $TIMERS || timers_started=false
+	$timers_started || log "the timers did not start; run: systemctl start $TIMERS"
+	compose "$release_dir" up -d --no-deps "${services[@]}" || fail "the hosts did not start"
+	reason=$(failed_checks "$release_dir" "$release" false) || fail "$release $reason on the restored database"
+	rm -f "$UNHEALTHY_MARKER"
+	$timers_started || fail "the database is restored and the hosts are healthy, but the timers did not start"
+	log "the database is restored, the record is applied and $release is healthy"
+}
+
+restore_main() {
+	(($# >= 2 && $# <= 5)) || restore_usage
+	local dump=$1 record=$2 commit=false without_safety=false again=false option
+	for option in "${@:3}"; do
+		case $option in
+			--commit) commit=true ;;
+			--without-safety-dump) without_safety=true ;;
+			--again) again=true ;;
+			*) restore_usage ;;
+		esac
+	done
+	if ! $commit && { $without_safety || $again; }; then restore_usage; fi
+	require_root
+	safety=$(marked_safety)
+	trap '' PIPE
+	trap finish_restore EXIT
+	trap 'exit 1' HUP INT TERM
+	[[ -f $dump && -s $dump ]] || refuse "$dump is missing or empty"
+	[[ -f $record ]] || refuse "$record is missing"
+	require_release
+	egress_firewall_in_place || refuse "the egress firewall is not in place; run 'sudo systemctl start veyra-egress-firewall.service'"
+	require_record "$record"
+	require_disk "$dump"
+	# Every mode: the sweep must not remove what a running restore uses.
+	take_lock || refuse "a deployment or another restore is running"
+	sweep_leftovers "$APP_DIR" || log "warning: leftovers of an earlier run could not be listed"
+	if $commit && ! $again && [[ -e $UNHEALTHY_MARKER && ! -e $RESTORE_MARKER ]]; then
+		safety=$(sed -n 's/^safety=//p' "$UNHEALTHY_MARKER")
+		refuse "the last restore put the data back and only its hosts did not pass; running it again undoes everything written since. Deploy a correction, or add --again"
+	fi
+	# Private copies, so that what was checked is what gets restored, and pruning backups/pre-deploy cannot remove a dump
+	# that was taken from there.
+	work=$(umask 077 && mktemp -d "$APP_DIR/backups/.restore.XXXXXX")
+	cp -- "$dump" "$work/database.dump"
+	cp -- "$record" "$work/record.csv"
+	# What an unfinished try kept is rehearsed and applied with the given record.
+	[[ ! -f $KEPT_RECORD ]] || merge_into "$work/record.csv" "$work/record.csv" "$KEPT_RECORD" || fail "the records could not be joined"
+	require_record "$work/record.csv"
+	require_readable_dump "$work/database.dump"
+	rehearse "$work/database.dump" "$work/record.csv"
+	if ! $commit; then
+		print_plan "$dump" "$record"
+		return 0
+	fi
+	restore "$work/database.dump" "$work/record.csv" "$without_safety" "$dump" "$record"
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	restore_main "$@"
+fi

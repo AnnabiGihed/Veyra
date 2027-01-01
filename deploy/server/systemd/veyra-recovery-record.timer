@@ -1,0 +1,10 @@
+# Every 5 minutes: losing the server loses at most that much of the record.
+[Unit]
+Description=Veyra recovery record every 5 minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+
+[Install]
+WantedBy=timers.target

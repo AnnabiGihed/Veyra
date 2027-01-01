@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Applies the record of erasures, withdrawals and opt-outs to a restored database, before the API starts (ADR-0019).
+#
+# Usage, as root:
+#   veyra-recovery-reapply <file>            DRY RUN: in one transaction, applies the file, prints what would change
+#                                            and rolls everything back
+#   veyra-recovery-reapply <file> --commit   the same transaction, committed
+# <file> is the decrypted record (see veyra-recovery-record; decrypt it where the private key is kept, never here).
+# Every line must be "E,<account id>,,<time>" or "W|F,<account id>,<number>,<time>" with a real UTC time; any other line
+# refuses the whole file before the database is touched. The file is copied once to a private temporary file; that copy
+# is checked and sent, so it cannot change in between. The SQL is sql/recovery-reapply.sql of the current release; it
+# also ends every device session, so everyone signs in again.
+# Exit codes: 0 done, 1 failed (the transaction is rolled back), 2 usage, 3 the file is refused.
+#
+# provision.sh installs this file to /usr/local/sbin.
+set -euo pipefail
+# A failure inside $(...) ends it. Errexit is still off in a condition, so a failure that matters is handled by hand.
+shopt -s inherit_errexit
+
+APP_DIR=${APP_DIR:-/opt/apps/veyra}
+SQL_FILE=$APP_DIR/current/sql/recovery-reapply.sql
+readonly PROJECT=veyra
+readonly DATABASE=veyra
+readonly UUID='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+readonly TIME='[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?Z'
+readonly EXIT_REFUSED=3
+
+private_copy=""
+
+log() { echo "veyra-recovery-reapply: $*" >&2; }
+fail() { log "$*"; exit 1; }
+usage() { echo "usage: veyra-recovery-reapply <file> [--commit]" >&2; exit 2; }
+
+remove_private_copy() {
+	if [[ -n $private_copy ]]; then
+		rm -f "$private_copy"
+	fi
+}
+
+valid_record_line() {
+	local line=$1 time
+	[[ $line =~ ^(E,$UUID,,|[WF],$UUID,[0-9]{1,3},)$TIME$ ]] || return 1
+	time=${line##*,}
+	[[ $(date -u -d "$time" +%Y-%m-%dT%H:%M:%S 2>/dev/null) == "${time:0:19}" ]]
+}
+
+# An empty file is valid: nothing was erased, withdrawn or switched off.
+valid_record_file() {
+	local file=$1 line
+	[[ -f $file ]] || return 1
+	while IFS= read -r line || [[ -n $line ]]; do
+		valid_record_line "$line" || return 1
+	done <"$file"
+}
+
+postgres_container() {
+	docker ps -q --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=postgres"
+}
+
+# Prints the union of records: one line for each kind, account and key, the one with the latest time. No line is ever
+# dropped for another kind, so an erasure always stays.
+merge_records() {
+	awk -F, 'NF {
+			time = $4; sub(/Z$/, "", time); split(time, part, "."); sortable = part[1] "." substr(part[2] "000000", 1, 6)
+			key = $1 FS $2 FS $3
+			if (!(key in latest) || sortable > latest[key]) { latest[key] = sortable; line[key] = $0 }
+		}
+		END { for (key in line) print line[key] }' "$@" | LC_ALL=C sort
+}
+
+build_script() {
+	local file=$1 end=$2 sql=$3
+	echo '\set ON_ERROR_STOP on'
+	echo 'BEGIN;'
+	echo 'CREATE TEMP TABLE recovery_import (kind text NOT NULL, account_id uuid NOT NULL, key integer, at_utc timestamptz NOT NULL) ON COMMIT DROP;'
+	echo 'COPY recovery_import FROM STDIN WITH (FORMAT csv);'
+	# A failure must end the stream before COMMIT; errexit is off where this function is called.
+	cat "$file" || return 1
+	echo '\.'
+	cat "$sql" || return 1
+	echo "$end;"
+}
+
+reapply() {
+	local file=$1 commit=${2:-} container end=ROLLBACK
+	[[ -z $commit || $commit == --commit ]] || usage
+	[[ $commit == --commit ]] && end=COMMIT
+	[[ -f $file ]] || fail "$file is missing; nothing was changed"
+	private_copy=$(umask 077 && mktemp)
+	trap remove_private_copy EXIT
+	cp -- "$file" "$private_copy" || fail "$file could not be read; nothing was changed"
+	valid_record_file "$private_copy" || {
+		log "$file has a line that is not a line of the record; nothing was changed"
+		exit "$EXIT_REFUSED"
+	}
+	[[ -f $SQL_FILE ]] || fail "$SQL_FILE is missing; a release must be deployed first"
+	container=$(postgres_container)
+	[[ -n $container ]] || fail "the postgres container is not running"
+	build_script "$private_copy" "$end" "$SQL_FILE" | docker exec -i "$container" psql -U postgres -d "$DATABASE" -q -P footer=off ||
+		fail "the transaction failed and was rolled back; nothing was changed"
+	if [[ $end == ROLLBACK ]]; then
+		log "dry run: the counts above are what --commit would change; nothing was changed"
+	else
+		log "applied $file"
+	fi
+}
+
+main() {
+	(($# == 1 || $# == 2)) || usage
+	reapply "$@"
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	main "$@"
+fi

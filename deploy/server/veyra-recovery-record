@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# The record of erasures, withdrawals and opt-outs, kept outside the database (ADR-0010, ADR-0019).
+#
+# A restored dump is older than some of the choices people made since. This record holds them, so that
+# veyra-recovery-reapply can apply them again. Each line is "kind,account id,key,time in UTC":
+#   E  the account was erased (no key)
+#   W  the consent for a purpose (key) is withdrawn and none was given since
+#   F  the feature (key) is switched off
+# It holds identifiers and numbers, no name and no health value.
+#
+# Usage, as root:
+#   veyra-recovery-record push           encrypts the record and uploads it as a new object when it changed, and at
+#                                        least hourly; does nothing while the backup settings are incomplete. Each
+#                                        successful run, also one with nothing new, calls the optional dead-man URL in
+#                                        secrets/deadman_record_url; refuses while a restore is unfinished or awaited
+#   veyra-recovery-record export <file>  writes the record unencrypted, mode 600, for a restore on this server
+# Exit codes: 0 done or nothing to do, 1 failed, 2 usage.
+#
+# provision.sh installs this file to /usr/local/sbin, next to veyra-backup, whose settings and upload it uses.
+set -euo pipefail
+# A failure inside $(...) ends it. Errexit is still off in a condition, so a failure that matters is handled by hand.
+shopt -s inherit_errexit
+
+# shellcheck source=veyra-backup
+source "$(dirname "${BASH_SOURCE[0]}")/veyra-backup"
+
+# Below an hour by one timer interval, so that a record never gets older than the hour that was promised.
+readonly REFRESH_SECONDS=$((55 * 60))
+RECORD_QUERY=$(
+	cat <<'SQL'
+COPY (
+	SELECT 'E', "AccountId", NULL::integer, to_char("ErasedAtUtc" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
+	FROM operations.erasure_records
+	UNION ALL
+	SELECT 'W', withdrawn."AccountId", withdrawn."Purpose", to_char(max(withdrawn."WithdrawnAtUtc") AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
+	FROM accounts.purpose_consents withdrawn
+	WHERE withdrawn."WithdrawnAtUtc" IS NOT NULL AND NOT EXISTS (
+		SELECT 1 FROM accounts.purpose_consents standing
+		WHERE standing."AccountId" = withdrawn."AccountId" AND standing."Purpose" = withdrawn."Purpose" AND standing."WithdrawnAtUtc" IS NULL)
+	GROUP BY withdrawn."AccountId", withdrawn."Purpose"
+	UNION ALL
+	SELECT 'F', "AccountId", "Feature", to_char("ChangedAtUtc" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
+	FROM accounts.feature_choices
+	WHERE NOT "IsEnabled"
+	ORDER BY 1, 2, 3
+) TO STDOUT WITH (FORMAT csv)
+SQL
+)
+readonly RECORD_QUERY
+
+# The plain and encrypted copies of the current run; script-level, because the EXIT trap outlives the function.
+work=""
+
+log() { echo "veyra-recovery-record: $*" >&2; }
+
+remove_work() {
+	if [[ -n $work ]]; then
+		rm -rf "$work"
+	fi
+}
+
+write_record() {
+	local file=$1 container
+	container=$(postgres_container)
+	[[ -n $container ]] || fail "the postgres container is not running"
+	(umask 077 && docker exec "$container" psql -U postgres -d "$DATABASE" -v ON_ERROR_STOP=1 -c "$RECORD_QUERY" >"$file") ||
+		fail "the record could not be read"
+}
+
+push() {
+	require_finished_restore
+	if ! offsite_configured; then
+		log "not copied off the server: $(offsite_findings | paste -sd';')"
+		return 0
+	fi
+	if [[ ! -L $APP_DIR/current ]]; then
+		log "no release is deployed yet; there is nothing to record"
+		return 0
+	fi
+	work=$(umask 077 && mktemp -d)
+	trap remove_work EXIT
+	write_record "$work/record.csv"
+	local hash now last
+	hash=$(sha256sum "$work/record.csv" | cut -d' ' -f1)
+	now=$(date +%s)
+	last=$(marked record_uploaded_at)
+	if [[ $hash != "$(marked record_hash)" || ! $last =~ ^[0-9]+$ ]] || ((now - last >= REFRESH_SECONDS)); then
+		upload_record "$now" "$hash"
+	fi
+	# The timer's interval of 5 minutes limits how often this is called.
+	ping_dead_man deadman_record_url
+}
+
+# Encrypts the record of this run and uploads it as a new object.
+upload_record() {
+	local now=$1 hash=$2
+	local public_key object
+	public_key=$(recipient) || fail "no record was uploaded"
+	age -r "$public_key" <"$work/record.csv" >"$work/record.csv.age" || fail "the record could not be encrypted"
+	# A new name for every upload: a record taken after a restore must never replace the one that is needed for it.
+	object="recovery/record-$(utc_stamp).csv.age"
+	upload "$work/record.csv.age" "$object" || fail "the upload of the record failed"
+	mark record_uploaded_at "$now"
+	mark record_hash "$hash"
+}
+
+export_record() {
+	local file=$1
+	# veyra-restore exports the live database itself and keeps the record it was given too.
+	[[ ${VEYRA_IN_RESTORE:-} == 1 || (! -e $RESTORE_MARKER && ! -e $WAITING_MARKER) ]] ||
+		log "WARNING: a restore is unfinished or awaited, so this record may miss choices; keep the record the restore was given"
+	write_record "$file.partial"
+	mv "$file.partial" "$file"
+	chmod 600 "$file"
+	log "exported $(grep -c '' "$file" || true) lines to $file"
+}
+
+record_usage() {
+	echo "usage: veyra-recovery-record push | export <file>" >&2
+	exit 2
+}
+
+record_main() {
+	case "${1:-}" in
+		push)
+			(($# == 1)) || record_usage
+			push
+			;;
+		export)
+			(($# == 2)) || record_usage
+			export_record "$2"
+			;;
+		*) record_usage ;;
+	esac
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	record_main "$@"
+fi

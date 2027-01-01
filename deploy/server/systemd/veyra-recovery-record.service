@@ -1,0 +1,9 @@
+# Record of erasures, withdrawals and opt-outs (ADR-0019); started by veyra-recovery-record.timer.
+[Unit]
+Description=Veyra recovery record
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/veyra-recovery-record push

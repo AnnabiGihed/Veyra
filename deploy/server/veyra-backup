@@ -1,0 +1,359 @@
+#!/usr/bin/env bash
+# Database dumps, restore test and backup state of Veyra (ADR-0010, ADR-0019).
+#
+# Usage, as root:
+#   veyra-backup dump                  dumps the database (without the Hangfire schema) to backups/, encrypted with the
+#                                      age recipient when one is set, keeps 7 days and uploads it to the bucket when
+#                                      the bucket settings are complete; also deletes pre-deploy dumps older than 30
+#                                      days
+#   veyra-backup pre-deploy sha-<12>   the dump before a migration, in backups/pre-deploy; keeps the last 5
+#   veyra-backup safety sha-<12>       the dump of the data that a restore replaces, in backups/safety; no number of later
+#                                      dumps removes it, only its age of 30 days
+#   veyra-backup sweep                 removes what a killed restore or restore test left; does nothing while a restore
+#                                      or deployment holds the lock
+#   veyra-backup restore-test          restores a fresh dump into a throw-away PostgreSQL container without a network
+#                                      and runs the release's sql/restore-checks.sql and sql/recovery-reapply.sql
+#                                      (rolled back) on it
+#   veyra-backup drill-passed <object> records that the owner restored that off-server object with the private key
+#   veyra-backup public-ready          exit 0 when a public release is allowed, 5 with the reasons when it is not
+#   veyra-backup status                prints the age of each copy and `public-ready: yes` or `no` with the reasons
+# The settings are files in secrets/backup/: age_recipient (public key; the private key is never on this server),
+# s3_url (https://<endpoint>/<bucket>), s3_region, s3_access_key_id and s3_secret_access_key. While they are empty the
+# dumps stay local, readable by root only, and status says `public-ready: no`.
+# `dump` and `restore-test` call an optional dead-man URL on success (secrets/deadman_dump_url, deadman_restore_url);
+# veyra-recovery-record calls deadman_record_url. `status` names the ones that are empty.
+# While a restore is unfinished (restore-in-progress) or awaited on a new server (waiting-for-restore), `dump` refuses, so
+# that no copy of such a database is stored, and `status` says `public-ready: no`. `dump` deletes safety dumps after 30
+# days; `status` lists them. Only age files are ever uploaded.
+# Exit codes: 0 done, 1 failed, 2 usage, 5 not public-ready. provision.sh installs this file to /usr/local/sbin.
+set -euo pipefail
+# A failure inside $(...) ends it. Errexit is still off in a condition, so a failure that matters is handled by hand.
+shopt -s inherit_errexit
+
+# Variables that the tests point elsewhere are not read-only.
+APP_DIR=${APP_DIR:-/opt/apps/veyra}
+BACKUP_DIR=$APP_DIR/backups
+STATE_DIR=$BACKUP_DIR/state
+SECRETS_DIR=$APP_DIR/secrets
+SETTINGS_DIR=$SECRETS_DIR/backup
+SQL_DIR=$APP_DIR/current/sql
+# Written and removed by veyra-restore.
+RESTORE_MARKER=$APP_DIR/restore-in-progress
+# Written by provision.sh --for-restore, removed by veyra-restore.
+WAITING_MARKER=$APP_DIR/waiting-for-restore
+readonly EXIT_NOT_PUBLIC=5
+LOCK_FILE=${LOCK_FILE:-/run/lock/veyra-deploy.lock}
+# shellcheck source=veyra-scratch
+source "$(dirname "${BASH_SOURCE[0]}")/veyra-scratch"
+
+readonly PROJECT=veyra
+readonly DATABASE=veyra
+readonly KEEP_DAYS=7
+readonly KEEP_PRE_DEPLOY_DUMPS=5
+# A pre-deploy dump holds health data, so it does not stay for months when no deployment replaces it.
+readonly KEEP_PRE_DEPLOY_DAYS=30
+readonly MAX_DUMP_AGE_SECONDS=$((14 * 3600))
+readonly MAX_RECORD_AGE_SECONDS=$((70 * 60))
+readonly MAX_DRILL_AGE_SECONDS=$((100 * 86400))
+
+# Script-level, because the EXIT trap that removes it runs after restore_test has returned, when its locals are gone.
+scratch=""
+
+log() { echo "veyra-backup: $*" >&2; }
+fail() { log "$*"; exit 1; }
+usage() { echo "usage: veyra-backup dump | pre-deploy sha-<12> | safety sha-<12> | sweep | restore-test | drill-passed <object> | public-ready | status" >&2; exit 2; }
+
+setting() {
+	local file=$SETTINGS_DIR/$1
+	[[ -s $file ]] || return 0
+	head -n 1 "$file" | tr -d '\r\n'
+}
+
+# Prints the age recipient, nothing when none is set, and fails for a value that is not one, so that a typing mistake
+# never turns into an unencrypted dump.
+recipient() {
+	local value
+	# Explicit: the caller may sit in a condition, where errexit is off, and an empty value would mean "do not encrypt".
+	value=$(setting age_recipient) || fail "$SETTINGS_DIR/age_recipient cannot be read"
+	[[ -z $value || $value =~ ^age1[0-9a-z]{20,100}$ ]] || fail "$SETTINGS_DIR/age_recipient is not an age public key"
+	printf '%s' "$value"
+}
+
+# Prints why copies cannot leave the server, one reason per line; prints nothing when everything is set.
+offsite_findings() {
+	local name
+	for name in age_recipient s3_url s3_region s3_access_key_id s3_secret_access_key; do
+		[[ -n $(setting "$name") ]] || echo "secrets/backup/$name is empty"
+	done
+}
+
+offsite_configured() { [[ -z $(offsite_findings) ]]; }
+
+# Uploads a file as a new object. The keys reach curl on standard input, so no process listing shows them.
+upload() {
+	local file=$1 object=$2 url region key secret digest header
+	# The last guard: whatever went wrong before, nothing leaves the server unencrypted.
+	header=$(head -c 21 -- "$file" | tr -d '\0') || fail "$file cannot be read"
+	[[ $header == age-encryption.org/v1 ]] || fail "$file is not encrypted with age; it is not uploaded"
+	url=$(setting s3_url)
+	region=$(setting s3_region)
+	key=$(setting s3_access_key_id)
+	secret=$(setting s3_secret_access_key)
+	[[ $url =~ ^https://[A-Za-z0-9._/:-]+$ ]] || fail "secrets/backup/s3_url must be an https address of a bucket"
+	[[ $region =~ ^[a-z0-9-]+$ ]] || fail "secrets/backup/s3_region is not a region name"
+	[[ $key$secret != *[\"\\]* ]] || fail "the bucket keys hold a quote or a backslash"
+	digest=$(sha256sum "$file" | cut -d' ' -f1) || fail "$file cannot be read"
+	printf 'user = "%s:%s"\n' "$key" "$secret" |
+		curl -fsS --max-time 600 -o /dev/null --config - --aws-sigv4 "aws:amz:$region:s3" \
+			-H "x-amz-content-sha256: $digest" --upload-file "$file" "${url%/}/$object"
+}
+
+postgres_container() {
+	docker ps -q --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=postgres"
+}
+
+mark() {
+	install -d -m 700 "$STATE_DIR"
+	printf '%s\n' "$2" >"$STATE_DIR/$1"
+}
+
+marked() {
+	if [[ -s $STATE_DIR/$1 ]]; then
+		head -n 1 "$STATE_DIR/$1"
+	fi
+}
+
+utc_stamp() { date -u +%Y%m%dT%H%M%SZ; }
+
+# Writes a dump of the database to <file>.dump, or <file>.dump.age when a recipient is set, and prints the name. The
+# Hangfire schema is left out: the worker creates it again.
+write_dump() {
+	local base=$1 container=$2 public_key file
+	public_key=$(recipient) || exit 1
+	file=$base.dump
+	[[ -z $public_key ]] || file=$base.dump.age
+	(
+		umask 077
+		if [[ -z $public_key ]]; then
+			docker exec "$container" pg_dump -U postgres -Fc --exclude-schema=hangfire "$DATABASE" >"$file.partial"
+		else
+			docker exec "$container" pg_dump -U postgres -Fc --exclude-schema=hangfire "$DATABASE" |
+				age -r "$public_key" >"$file.partial"
+		fi
+	) || { rm -f "$file.partial"; fail "the dump failed"; }
+	mv "$file.partial" "$file" || fail "the dump could not be moved to $file"
+	chmod 600 "$file" || fail "$file could not be protected"
+	printf '%s' "$file"
+}
+
+ping_dead_man() {
+	local file=$SECRETS_DIR/$1
+	[[ -s $file ]] || return 0
+	# The last character of the set is a backslash, not an escaped quote: quotes and backslashes would break the config line.
+	# shellcheck disable=SC1003
+	printf 'url = "%s"\n' "$(head -n 1 "$file" | tr -d '\r\n"\\')" | curl -fsS --max-time 10 -o /dev/null --config - ||
+		log "the dead-man ping failed"
+}
+
+# For the runs that store a copy off the server; pre-deploy stays allowed, because veyra-restore uses it.
+require_finished_restore() {
+	[[ ! -e $RESTORE_MARKER ]] || fail "a restore of the database is unfinished; nothing is copied until it succeeds"
+	[[ ! -e $WAITING_MARKER ]] || fail "this server is waiting for a restore; nothing is copied until it succeeds"
+}
+
+# Deletes what is past its age: dumps after 7 days, pre-deploy and safety dumps after 30. With `keep-newest`, the newest
+# usable regular dump stays whatever its age, so that a run that cannot write one does not remove the last one.
+prune_expired() {
+	[[ -d $BACKUP_DIR ]] || return 0
+	local keep=""
+	if [[ ${1:-} == keep-newest ]]; then
+		keep=$(find "$BACKUP_DIR" -maxdepth 1 -type f -name 'dump-*' ! -name '*.partial' -size +0 -printf '%T@ %p\n' |
+			sort -rn | sed -n '1s/^[^ ]* //p') || fail "the dumps cannot be listed"
+	fi
+	find "$BACKUP_DIR" -maxdepth 1 -name 'dump-*' ! -path "${keep:-none}" -mtime +$((KEEP_DAYS - 1)) -delete ||
+		log "warning: an expired dump could not be removed"
+	local folder
+	for folder in pre-deploy safety; do
+		[[ -d $BACKUP_DIR/$folder ]] || continue
+		find "$BACKUP_DIR/$folder" -maxdepth 1 -name '*.dump*' -mtime +$((KEEP_PRE_DEPLOY_DAYS - 1)) -delete ||
+			log "warning: an expired dump in $folder could not be removed"
+	done
+}
+
+dump() {
+	require_finished_restore
+	local container file
+	# Before writing, so that a full disk frees itself, and whether or not a dump can be made.
+	prune_expired keep-newest
+	container=$(postgres_container)
+	[[ -n $container ]] || fail "the postgres container is not running"
+	install -d -m 700 "$BACKUP_DIR"
+	file=$(write_dump "$BACKUP_DIR/dump-$(utc_stamp)" "$container") || fail "no dump was made"
+	prune_expired
+	log "dumped to $file"
+	if offsite_configured; then
+		upload "$file" "dumps/$(basename "$file")" || fail "the upload failed; the dump is kept at $file"
+		mark dump_uploaded_at "$(date +%s)"
+		log "uploaded dumps/$(basename "$file")"
+		ping_dead_man deadman_dump_url
+	else
+		log "not copied off the server, so there is no dead-man ping: $(offsite_findings | paste -sd';')"
+	fi
+}
+
+# Writes a dump named after a release into a folder of backups and prints its path; prints nothing without a database.
+# Usage: release_dump <folder> sha-<12>
+release_dump() {
+	local folder=$1 sha=$2 container exists
+	[[ $sha =~ ^sha-[0-9a-f]{12}$ ]] || usage
+	container=$(postgres_container)
+	[[ -n $container ]] || fail "the postgres container is not running"
+	exists=$(docker exec "$container" psql -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$DATABASE'") ||
+		fail "PostgreSQL did not answer"
+	[[ $exists == 1 ]] || return 0
+	install -d -m 700 "$BACKUP_DIR" "$BACKUP_DIR/$folder"
+	write_dump "$BACKUP_DIR/$folder/$(utc_stamp)-$sha" "$container" || fail "no dump was made"
+}
+
+pre_deploy() {
+	local file
+	file=$(release_dump pre-deploy "$1") || exit $?
+	[[ -n $file ]] || return 0
+	find "$BACKUP_DIR/pre-deploy" -maxdepth 1 -name '*.dump*' -printf '%T@ %p\n' | sort -rn |
+		tail -n +$((KEEP_PRE_DEPLOY_DUMPS + 1)) | cut -d' ' -f2- | xargs -r rm -f
+	log "dumped to $file"
+}
+
+# The data that a restore is about to replace, apart from the pre-deploy dumps, whose number is limited. Prints the path.
+safety_dump() {
+	local file
+	file=$(release_dump safety "$1") || exit $?
+	[[ -n $file ]] || return 0
+	log "dumped to $file"
+	echo "$file"
+}
+
+sweep() {
+	exec 9>"$LOCK_FILE"
+	flock -n 9 || return 0
+	sweep_leftovers "$APP_DIR" || fail "the containers cannot be listed"
+}
+
+remove_scratch() {
+	remove_scratch_database "$scratch"
+}
+
+# Prints the psql input of the restore checks: the checks, then the recovery script on an empty import table in a
+# transaction that is rolled back, so the recovery SQL is proven against the restored schema.
+restore_check_script() {
+	local sql_dir=$1
+	cat "$sql_dir/restore-checks.sql" || return 1
+	printf 'BEGIN;\nCREATE TEMP TABLE recovery_import (kind text, account_id uuid, key integer, at_utc timestamptz);\n'
+	cat "$sql_dir/recovery-reapply.sql" || return 1
+	printf 'ROLLBACK;\n'
+}
+
+restore_test() {
+	local container image
+	container=$(postgres_container)
+	[[ -n $container ]] || fail "the postgres container is not running"
+	[[ -f $SQL_DIR/restore-checks.sql && -f $SQL_DIR/recovery-reapply.sql ]] || fail "$SQL_DIR has no restore checks; deploy a release first"
+	image=$(docker inspect --format '{{.Config.Image}}' "$container")
+	scratch="veyra-restore-test-$$"
+	trap remove_scratch EXIT
+	start_scratch_database "$scratch" "$image" || fail "the throw-away database did not start"
+	docker exec "$scratch" psql -U postgres -c "CREATE DATABASE $DATABASE" >/dev/null
+	docker exec "$container" pg_dump -U postgres -Fc --exclude-schema=hangfire "$DATABASE" |
+		docker exec -i "$scratch" pg_restore -U postgres -d "$DATABASE" --no-owner --no-privileges --exit-on-error
+	restore_check_script "$SQL_DIR" | docker exec -i "$scratch" psql -v ON_ERROR_STOP=1 -U postgres -d "$DATABASE" -q -f - ||
+		fail "the restore checks failed"
+	log "a fresh dump was restored and passed the restore checks"
+	ping_dead_man deadman_restore_url
+}
+
+drill_passed() {
+	local object=$1
+	[[ $object =~ ^dumps/dump-[0-9]{8}T[0-9]{6}Z\.dump\.age$ ]] || fail "expected an object name such as dumps/dump-20270101T001500Z.dump.age"
+	mark drill_object "$object"
+	mark drill_passed_at "$(date +%s)"
+	log "recorded the off-server restore drill of $object"
+}
+
+# Prints why the copy that a state file dates is missing or too old; prints nothing when it is recent.
+age_finding() {
+	local label=$1 file=$2 limit=$3 at
+	at=$(marked "$file")
+	if [[ ! $at =~ ^[0-9]+$ ]]; then
+		echo "$label never happened"
+	elif (($(date +%s) - at >= limit)); then
+		echo "$label is older than $((limit / 60)) minutes"
+	fi
+}
+
+last_of() {
+	local at
+	at=$(marked "$1")
+	[[ $at =~ ^[0-9]+$ ]] && date -u -d "@$at" +%Y-%m-%dT%H:%M:%SZ || echo never
+}
+
+# Prints one line for each dead-man URL that is not set: without it, a job that stops running goes unnoticed.
+dead_man_findings() {
+	local name
+	for name in deadman_dump_url deadman_restore_url deadman_record_url; do
+		[[ -s $SECRETS_DIR/$name ]] || echo "optional: secrets/$name is empty, so no alarm is raised when that job stops"
+	done
+}
+
+public_findings() {
+	[[ ! -e $RESTORE_MARKER ]] || echo "a restore is unfinished"
+	[[ ! -e $WAITING_MARKER ]] || echo "this server is waiting for a restore"
+	offsite_findings
+	age_finding "the last off-server dump" dump_uploaded_at "$MAX_DUMP_AGE_SECONDS"
+	age_finding "the last off-server recovery record" record_uploaded_at "$MAX_RECORD_AGE_SECONDS"
+	age_finding "the last off-server restore drill" drill_passed_at "$MAX_DRILL_AGE_SECONDS"
+}
+
+# The answer the release pipeline relies on: the exit code, never a line of text.
+public_ready() {
+	local findings
+	findings=$(public_findings) || fail "the findings cannot be computed"
+	[[ -z $findings ]] && return 0
+	printf '%s\n' "$findings"
+	exit "$EXIT_NOT_PUBLIC"
+}
+
+status() {
+	local findings
+	echo "off-server dump:   $(last_of dump_uploaded_at)"
+	echo "recovery record:   $(last_of record_uploaded_at)"
+	echo "off-server drill:  $(last_of drill_passed_at)"
+	dead_man_findings
+	if [[ -d $BACKUP_DIR/safety ]]; then
+		find "$BACKUP_DIR/safety" -maxdepth 1 -name '*.dump*' -printf 'safety dump:       %p (%TY-%Tm-%Td, kept 30 days)\n'
+	fi
+	findings=$(public_findings) || fail "the findings cannot be computed"
+	if [[ -z $findings ]]; then
+		echo "public-ready: yes"
+	else
+		echo "public-ready: no"
+		while IFS= read -r finding; do echo "  - $finding"; done <<<"$findings"
+	fi
+}
+
+main() {
+	case "${1:-}" in
+		dump) (($# == 1)) || usage; dump ;;
+		pre-deploy) (($# == 2)) || usage; pre_deploy "$2" ;;
+		safety) (($# == 2)) || usage; safety_dump "$2" ;;
+		sweep) (($# == 1)) || usage; sweep ;;
+		restore-test) (($# == 1)) || usage; restore_test ;;
+		drill-passed) (($# == 2)) || usage; drill_passed "$2" ;;
+		status) (($# == 1)) || usage; status ;;
+		public-ready) (($# == 1)) || usage; public_ready ;;
+		*) usage ;;
+	esac
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	main "$@"
+fi
