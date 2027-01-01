@@ -21,7 +21,7 @@ public sealed class CheckInReminderSource(IHealthProfileRepository profiles) : I
 
 	#region IReminderSource Implementation
 	/// <inheritdoc />
-	public VeyraFeature Feature => VeyraFeature.HealthProfile;
+	public VeyraFeature? Feature => VeyraFeature.HealthProfile;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ReminderCandidate>> ReadAsync(ReminderWindow window, CancellationToken cancellationToken)

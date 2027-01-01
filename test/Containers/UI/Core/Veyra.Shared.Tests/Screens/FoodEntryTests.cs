@@ -1,7 +1,9 @@
 namespace Veyra.Shared.Tests.Screens;
 
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 using Veyra.Shared.Screens;
 using Veyra.ViewModels.Api.Contracts;
 
@@ -12,6 +14,13 @@ using Veyra.ViewModels.Api.Contracts;
 /// </summary>
 public sealed class FoodEntryTests : AppContext
 {
+	#region Constants
+	/// <summary>
+	/// A valid barcode the fake server has no food for.
+	/// </summary>
+	private const string UnknownBarcode = "5400141213232";
+	#endregion
+
 	#region Tests
 	/// <summary>
 	/// A new quantity is sent for the chosen entry.
@@ -48,6 +57,60 @@ public sealed class FoodEntryTests : AppContext
 
 		await screen.WaitForAssertionAsync(() => Assert.Contains("above zero", screen.Markup, StringComparison.Ordinal));
 		Assert.DoesNotContain(Api.Calls, call => call.StartsWith("PUT", StringComparison.Ordinal));
+	}
+
+	/// <summary>
+	/// A target behind which nobody checked the numbers says so in the food log too.
+	/// </summary>
+	/// <param name="isReviewed">Whether the numbers were approved.</param>
+	/// <param name="expected">How many notes appear.</param>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Theory]
+	[InlineData(false, 1)]
+	[InlineData(true, 0)]
+	public async Task FoodLog_Target_ShowsWhetherItWasReviewed(bool isReviewed, int expected)
+	{
+		Arrange();
+		var day = (DaySummaryView)Api.Answers[typeof(DaySummaryView)];
+		Api.Answers[typeof(DaySummaryView)] = day with { TargetKcal = 2000, IsTargetReviewed = isReviewed };
+
+		var screen = Render<FoodLog>();
+
+		await screen.WaitForAssertionAsync(() => Assert.Contains("2000", screen.Markup, StringComparison.Ordinal));
+		Assert.Equal(expected, screen.FindAll("p.vy-unreviewed").Count);
+	}
+
+	/// <summary>
+	/// A barcode that no food has leads to adding it as an own food.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Search_UnknownBarcode_OffersToAddIt()
+	{
+		Arrange();
+		var screen = Render<FoodLog>();
+		var term = await screen.WaitForElementAsync("input[type=search]");
+
+		await term.ChangeAsync(UnknownBarcode);
+		await screen.Find("button.vy-search").ClickAsync(new MouseEventArgs());
+
+		var link = await screen.WaitForElementAsync("a.vy-add-barcode");
+		Assert.Equal($"food/mine?barcode={UnknownBarcode}", link.GetAttribute("href"));
+	}
+
+	/// <summary>
+	/// The own foods screen looks up the barcode it was opened with.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task OwnFoods_OpenedWithBarcode_LooksItUp()
+	{
+		UseFakes();
+		Services.GetRequiredService<NavigationManager>().NavigateTo($"food/mine?barcode={UnknownBarcode}");
+
+		var screen = Render<OwnFoods>();
+
+		await screen.WaitForAssertionAsync(() => Assert.Contains(Api.Calls, call => call.Contains(UnknownBarcode, StringComparison.Ordinal)));
 	}
 	#endregion
 

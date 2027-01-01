@@ -2,68 +2,9 @@
 @inherits ScreenBase<MealPreferencesViewModel>
 
 <ScreenFrame Model="Model" Title="@T("MealPrefs.Title")" Parent="meals">
-	@if (Model.IsSaveFailed)
-	{
-		@NotSaved
-	}
-	@if (Model.HasUnknownAllergy)
-	{
-		<div class="vy-allergy-alert" role="alert">@T("MealPrefs.UnknownAllergy")</div>
-	}
-	else
-	{
-		<UpdateNotice When="Model.IsLocked" />
-	}
+	<UnsavedPreferences Model="Model" />
+	<MealPreferencesPanels Model="Model" Cancel="Cancel" />
 
-	<Panel Title="@T("MealPrefs.Allergies")" Icon="health_and_safety" Tone="Tone.Activity">
-		<MultiChips Class="vy-allergies vy-bare" Label="@T("MealPrefs.Allergies")" IsDisabled="Model.HasUnknownAllergy" @bind-Values="Model.Form.Allergies" Choices="Choices<Allergen>()" />
-		<UpdateNotice When="Model.HasUnknownAllergy" />
-		<p class="vy-saved-allergies"><strong>@F("MealPrefs.SavedAllergies", SavedList)</strong></p>
-	</Panel>
-
-	<Panel Title="@T("MealPrefs.Diets")" Icon="eco" Tone="Tone.Shopping">
-		<MultiChips Class="vy-bare" Label="@T("MealPrefs.Diets")" IsDisabled="HasUnknown(Model.Form.Diets)" @bind-Values="Model.Form.Diets" Choices="Choices<DietTag>()" />
-		<UpdateNotice When="HasUnknown(Model.Form.Diets)" />
-	</Panel>
-
-	<Panel Title="@T("MealPrefs.Dislikes")" Icon="thumb_down" Tone="Tone.Meals">
-		@foreach (var id in Model.Form.Dislikes)
-		{
-			var name = Model.NameOf(id) ?? T("MealPrefs.UnnamedIngredient");
-			<div class="vy-row" @key="id">
-				<span>@name</span>
-				<RadzenButton class="vy-like vy-quiet" Icon="close" aria-label="@($"{T("Common.Remove")} {name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Like(id)" />
-			</div>
-		}
-		<div class="vy-line-actions">
-			<label class="vy-field">@T("MealPrefs.SearchIngredient")<input type="search" class="vy-ingredient-term" @bind="Model.SearchTerm" /></label>
-			<RadzenButton class="vy-search" Icon="search" aria-label="@T("Common.Search")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SearchAsync(Cancel)" />
-		</div>
-		@foreach (var ingredient in Model.Found)
-		{
-			<div class="vy-row" @key="ingredient.Id">
-				<span>@ingredient.Name</span>
-				<RadzenButton class="vy-dislike" Text="@T("Common.Add")" aria-label="@($"{T("Common.Add")} {ingredient.Name}")" ButtonStyle="ButtonStyle.Light" Click="() => Model.Dislike(ingredient)" />
-			</div>
-		}
-	</Panel>
-
-	<Panel Title="@T("MealPrefs.Cooking")" Icon="skillet" Tone="Tone.Meals">
-		<label class="vy-field">@T("MealPrefs.Servings")<input type="number" min="1" max="12" class="vy-servings" @bind="Model.Form.Servings" /></label>
-		<div class="vy-pair">
-			<label class="vy-field">@T("MealPrefs.WeekdayMinutes")<input type="number" min="5" max="240" @bind="Model.Form.WeekdayMinutes" /></label>
-			<label class="vy-field">@T("MealPrefs.WeekendMinutes")<input type="number" min="5" max="480" @bind="Model.Form.WeekendMinutes" /></label>
-		</div>
-		<NumberField Label="@T("MealPrefs.Budget")" @bind-Value="Model.Form.WeeklyBudgetEur" class="vy-budget" />
-		<MultiChips Label="@T("MealPrefs.Equipment")" IsDisabled="HasUnknown(Model.Form.Equipment)" @bind-Values="Model.Form.Equipment" Choices="Choices<Equipment>()" />
-		<UpdateNotice When="HasUnknown(Model.Form.Equipment)" />
-		<label class="vy-field">@T("MealPrefs.EatingOut")<RadzenDropDown Disabled="Model.Form.EatingOut.Contains(-1)" Multiple="true" @bind-Value="Model.Form.EatingOut" Data="Slots" TextProperty="Text" ValueProperty="Value" /></label>
-		<UpdateNotice When="Model.Form.EatingOut.Contains(-1)" />
-	</Panel>
-
-	@if (Model.IsSaveFailed)
-	{
-		@NotSaved
-	}
+	<UnsavedPreferences Model="Model" />
 	<RadzenButton class="vy-save-meal-preferences vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo || Model.IsLocked" Click="() => Model.SaveAsync(Cancel)" />
 </ScreenFrame>

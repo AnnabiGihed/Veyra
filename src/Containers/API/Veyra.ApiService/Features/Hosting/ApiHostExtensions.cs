@@ -61,14 +61,15 @@ public static class ApiHostExtensions
 		builder.Services.AddVeyraApplication();
 		builder.Services.AddVeyraPersistence(connectionString);
 		builder.Services.AddVeyraInfrastructure();
-		if (builder.Environment.IsDevelopment())
-		{
-			// The migration runs first, so the seeding finds its tables.
-			if (builder.Configuration.GetValue<bool>(DatabaseMigrationService.SettingName))
-			{
-				builder.Services.AddHostedService<DatabaseMigrationService>();
-			}
 
+		// The migration runs first, so the seeding finds its tables.
+		if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>(DatabaseMigrationService.SettingName))
+		{
+			builder.Services.AddHostedService<DatabaseMigrationService>();
+		}
+
+		if (builder.Configuration.GetValue<bool>(CatalogSeedingService.SettingName))
+		{
 			builder.Services.AddHostedService<CatalogSeedingService>();
 		}
 

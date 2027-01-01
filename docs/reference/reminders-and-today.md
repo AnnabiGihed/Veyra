@@ -53,6 +53,9 @@ the budget and come from the confirmed schedule.
 - An activity reminder can fall on the evening before the activity.
 - The weigh-in reminder is on Monday at 08:00. The check-in reminder is on
   Monday at 10:00 when a check-in is due.
+- The setup reminder is on Sunday at 11:00 while an enabled feature misses
+  information. It belongs to the check-in category and follows its switch. An
+  account without any feature gets none.
 - The shopping evening summary comes on the evening before a planned trip. It
   stops when the list is bought, completed or skipped. The trip time of today
   is set from the start of the day, and a trip whose time passed stays today's.
@@ -68,6 +71,21 @@ is off has no section. An empty section has an `emptyReason`, such as
 
 You can ask for a day from 366 days back to 14 days ahead. The sleep section
 shows only the alarm of that day, and only until it rings.
+
+## Missing information
+
+`GET /api/v1/setup` lists the steps that still need information, in the order
+to ask for them. It names steps and never returns a value or a reason.
+
+- `Features`: no feature is on.
+- `Sleep`: the sleep profile or a confirmed plan is missing.
+- `Body`: the profile, a weight or the answer to a daily target is missing. A
+  person with a health concern needs no target.
+- `Meals`: the meal preferences were never saved.
+- `Shopping`: the shopping preferences were never saved.
+
+The app opens this setup after sign-in. Today shows a card while a step is
+open. "Remind me in a week" hides the card for seven days on that phone.
 
 ## Switching a feature off
 

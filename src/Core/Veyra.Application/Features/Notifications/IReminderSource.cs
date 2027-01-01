@@ -12,9 +12,9 @@ public interface IReminderSource
 {
 	#region Properties
 	/// <summary>
-	/// Gets the feature the reminders belong to.
+	/// Gets the feature the reminders belong to, or null when they belong to the app as a whole.
 	/// </summary>
-	VeyraFeature Feature { get; }
+	VeyraFeature? Feature { get; }
 	#endregion
 
 	#region Methods

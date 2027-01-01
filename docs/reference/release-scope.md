@@ -16,6 +16,9 @@ an EU OVH VPS for hosting.
 - **AC-02.** Support account session renewal, logout, records across devices,
   consent by purpose, localized privacy information, export, in-app account
   deletion and a web deletion request.
+- **Guided setup.** The first start asks for the features and then for the
+  values that those features need. The user can skip each step. Today and a
+  weekly reminder name what is still missing.
 - **Feature controls.** All user-facing features are opt-in. Users can skip,
   enable and disable them independently. Stop the disabled feature's work and
   reminders, remove it from Today, and retain history until separately deleted.
@@ -109,12 +112,14 @@ an EU OVH VPS for hosting.
 
 - **REL-01 to REL-04.** Deliver localization, accessible interaction,
   consent and data controls, security, signed Android builds, OVH deployment,
-  diagnostics that omit health data, real-device testing, dietitian review
-  and verification of content rights and platform requirements.
+  diagnostics that omit health data, real-device testing and verification of
+  content rights and platform requirements. The health policy needs a
+  dietitian review or the owner's acceptance of its exact version, as
+  [ADR-0022](../adr/0022-release-health-estimates-and-open-data.md) describes.
 - Deferred options include iOS, households, paid plans, rotating or complex
   shift patterns, ordering, public receipt submissions, user-facing price
   history, Quick Settings tiles, Wear OS, detailed strength progression,
   photo-based estimates, progress photos and expansion beyond initial chains.
-- Price coverage, professional review, platform policy verification and
-  infrastructure sizing are release dependencies. The previous calendar
+- Price coverage, platform policy verification and infrastructure
+  sizing are release dependencies. The previous calendar
   estimate predates the expanded scope and requires re-estimation.

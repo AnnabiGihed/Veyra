@@ -1,0 +1,13 @@
+@inherits ScreenBase<SleepViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Setup.SleepTitle")" Subtitle="@T("Setup.SleepWhy")">
+	@if (Model.Proposal is not null)
+	{
+		<SleepPlanReview Model="Model" Cancel="Cancel" OnConfirmed="OnDone" />
+	}
+	else
+	{
+		<SleepProfilePanels Model="Model" Cancel="Cancel" />
+		<RadzenButton class="vy-next vy-wide" Text="@T("Setup.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveProfileAsync(Cancel)" />
+	}
+</ScreenFrame>

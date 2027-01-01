@@ -3,15 +3,15 @@ namespace Veyra.Application.Features.Catalog.Seed;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Provides the development sample catalogue.
+/// Purpose     : Provides the starter content Veyra ships with.
 /// </summary>
 public interface ICatalogSampleSource
 {
 	#region Methods
 	/// <summary>
-	/// Reads the sample catalogue.
+	/// Reads the starter content.
 	/// </summary>
-	/// <returns>The catalogue.</returns>
+	/// <returns>The starter content.</returns>
 	SampleCatalog Read();
 	#endregion
 }

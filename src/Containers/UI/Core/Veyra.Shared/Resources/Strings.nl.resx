@@ -7,7 +7,9 @@
   <data name="Nav.Label" xml:space="preserve"><value>Hoofdnavigatie</value></data>
   <data name="Nav.Today" xml:space="preserve"><value>Vandaag</value></data>
   <data name="Nav.Bar.Sleep" xml:space="preserve"><value>Slaap</value></data>
-  <data name="Nav.More" xml:space="preserve"><value>Meer</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Nav.Open" xml:space="preserve"><value>Menu openen</value></data>
+  <data name="Nav.Close" xml:space="preserve"><value>Menu sluiten</value></data>
   <data name="Today.Completed" xml:space="preserve"><value>Voltooid</value></data>
   <data name="Shopping.BoughtAnyway" xml:space="preserve"><value>Toch gekocht: {0}</value></data>
   <data name="Health.LastWeight" xml:space="preserve"><value>Laatst gemeten: {0} kg op {1}.</value></data>
@@ -47,8 +49,8 @@
   <data name="SignIn.NotConfigured" xml:space="preserve"><value>Aanmelden is niet ingesteld in deze versie van de app.</value></data>
   <data name="SignIn.Cancelled" xml:space="preserve"><value>Aanmelden geannuleerd.</value></data>
   <data name="SignIn.Failed" xml:space="preserve"><value>Aanmelden is mislukt. Controleer de verbinding en probeer opnieuw.</value></data>
-  <data name="Onboarding.Title" xml:space="preserve"><value>Kies wat u wilt</value></data>
-  <data name="Onboarding.Intro" xml:space="preserve"><value>Alles staat uit tot u het kiest. U kunt dit overslaan en later in de instellingen aanpassen.</value></data>
+  <data name="Onboarding.Title" xml:space="preserve"><value>Kies wat je wilt</value></data>
+  <data name="Onboarding.Intro" xml:space="preserve"><value>Alles staat uit tot je het kiest. Je kunt dit overslaan en later in de instellingen aanpassen.</value></data>
   <data name="Onboarding.Done" xml:space="preserve"><value>Doorgaan</value></data>
   <data name="Privacy.Draft" xml:space="preserve"><value>Conceptteksten, nog niet juridisch nagekeken. Versie</value></data>
   <data name="Privacy.Accept" xml:space="preserve"><value>Ik ga akkoord</value></data>
@@ -142,7 +144,7 @@
   <data name="Pantry.Less" xml:space="preserve"><value>Eén minder</value></data>
   <data name="Pantry.More" xml:space="preserve"><value>Eén meer</value></data>
   <data name="Health.NoAdvice" xml:space="preserve"><value>Veyra geeft geen medisch advies. Raadpleeg een arts of diëtist.</value></data>
-  <data name="Health.NotReviewed" xml:space="preserve"><value>Niet nagekeken door een deskundige.</value></data>
+  <data name="Health.NotReviewed" xml:space="preserve"><value>Algemene schatting, niet nagekeken door een diëtist.</value></data>
   <data name="Health.Targets" xml:space="preserve"><value>Dagdoelen</value></data>
   <data name="Health.TargetValues" xml:space="preserve"><value>{0} kcal, {1} g eiwit, {2} ml water</value></data>
   <data name="Health.NoTarget" xml:space="preserve"><value>Nog geen doel.</value></data>
@@ -626,7 +628,7 @@
   <data name="Enum.ReminderCategory.Supplement" xml:space="preserve"><value>Supplementen</value></data>
   <data name="Enum.ReminderCategory.Shopping" xml:space="preserve"><value>Boodschappen</value></data>
   <data name="Enum.ReminderCategory.WeighIn" xml:space="preserve"><value>Weegmoment</value></data>
-  <data name="Enum.ReminderCategory.CheckIn" xml:space="preserve"><value>Gezondheidscheck</value></data>
+  <data name="Enum.ReminderCategory.CheckIn" xml:space="preserve"><value>Checks en instellingen</value></data>
   <data name="Enum.DayDifferenceKind.Added" xml:space="preserve"><value>toegevoegd</value></data>
   <data name="Enum.DayDifferenceKind.Removed" xml:space="preserve"><value>verwijderd</value></data>
   <data name="Enum.DayDifferenceKind.WakeMoved" xml:space="preserve"><value>opstaantijd verschoven</value></data>
@@ -840,4 +842,38 @@
   <data name="Enum.SleepAgeGroup.Teenager" xml:space="preserve"><value>13 tot 17</value></data>
   <data name="Enum.SleepAgeGroup.Adult" xml:space="preserve"><value>18 tot 64</value></data>
   <data name="Enum.SleepAgeGroup.Senior" xml:space="preserve"><value>65 of ouder</value></data>
+  <data name="Food.BarcodeUnknown" xml:space="preserve"><value>Nog geen product met deze barcode.</value></data>
+  <data name="Food.AddBarcode" xml:space="preserve"><value>Toevoegen aan mijn producten</value></data>
+  <data name="Credits.FoodFacts" xml:space="preserve"><value>Productgegevens: bijdragers van Open Food Facts, onder de Open Database License (ODbL).</value></data>
+  <data name="Credits.Prices" xml:space="preserve"><value>Prijzen: bijdragers van Open Prices, onder de Open Database License (ODbL).</value></data>
+  <data name="Credits.Title" xml:space="preserve"><value>Gegevensbronnen</value></data>
+  <data name="Credits.Starter" xml:space="preserve"><value>Recepten en waarden van ingrediënten: algemene schattingen voor Veyra, niet nagekeken door een diëtist. Controleer het etiket bij een allergie.</value></data>
+  <data name="Setup.Step" xml:space="preserve"><value>Stap {0} van {1}</value></data>
+  <data name="Setup.Save" xml:space="preserve"><value>Opslaan en doorgaan</value></data>
+  <data name="Setup.Skip" xml:space="preserve"><value>Nu overslaan</value></data>
+  <data name="Setup.SleepTitle" xml:space="preserve"><value>Je werk en slaap</value></data>
+  <data name="Setup.SleepWhy" xml:space="preserve"><value>Hiermee bepaalt Veyra wanneer je opstaat en gaat slapen.</value></data>
+  <data name="Setup.BodyTitle" xml:space="preserve"><value>Over jou</value></data>
+  <data name="Setup.BodyWhy" xml:space="preserve"><value>Nodig om je calorieën, eiwitten en water per dag te schatten.</value></data>
+  <data name="Setup.ConcernNote" xml:space="preserve"><value>Bij een gezondheidsprobleem berekent Veyra geen doel. Vraag raad aan je arts of diëtist.</value></data>
+  <data name="Setup.NoTarget" xml:space="preserve"><value>Doorgaan zonder doel</value></data>
+  <data name="Setup.MealsTitle" xml:space="preserve"><value>Wat je eet</value></data>
+  <data name="Setup.MealsWhy" xml:space="preserve"><value>Voorgestelde maaltijden houden rekening met je allergieën, dieet en kooktijd.</value></data>
+  <data name="Setup.ShoppingTitle" xml:space="preserve"><value>Waar en wanneer je winkelt</value></data>
+  <data name="Setup.ShoppingWhy" xml:space="preserve"><value>Je lijst is klaar op die dag, met de prijzen van je winkels als die bekend zijn.</value></data>
+  <data name="Setup.Done" xml:space="preserve"><value>Je instellingen</value></data>
+  <data name="Setup.DoneText" xml:space="preserve"><value>Alles is ingevuld. Je kunt het altijd aanpassen via het menu.</value></data>
+  <data name="Setup.LeftOver" xml:space="preserve"><value>Ontbreekt nog: {0}. Veyra herinnert je er af en toe aan.</value></data>
+  <data name="Setup.ToToday" xml:space="preserve"><value>Naar Vandaag</value></data>
+  <data name="Setup.Card" xml:space="preserve"><value>Rond je instellingen af</value></data>
+  <data name="Setup.CardText" xml:space="preserve"><value>Sommige functies hebben meer informatie nodig: {0}.</value></data>
+  <data name="Setup.Continue" xml:space="preserve"><value>Nu invullen</value></data>
+  <data name="Setup.Later" xml:space="preserve"><value>Herinner me over een week</value></data>
+  <data name="Enum.SetupStep.Features" xml:space="preserve"><value>functies</value></data>
+  <data name="Enum.SetupStep.Sleep" xml:space="preserve"><value>werk en slaap</value></data>
+  <data name="Enum.SetupStep.Body" xml:space="preserve"><value>lichaamsgegevens en dagdoel</value></data>
+  <data name="Enum.SetupStep.Meals" xml:space="preserve"><value>maaltijdvoorkeuren</value></data>
+  <data name="Enum.SetupStep.Shopping" xml:space="preserve"><value>winkeldag en winkels</value></data>
+  <data name="Reminder.Setup" xml:space="preserve"><value>Er ontbreekt informatie</value></data>
+  <data name="Setup.NoFeatures" xml:space="preserve"><value>Er staat nog geen functie aan. Zet in de instellingen aan wat je wilt gebruiken.</value></data>
 </root>

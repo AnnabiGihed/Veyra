@@ -167,13 +167,13 @@ public sealed class HealthViewModel(ScreenServices services, IDeviceSynchronizer
 	/// Saves the health profile, from which targets are worked out.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when the screen is up to date.</returns>
-	public Task SaveProfileAsync(CancellationToken cancellationToken)
+	/// <returns>Whether the server took the profile.</returns>
+	public Task<bool> SaveProfileAsync(CancellationToken cancellationToken)
 	{
 		if (BirthDate is not { } birthDate || HeightCm is not { } heightCm)
 		{
 			SayFillIn();
-			return Task.CompletedTask;
+			return Task.FromResult(false);
 		}
 
 		var request = new SaveHealthProfileRequest(
@@ -185,23 +185,59 @@ public sealed class HealthViewModel(ScreenServices services, IDeviceSynchronizer
 	/// Records today's weight.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when the screen is up to date.</returns>
-	public async Task LogWeightAsync(CancellationToken cancellationToken)
+	/// <returns>Whether the server took the weight.</returns>
+	public async Task<bool> LogWeightAsync(CancellationToken cancellationToken)
 	{
 		if (NewWeightKg is not { } weightKg)
 		{
 			SayFillIn();
-			return;
+			return false;
 		}
 
 		var today = await TodayAsync(cancellationToken).ConfigureAwait(false);
 		var request = new LogWeightRequest(
 			today, weightKg, MeasurementSource.Manual, null, Guid.CreateVersion7(), Services.Clock.GetUtcNow());
-		if (await ApplyAsync(Endpoints.LogWeight(request), cancellationToken).ConfigureAwait(false))
+		if (!await ApplyAsync(Endpoints.LogWeight(request), cancellationToken).ConfigureAwait(false))
 		{
-			NewWeightKg = null;
-			Notify();
+			return false;
 		}
+
+		NewWeightKg = null;
+		Notify();
+		return true;
+	}
+
+	/// <summary>
+	/// Saves everything a daily target needs and asks for one. Someone with a health concern gets no target, so neither a
+	/// weight nor a target is asked for.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>Whether nothing is left to answer; false while a field, a retry or the answer to the proposal is needed.</returns>
+	public async Task<bool> SaveAndProposeAsync(CancellationToken cancellationToken)
+	{
+		var canHaveTarget = !Concerns.Any();
+		if (canHaveTarget && Weights.Count == 0 && NewWeightKg is null)
+		{
+			SayFillIn();
+			return false;
+		}
+
+		if (!await SaveProfileAsync(cancellationToken).ConfigureAwait(false))
+		{
+			return false;
+		}
+
+		if (!canHaveTarget)
+		{
+			return true;
+		}
+
+		if (NewWeightKg is null || await LogWeightAsync(cancellationToken).ConfigureAwait(false))
+		{
+			await ProposeAsync(cancellationToken).ConfigureAwait(false);
+		}
+
+		return false;
 	}
 
 	/// <summary>

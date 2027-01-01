@@ -19,6 +19,10 @@
 					<li>@F("Food.Remaining", remaining)</li>
 				}
 			</ul>
+			@if (day is { TargetKcal: not null, IsTargetReviewed: false })
+			{
+				<p class="vy-unreviewed vy-note">@T("Health.NotReviewed")</p>
+			}
 			@if (day.Warnings.Contains("LowIntake", StringComparer.Ordinal))
 			{
 				<p role="alert">@T("Food.LowIntake")</p>
@@ -48,6 +52,10 @@
 				<label class="vy-field">@T("Food.Search")<input type="search" maxlength="100" @bind="Model.Term" /></label>
 				<RadzenButton class="vy-search" Icon="search" aria-label="@T("Food.Search")" Click="() => Model.SearchAsync(Cancel)" />
 			</div>
+			@if (Model.UnknownBarcode is { } barcode)
+			{
+				<a class="vy-link vy-add-barcode" href="food/mine?barcode=@barcode"><span>@T("Food.AddBarcode")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
+			}
 			@if (Model.Results.Count > 0)
 			{
 				<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.Quantity" class="vy-quantity" />

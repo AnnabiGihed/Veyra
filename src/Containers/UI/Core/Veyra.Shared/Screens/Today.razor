@@ -5,9 +5,17 @@
 
 <ScreenFrame Model="Model" Title="@T("Nav.Today")" Subtitle="@(Model.Day is { } shown ? Day(shown.Date) : null)" EmptyText="@T("Today.Empty")">
 	<Empty>
-		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="onboarding">@T("Today.ChooseFeatures")</a>
+		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="@(Model.HasNoFeatures ? "setup" : "settings")">@T("Today.ChooseFeatures")</a>
 	</Empty>
 	<ChildContent>
+		@if (Model.OpenSteps.Count > 0)
+		{
+			<Panel Title="@T("Setup.Card")" Icon="fact_check" Class="vy-setup-card">
+				<p>@F("Setup.CardText", string.Join(", ", Model.OpenSteps.Select(N)))</p>
+				<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="setup">@T("Setup.Continue")</a>
+				<RadzenButton class="vy-snooze vy-wide" Text="@T("Setup.Later")" ButtonStyle="ButtonStyle.Light" Click="() => Model.SnoozeSetupAsync(Cancel)" />
+			</Panel>
+		}
 		@if (Model.Day is { } day)
 		{
 			@if (day.Sleep is { } sleep)

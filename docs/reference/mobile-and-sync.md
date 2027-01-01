@@ -10,8 +10,10 @@ The API owns plans, policy and durable records.
 
 ## Screens
 
-- A bar at the bottom opens Today, Sleep, Meals and Shopping. "More" opens the
-  other sections.
+- A bar at the bottom opens Today, Sleep, Meals and Shopping. The menu button
+  at the top opens a side menu with every section.
+- After sign-in, a guided setup asks for the values that are still missing. See
+  [missing information](reminders-and-today.md#missing-information).
 - Work hours are entered once and count for every work day. A day with other
   hours is an exception that the user sets on that day. It keeps its own hours
   when the usual ones change, until the user returns it to them. The server

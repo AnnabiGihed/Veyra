@@ -98,12 +98,12 @@ html { background: var(--vy-page); scroll-padding-bottom: 7rem; -webkit-text-siz
 /* The host page sets no font, so text outside the library's controls would fall back to the browser's serif. */
 body { margin: 0; background: var(--vy-page); color: var(--vy-ink); font-family: var(--rz-text-font-family); font-size: 1rem; line-height: 1.45; }
 /* Long names and translations must wrap instead of pushing the page wider than the phone. */
-.vy-screen, .vy-nav, .vy-welcome { overflow-wrap: anywhere; }
+.vy-screen, .vy-side, .vy-nav, .vy-welcome { overflow-wrap: anywhere; }
 .vy-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.vy-screen :focus-visible, .vy-nav :focus-visible, .vy-welcome :focus-visible { outline: 3px solid var(--vy-accent); outline-offset: 2px; }
+.vy-screen :focus-visible, .vy-side :focus-visible, .vy-top :focus-visible, .vy-nav :focus-visible, .vy-welcome :focus-visible { outline: 3px solid var(--vy-accent); outline-offset: 2px; }
 
 /* Screen */
-.vy-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.vy-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .vy-main { flex: 1; width: 100%; max-width: 40rem; margin: 0 auto; }
 .vy-screen { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem 1rem 2rem; }
 .vy-screen p { margin: 0; }
@@ -218,6 +218,10 @@ body { margin: 0; background: var(--vy-page); color: var(--vy-ink); font-family:
 .vy-screen .rz-button.vy-check.rz-light .rzi { opacity: 0; }
 .vy-screen button:disabled { opacity: .5; }
 
+.vy-setup-progress { --vy-tone: var(--vy-accent); --vy-tone-soft: var(--vy-accent-soft); display: flex; flex-direction: column; gap: .5rem; padding: .75rem 1rem 0; outline: none; color: var(--vy-muted); font-weight: 600; }
+.vy-setup-progress p { margin: 0; }
+.vy-setup-end { padding: 0 1rem 2rem; }
+.vy-setup-end .vy-wide { margin-top: -1rem; }
 .vy-button-link { text-align: center; text-decoration: none; }
 .vy-quick-amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); gap: .5rem; }
 
@@ -320,7 +324,6 @@ html:root .rz-alert.rz-success { background: var(--vy-success-soft); }
 .vy-welcome-actions p { font-size: .875rem; color: var(--vy-muted); text-align: center; }
 
 /* Bar: it stays at the bottom of the window and keeps its place in the page, so it never hides the last content. */
-.vy-demo-bar { display: flex; justify-content: flex-end; padding: .5rem 1rem 0; }
 .vy-nav { position: sticky; bottom: 0; z-index: 5; background: var(--vy-surface); box-shadow: 0 -1px 0 var(--vy-line), 0 -8px 24px rgba(29, 26, 51, .06); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .vy-bar { display: flex; flex-wrap: wrap; max-width: 40rem; margin: 0 auto; padding: .375rem .25rem; }
 /* A longer word, such as the Dutch one for shopping, takes more room than its neighbours instead of breaking. */
@@ -332,12 +335,25 @@ html:root .rz-alert.rz-success { background: var(--vy-success-soft); }
 /* Android's large text also enlarges an icon, which is a letter of a font, but not a width given in pixels, rem or em: its
    box has to follow the letter, or the icon covers the label under or beside it. */
 html:root .rzi { width: auto; height: auto; line-height: 1; }
-.vy-more-scrim { position: fixed; inset: 0; z-index: 4; border: 0; background: rgba(13, 11, 40, .5); }
-.vy-more-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .5rem; max-width: 40rem; max-height: 65vh; margin: 0 auto; padding: 1rem; overflow-y: auto; list-style: none; }
-.vy-more-panel a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .375rem; height: 100%; min-height: 5.5rem; padding: .75rem .25rem; border: 2px solid transparent; border-radius: var(--vy-radius-small); background: var(--vy-raised); color: var(--vy-ink); font-size: .875rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
-.vy-more-panel a .rzi { font-size: 1.625rem; color: var(--vy-accent); }
-.vy-more-panel a[aria-current] { border-color: var(--vy-accent); font-weight: 800; }
-.vy-nav:has(.vy-more-panel) { border-radius: 1.5rem 1.5rem 0 0; }
+
+/* Side menu: it slides over the page on a phone and stays beside it on a wide window. */
+.vy-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 3rem; padding: calc(.25rem + env(safe-area-inset-top, 0px)) 1rem 0 .5rem; }
+.vy-icon-button { flex: none; display: grid; place-items: center; min-width: 3rem; min-height: 3rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--vy-ink); font: inherit; cursor: pointer; }
+.vy-icon-button .rzi { font-size: 1.625rem; }
+.vy-side { position: fixed; inset: 0 auto 0 0; z-index: 7; display: flex; flex-direction: column; gap: .5rem; box-sizing: border-box; width: min(19rem, 86vw); padding: calc(.5rem + env(safe-area-inset-top, 0px)) .75rem calc(1rem + env(safe-area-inset-bottom, 0px)); overflow-y: auto; border-radius: 0 1.5rem 1.5rem 0; background: var(--vy-surface); box-shadow: 0 0 2.5rem rgba(13, 11, 40, .25); visibility: hidden; transform: translateX(-100%); transition: transform .2s ease-out, visibility .2s; }
+.vy-side-open { visibility: visible; transform: none; }
+.vy-side-head { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; padding-left: .875rem; }
+.vy-side-name { font-size: 1.5rem; font-weight: 750; font-variation-settings: "wdth" 112; letter-spacing: -.02em; }
+.vy-side ul { display: flex; flex-direction: column; gap: .125rem; margin: 0; padding: 0; list-style: none; }
+.vy-side a { display: flex; align-items: center; gap: .875rem; min-height: 3rem; padding: .25rem .875rem; border-radius: var(--vy-radius-small); color: var(--vy-ink); font-weight: 600; line-height: 1.2; text-decoration: none; }
+.vy-side a .rzi { flex: none; font-size: 1.5rem; color: var(--vy-accent); }
+.vy-side a[aria-current] { background: var(--vy-accent-soft); color: var(--vy-accent-strong); font-weight: 800; }
+.vy-scrim { position: fixed; inset: 0; z-index: 6; background: rgba(13, 11, 40, .5); }
+@media (min-width: 60rem) {
+	.vy-shell { padding-left: 17rem; }
+	.vy-side { width: 17rem; border-radius: 0; box-shadow: 1px 0 0 var(--vy-line); visibility: visible; transform: none; }
+	.vy-side-close, .vy-menu, .vy-scrim, .vy-nav { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { transition: none !important; }

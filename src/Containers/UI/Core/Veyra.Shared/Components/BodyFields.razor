@@ -1,0 +1,10 @@
+@inherits FormPanels<HealthViewModel>
+
+<label class="vy-field">@T("Health.BirthDate")<input type="date" @bind="Model.BirthDate" /></label>
+<NumberField Label="@T("Health.Height")" @bind-Value="Model.HeightCm" class="vy-height" />
+<label class="vy-field">@T("Health.Formula")<RadzenDropDown Disabled="IsUnknown(Model.FormulaReference)" @bind-Value="Model.FormulaReference" Data="Choices<FormulaReference>()" TextProperty="Text" ValueProperty="Value" /></label>
+<UpdateNotice When="IsUnknown(Model.FormulaReference)" />
+<label class="vy-field">@T("Health.Activity")<RadzenDropDown Disabled="IsUnknown(Model.ActivityLevel)" @bind-Value="Model.ActivityLevel" Data="Choices<ActivityLevel>()" TextProperty="Text" ValueProperty="Value" /></label>
+<UpdateNotice When="IsUnknown(Model.ActivityLevel)" />
+<MultiChips Label="@T("Health.Concerns")" IsDisabled="HasUnknown(Model.Concerns)" @bind-Values="Model.Concerns" Choices="Choices<HealthConcern>().Where(choice => choice.Value != HealthConcern.None)" />
+<UpdateNotice When="HasUnknown(Model.Concerns)" />

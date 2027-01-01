@@ -16,7 +16,7 @@ public sealed class RoutineReminderSource(ISchedulePlanRepository plans, IFeatur
 {
 	#region IReminderSource Implementation
 	/// <inheritdoc />
-	public VeyraFeature Feature => VeyraFeature.Routines;
+	public VeyraFeature? Feature => VeyraFeature.Routines;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ReminderCandidate>> ReadAsync(ReminderWindow window, CancellationToken cancellationToken)

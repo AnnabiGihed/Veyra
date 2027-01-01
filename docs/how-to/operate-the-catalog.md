@@ -40,6 +40,19 @@ A list shows only the actions that are possible. You see **Publish** when a
 record has something to publish, and **Withdraw** when it is published. On a
 small screen, scroll the table sideways to reach the actions.
 
+## Know the starter content
+
+Each start of the API adds the shipped ingredients, recipes, foods and products
+that are missing. It also records the approval of Open Prices as a price source
+when no decision exists. It never changes a record that is already stored.
+
+- To remove a shipped ingredient, recipe or food, withdraw it. The next start
+  leaves it withdrawn.
+- To stop using Open Prices, refuse the source. The next start keeps your
+  decision.
+- To add nothing at a start, set `Catalog:SeedsStarterContent` to `false`. See
+  the [configuration reference](../reference/configuration.md).
+
 ## Curate content
 
 1. Sign in with an authorized operator account and open the relevant

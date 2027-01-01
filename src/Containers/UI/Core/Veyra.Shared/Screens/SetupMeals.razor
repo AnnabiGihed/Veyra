@@ -1,0 +1,7 @@
+@inherits ScreenBase<MealPreferencesViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Setup.MealsTitle")" Subtitle="@T("Setup.MealsWhy")">
+	<MealPreferencesPanels Model="Model" Cancel="Cancel" />
+	<UnsavedPreferences Model="Model" />
+	<RadzenButton class="vy-next vy-wide" Text="@T("Setup.Save")" Disabled="Model.IsBusy || Model.IsLocked" Click="SaveAsync" />
+</ScreenFrame>

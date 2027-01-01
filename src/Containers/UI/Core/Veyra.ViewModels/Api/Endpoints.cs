@@ -125,6 +125,12 @@ public static class Endpoints
 	public static ApiRequest<TodayView> Today() => new(HttpMethod.Get, "today");
 
 	/// <summary>
+	/// Reads which setup steps are unfinished.
+	/// </summary>
+	/// <returns>The call.</returns>
+	public static ApiRequest<SetupView> Setup() => new(HttpMethod.Get, "setup");
+
+	/// <summary>
 	/// Reads the reminders of the next fourteen days.
 	/// </summary>
 	/// <returns>The call.</returns>
@@ -419,6 +425,11 @@ public static class Endpoints
 	/// The cache key of the shops the person chose, kept so they can be shown by name; it is not a call.
 	/// </summary>
 	public const string ChosenStoresKey = "retail/stores/chosen";
+
+	/// <summary>
+	/// The cache key of the time until which the setup card of Today stays away; it is not a path of the server.
+	/// </summary>
+	public const string SetupSnoozeKey = "device/setup-snooze";
 
 	/// <summary>
 	/// Lists the shops around a position. Read it without the cache: the path holds where the person is.

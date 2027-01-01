@@ -55,6 +55,13 @@ public interface IRecipeRepository
 	Task<bool> IsIngredientUsedAsync(Guid ingredientId, CancellationToken cancellationToken);
 
 	/// <summary>
+	/// Lists the recipes everyone shares, whatever their status, without tracking them.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>The shared recipes.</returns>
+	Task<IReadOnlyList<Recipe>> ListSharedAsync(CancellationToken cancellationToken);
+
+	/// <summary>
 	/// Stages a new recipe.
 	/// </summary>
 	/// <param name="recipe">The recipe.</param>

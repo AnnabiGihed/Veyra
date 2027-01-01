@@ -24,7 +24,7 @@ public sealed class MealReminderSource(ISender sender) : IReminderSource
 
 	#region IReminderSource Implementation
 	/// <inheritdoc />
-	public VeyraFeature Feature => VeyraFeature.Meals;
+	public VeyraFeature? Feature => VeyraFeature.Meals;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ReminderCandidate>> ReadAsync(ReminderWindow window, CancellationToken cancellationToken)

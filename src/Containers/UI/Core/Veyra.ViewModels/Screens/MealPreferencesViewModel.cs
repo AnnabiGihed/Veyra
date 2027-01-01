@@ -36,6 +36,11 @@ public sealed class MealPreferencesViewModel(ScreenServices services) : ScreenVi
 	public IReadOnlyList<Allergen> SavedAllergies => saved?.Details.Allergies ?? [];
 
 	/// <summary>
+	/// Gets the allergies the server holds, as words.
+	/// </summary>
+	public string SavedAllergyList => SavedAllergies.Count == 0 ? Localizer["Common.None"] : string.Join(", ", SavedAllergies.Select(Localizer.Name));
+
+	/// <summary>
 	/// Gets a value indicating whether the last save did not reach the server.
 	/// </summary>
 	public bool IsSaveFailed { get; private set; }
@@ -110,12 +115,12 @@ public sealed class MealPreferencesViewModel(ScreenServices services) : ScreenVi
 	/// Saves the preferences.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when the server answered.</returns>
-	public async Task SaveAsync(CancellationToken cancellationToken)
+	/// <returns>Whether the server took the preferences.</returns>
+	public async Task<bool> SaveAsync(CancellationToken cancellationToken)
 	{
 		if (saved is null)
 		{
-			return;
+			return false;
 		}
 
 		var request = Endpoints.SaveMealPreferences(new SaveMealPreferencesRequest(Form.ToDetails(saved.Details), saved.Version));
@@ -126,6 +131,7 @@ public sealed class MealPreferencesViewModel(ScreenServices services) : ScreenVi
 		}
 
 		Notify();
+		return !IsSaveFailed;
 	}
 	#endregion
 

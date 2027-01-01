@@ -20,11 +20,12 @@
 			</div>
 		</section>
 	}
-	<Fold Title="@T(Model.Form.Id is null ? "Foods.Add" : "Foods.Change")" Icon="add_circle" Edited="@(Model.Form.Id is null ? null : Model.Form)" IsOpen="Model.Foods.Count == 0">
+	<Fold Title="@T(Model.Form.Id is null ? "Foods.Add" : "Foods.Change")" Icon="add_circle" Edited="@(Model.Form.Id is null ? null : Model.Form)" IsOpen="Model.Foods.Count == 0 || Barcode is not null">
 		<div class="vy-line-actions">
 			<label class="vy-field">@T("Foods.Barcode")<input type="text" inputmode="numeric" maxlength="14" @bind="Model.Form.Barcode" /></label>
 			<RadzenButton Text="@T("Foods.Prefill")" ButtonStyle="ButtonStyle.Light" Click="() => Model.PrefillAsync(Cancel)" />
 		</div>
+		<p class="vy-note">@T("Credits.FoodFacts")</p>
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-food-name" @bind="Model.Form.Name" /></label>
 		<label class="vy-field">@T("Foods.Brand")<input type="text" maxlength="100" @bind="Model.Form.Brand" /></label>
 		<ChoiceChips Label="@T("Foods.Unit")" IsDisabled="IsUnknown(Model.Form.Unit)" @bind-Value="Model.Form.Unit" Choices="Choices<MeasureUnit>().Where(choice => choice.Value != MeasureUnit.Piece)" />

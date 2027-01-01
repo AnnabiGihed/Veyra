@@ -14,7 +14,7 @@ public sealed class SupplementReminderSource(ISupplementRepository supplements) 
 {
 	#region IReminderSource Implementation
 	/// <inheritdoc />
-	public VeyraFeature Feature => VeyraFeature.Supplements;
+	public VeyraFeature? Feature => VeyraFeature.Supplements;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ReminderCandidate>> ReadAsync(ReminderWindow window, CancellationToken cancellationToken)

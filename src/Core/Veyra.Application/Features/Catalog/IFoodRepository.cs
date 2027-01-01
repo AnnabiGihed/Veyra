@@ -58,6 +58,13 @@ public interface IFoodRepository
 	Task<PageResult<Food>> ListOwnAsync(AccountId owner, int page, int pageSize, CancellationToken cancellationToken);
 
 	/// <summary>
+	/// Lists the foods everyone shares, whatever their status, without tracking them.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>The shared foods.</returns>
+	Task<IReadOnlyList<Food>> ListSharedAsync(CancellationToken cancellationToken);
+
+	/// <summary>
 	/// Stages a new food.
 	/// </summary>
 	/// <param name="food">The food.</param>

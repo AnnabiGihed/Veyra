@@ -1,9 +1,10 @@
 # Security, privacy and health safeguards
 
 The approved scope requires private account data, consent by purpose,
-individual feature controls and professional review. This design describes
-implementation and release checks. It does not declare legal or medical
-compliance.
+individual feature controls, and a professional review or the owner's
+acceptance of the exact health policy ([ADR-0022][health-release]). This design
+describes implementation and release checks. It does not declare legal or
+medical compliance.
 
 ## Identity and trust boundaries
 
@@ -91,10 +92,13 @@ server loses this record too
 - Require explicit confirmation for nutrition target changes. Apply
   server-side safety, eligibility and allergy rules even when a user
   accepts a recommendation or switches enabled modules.
-- Require dietitian review before using calorie floors, BMI and target
-  calculations, hydration adjustments, suitability conditions, allergen
-  rules or storage instructions in released behavior. Treat figures from
-  the approved plan as draft health parameters until reviewed.
+- Treat calorie floors, BMI and target calculations, hydration adjustments and
+  suitability conditions as draft until a dietitian reviewed them. Release a
+  draft only when the owner accepted its exact version, and label its targets
+  as not reviewed ([ADR-0022][health-release]).
+- The allergen and storage data of the starter content ship without a
+  professional review. That acceptance does not cover them by version. Tell
+  users to read the label of each product.
 - Verify Play declarations, account deletion, exact alarms, full-screen
   notifications, and Health Connect permission declarations against
   the release target and policies. Record reviewer and evidence.
@@ -105,3 +109,4 @@ See [Health Connect requirements][health-connect] and the
 [gdpr]: https://eur-lex.europa.eu/eli/reg/2016/679/oj
 [health-connect]: https://developer.android.com/health-and-fitness/health-connect/get-started
 [play-health]: https://support.google.com/googleplay/android-developer/answer/14738291
+[health-release]: ../adr/0022-release-health-estimates-and-open-data.md

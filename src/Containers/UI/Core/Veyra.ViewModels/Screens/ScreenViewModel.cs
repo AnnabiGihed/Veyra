@@ -55,6 +55,11 @@ public abstract class ScreenViewModel(ScreenServices services)
 	public bool IsProblem { get; private set; }
 
 	/// <summary>
+	/// Gets a value indicating whether the last action ended with a problem that is still shown.
+	/// </summary>
+	public bool HasProblem => IsProblem && Message is not null;
+
+	/// <summary>
 	/// Gets a value indicating whether the demo is shown, where nothing can be changed.
 	/// </summary>
 	public bool IsDemo => Services.Sessions.State == SessionState.Demo;

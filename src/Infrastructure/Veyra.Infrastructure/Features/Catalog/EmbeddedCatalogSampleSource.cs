@@ -4,11 +4,15 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Veyra.Application.Features.Catalog.Seed;
 using Veyra.Domain.Features.Catalog;
+using Veyra.Domain.Features.Pantry;
+using Veyra.Domain.Features.Retail;
+using Veyra.Infrastructure.Features.Retail;
 
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Reads the sample catalogue shipped with the application. The content is unreviewed development data.
+/// Purpose     : Reads the starter content shipped with the application: general estimates nobody reviewed, and packs from
+///               Open Food Facts.
 /// </summary>
 public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 {
@@ -17,6 +21,26 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// The name of the embedded file.
 	/// </summary>
 	private const string ResourceName = "Veyra.Infrastructure.Features.Catalog.sample-catalog.json";
+
+	/// <summary>
+	/// The name of the embedded file with packs, kept apart because its data comes from Open Food Facts under the ODbL.
+	/// </summary>
+	private const string ProductsName = "Veyra.Infrastructure.Features.Catalog.sample-products.json";
+
+	/// <summary>
+	/// What a pack names as its source, which the licence of the data asks for.
+	/// </summary>
+	private const string ProductSource = "Open Food Facts";
+
+	/// <summary>
+	/// Where the decision to use the open sources is written down.
+	/// </summary>
+	private const string GrantEvidence = "ADR-0022: the owner accepted the Open Database License (ODbL) 1.0 on 2027-01-01.";
+
+	/// <summary>
+	/// The licence of the open sources.
+	/// </summary>
+	private const string LicenseAddress = "https://opendatacommons.org/licenses/odbl/1-0/";
 
 	/// <summary>
 	/// The day the sample values were written.
@@ -34,9 +58,9 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// The source recorded on every sample entry.
 	/// </summary>
 	private static readonly ContentSource Source = new(
-		"Veyra sample data, not reviewed",
+		"Veyra starter data, not reviewed",
 		null,
-		"Written for development",
+		"Written for Veyra",
 		DateOnly.ParseExact(SourceDate, "O", System.Globalization.CultureInfo.InvariantCulture));
 	#endregion
 
@@ -44,17 +68,78 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// <inheritdoc />
 	public SampleCatalog Read()
 	{
-		using var stream = typeof(EmbeddedCatalogSampleSource).Assembly.GetManifestResourceStream(ResourceName)
-			?? throw new InvalidOperationException($"The embedded file {ResourceName} is missing.");
-		var file = JsonSerializer.Deserialize<SampleFile>(stream, Options)
-			?? throw new InvalidOperationException($"The embedded file {ResourceName} is empty.");
+		var file = ReadFile<SampleFile>(ResourceName);
 		return new SampleCatalog(
 			[.. file.Ingredients.Select(ToIngredient)],
-			[.. file.Recipes.Select(ToRecipe)]);
+			[.. file.Recipes.Select(ToRecipe)],
+			[.. file.Ingredients.Select(ToFood), .. file.Foods.Select(ToFood)],
+			[.. ReadFile<ProductsFile>(ProductsName).Products.Select(ToProduct)],
+			[new SampleGrant(OpenPricesSource.SourceName, new GrantDetails(RightsStatus.Approved, GrantEvidence, new Uri(LicenseAddress), null))]);
 	}
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Reads an embedded file.
+	/// </summary>
+	/// <typeparam name="TFile">What it holds.</typeparam>
+	/// <param name="name">The name of the resource.</param>
+	/// <returns>The content.</returns>
+	/// <exception cref="InvalidOperationException">The build left the file out, or it is empty.</exception>
+	private static TFile ReadFile<TFile>(string name)
+	{
+		using var stream = typeof(EmbeddedCatalogSampleSource).Assembly.GetManifestResourceStream(name)
+			?? throw new InvalidOperationException($"The embedded file {name} is missing.");
+		return JsonSerializer.Deserialize<TFile>(stream, Options)
+			?? throw new InvalidOperationException($"The embedded file {name} is empty.");
+	}
+
+	/// <summary>
+	/// Maps eight values per 100 grams or millilitres, in the order of <see cref="Nutrients"/>.
+	/// </summary>
+	/// <param name="values">The values.</param>
+	/// <returns>The nutrients.</returns>
+	private static Nutrients ToNutrients(IReadOnlyList<decimal> values) =>
+		new(values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7]);
+
+	/// <summary>
+	/// Offers an ingredient as a food that can be logged.
+	/// </summary>
+	/// <param name="row">The row of the ingredient.</param>
+	/// <returns>The food.</returns>
+	private static SampleFood ToFood(IngredientRow row) =>
+		new(row.Key, row.Key, new FoodDetails(new LocalizedText(row.En, row.Fr, row.Nl), null, null, ToNutrients(row.Per100), row.Serving, row.Unit, row.Allergens ?? [], null, Source));
+
+	/// <summary>
+	/// Maps a prepared food.
+	/// </summary>
+	/// <param name="row">The row.</param>
+	/// <returns>The food.</returns>
+	private static SampleFood ToFood(FoodRow row) =>
+		new(row.Key, null, new FoodDetails(new LocalizedText(row.En, row.Fr, row.Nl), null, null, ToNutrients(row.Per100), row.Serving, row.Unit, row.Allergens ?? [], null, Source));
+
+	/// <summary>
+	/// Maps a pack.
+	/// </summary>
+	/// <param name="row">The row.</param>
+	/// <returns>The pack.</returns>
+	private static SampleProduct ToProduct(ProductRow row) =>
+		new(row.Ingredient, new ProductDetails(ChainOf(row.Chain), row.Name, row.Barcode, row.Quantity, row.Unit, null, row.Aisle, ProductSource));
+
+	/// <summary>
+	/// Finds the chain that sells a house brand.
+	/// </summary>
+	/// <param name="name">The name of the chain, or <see langword="null"/> for a brand several shops sell.</param>
+	/// <returns>The chain, or <see langword="null"/>.</returns>
+	/// <exception cref="InvalidOperationException">The file names an unknown chain.</exception>
+	private static Guid? ChainOf(string? name) => name switch
+	{
+		null => null,
+		"Colruyt" => Chain.ColruytId.Value,
+		"Carrefour" => Chain.CarrefourId.Value,
+		_ => throw new InvalidOperationException($"The chain {name} is unknown."),
+	};
+
 	/// <summary>
 	/// Completes an ingredient of the file.
 	/// </summary>
@@ -62,10 +147,9 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// <returns>The sample ingredient.</returns>
 	private static SampleIngredient ToIngredient(IngredientRow row)
 	{
-		var n = row.Per100;
 		var details = new IngredientDetails(
 			new LocalizedText(row.En, row.Fr, row.Nl),
-			new Nutrients(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7]),
+			ToNutrients(row.Per100),
 			row.Allergens ?? [],
 			row.Diets ?? [],
 			[row.Key],
@@ -92,7 +176,7 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 			row.Servings,
 			row.Meals,
 			[],
-			[.. row.Steps.Select(step => new RecipeStep(new LocalizedText(step.En), step.Minutes, step.IsActive))],
+			[.. row.Steps.Select(step => new RecipeStep(new LocalizedText(step.En, step.Fr, step.Nl), step.Minutes, step.IsActive))],
 			row.Equipment ?? [],
 			row.Prep,
 			row.Active,
@@ -100,6 +184,7 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 			row.Cleaning,
 			[.. new[] { new StorageRule(StorageKind.Refrigerated, row.FridgeDays), new StorageRule(StorageKind.Frozen, row.FreezerDays) }.Where(rule => rule.Days > 0)]);
 		return new SampleRecipe(
+			row.Key,
 			content,
 			[.. row.Lines.Select(line => new SampleLine(line.Key, line.Quantity, line.Unit, line.IsOptional, line.Substitutes ?? []))]);
 	}
@@ -113,7 +198,53 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// </summary>
 	/// <param name="Ingredients">The ingredients.</param>
 	/// <param name="Recipes">The recipes.</param>
-	private sealed record SampleFile(IReadOnlyList<IngredientRow> Ingredients, IReadOnlyList<RecipeRow> Recipes);
+	/// <param name="Foods">The prepared foods.</param>
+	private sealed record SampleFile(IReadOnlyList<IngredientRow> Ingredients, IReadOnlyList<RecipeRow> Recipes, IReadOnlyList<FoodRow> Foods);
+
+	/// <summary>
+	/// Author      : Gihed Annabi
+	/// Date        : 01-2027
+	/// Purpose     : Mirrors one prepared food of the embedded file.
+	/// </summary>
+	/// <param name="Key">The reference name.</param>
+	/// <param name="En">English name.</param>
+	/// <param name="Fr">French name.</param>
+	/// <param name="Nl">Dutch name.</param>
+	/// <param name="Per100">The values per 100, in the order of an ingredient.</param>
+	/// <param name="Unit">Grams or millilitres.</param>
+	/// <param name="Serving">The usual amount.</param>
+	/// <param name="Allergens">The allergens.</param>
+	private sealed record FoodRow(
+		string Key,
+		string En,
+		string Fr,
+		string Nl,
+		IReadOnlyList<decimal> Per100,
+		MeasureUnit Unit,
+		decimal Serving,
+		IReadOnlyList<Allergen>? Allergens);
+
+	/// <summary>
+	/// Author      : Gihed Annabi
+	/// Date        : 01-2027
+	/// Purpose     : Mirrors the root of the embedded file with packs.
+	/// </summary>
+	/// <param name="Products">The packs.</param>
+	private sealed record ProductsFile(IReadOnlyList<ProductRow> Products);
+
+	/// <summary>
+	/// Author      : Gihed Annabi
+	/// Date        : 01-2027
+	/// Purpose     : Mirrors one pack of the embedded file.
+	/// </summary>
+	/// <param name="Ingredient">The ingredient it holds.</param>
+	/// <param name="Barcode">The digits under the code.</param>
+	/// <param name="Name">The name on the pack.</param>
+	/// <param name="Quantity">The content.</param>
+	/// <param name="Unit">The unit of the content.</param>
+	/// <param name="Aisle">Where it lies in the shop.</param>
+	/// <param name="Chain">The chain of a house brand.</param>
+	private sealed record ProductRow(string Ingredient, string Barcode, string Name, decimal Quantity, QuantityUnit Unit, Aisle Aisle, string? Chain);
 
 	/// <summary>
 	/// Author      : Gihed Annabi
@@ -127,6 +258,7 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// <param name="Per100">Energy, protein, carbohydrate, sugars, fat, saturated fat, fibre and salt per 100.</param>
 	/// <param name="Aisle">The aisle.</param>
 	/// <param name="Unit">Grams or millilitres.</param>
+	/// <param name="Serving">The usual amount when it is logged on its own.</param>
 	/// <param name="GramsPerPiece">The amount of one piece.</param>
 	/// <param name="ShelfLifeDays">How long it keeps.</param>
 	/// <param name="IsPantryStaple">Whether kitchens usually hold it.</param>
@@ -141,6 +273,7 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 		IReadOnlyList<decimal> Per100,
 		Aisle Aisle,
 		MeasureUnit Unit,
+		decimal Serving,
 		decimal? GramsPerPiece,
 		int? ShelfLifeDays,
 		bool IsPantryStaple,
@@ -153,6 +286,7 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// Date        : 12-2026
 	/// Purpose     : Mirrors one recipe of the embedded file.
 	/// </summary>
+	/// <param name="Key">The reference name.</param>
 	/// <param name="En">English name.</param>
 	/// <param name="Fr">French name.</param>
 	/// <param name="Nl">Dutch name.</param>
@@ -169,6 +303,7 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// <param name="Lines">The ingredient amounts.</param>
 	/// <param name="Steps">The preparation.</param>
 	private sealed record RecipeRow(
+		string Key,
 		string En,
 		string Fr,
 		string Nl,
@@ -200,11 +335,13 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// <summary>
 	/// Author      : Gihed Annabi
 	/// Date        : 12-2026
-	/// Purpose     : Mirrors one preparation step of the embedded file, which has English text only.
+	/// Purpose     : Mirrors one preparation step of the embedded file.
 	/// </summary>
-	/// <param name="En">What to do.</param>
+	/// <param name="En">What to do, in English.</param>
+	/// <param name="Fr">What to do, in French.</param>
+	/// <param name="Nl">What to do, in Dutch.</param>
 	/// <param name="Minutes">How long.</param>
 	/// <param name="IsActive">Whether it needs attention.</param>
-	private sealed record StepRow(string En, int Minutes, bool IsActive);
+	private sealed record StepRow(string En, string Fr, string Nl, int Minutes, bool IsActive);
 	#endregion
 }

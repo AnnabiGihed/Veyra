@@ -22,6 +22,7 @@ using Veyra.Application.Features.Privacy;
 using Veyra.Application.Features.Retail;
 using Veyra.Application.Features.Retail.Imports;
 using Veyra.Application.Features.Scheduling;
+using Veyra.Application.Features.Setup;
 using Veyra.Application.Features.Shared;
 using Veyra.Application.Features.Shopping;
 using Veyra.Application.Features.Shopping.Complete;
@@ -102,6 +103,8 @@ public static class ApplicationServiceCollectionExtensions
 		services.AddScoped<SyncHintDispatcher>();
 		services.AddScoped<EndedSessionDevices>();
 		services.AddScoped<ReminderService>();
+		services.AddScoped<BodySetupReader>();
+		services.AddScoped<SetupStatusReader>();
 		AddReminderSources(services);
 		AddTodaySources(services);
 	}
@@ -120,6 +123,7 @@ public static class ApplicationServiceCollectionExtensions
 		services.AddScoped<IReminderSource, ShoppingReminderSource>();
 		services.AddScoped<IReminderSource, WeighInReminderSource>();
 		services.AddScoped<IReminderSource, CheckInReminderSource>();
+		services.AddScoped<IReminderSource, SetupReminderSource>();
 	}
 
 	/// <summary>

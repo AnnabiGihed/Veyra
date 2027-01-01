@@ -7,10 +7,22 @@
 - Ask how much sleep you need at `/api/v1/sleep/recommendation`. The answer
   uses your age and, when you logged enough nights, how you sleep before work
   days and free days. The app shows the reasons and the sources.
+- A guided setup at the first start asks for the features you want and for the
+  values they need. You can skip each step.
+- Today shows a card when information is missing, and a reminder follows on
+  Sunday. `GET /api/v1/setup` lists the missing steps.
+- The app ships with ingredients, 62 recipes, foods and products of Belgian
+  supermarkets, so it can suggest meals and make a shopping list.
+- Look up a food by its barcode with Open Food Facts, and compare the prices
+  that Open Prices knows. Many products have no price yet.
 - Type your sleep need in hours and minutes. The slider stays as a second way.
 
 ### Changed
 
+- A side menu with every section replaces the "More" button. Android's Back
+  closes it.
+- Meal plans and daily targets work on the public server. A target says that it
+  is a general estimate that no dietitian reviewed.
 - The ringing alarm has a new screen with a large clock and large buttons. It
   also opens when you are using the app.
 

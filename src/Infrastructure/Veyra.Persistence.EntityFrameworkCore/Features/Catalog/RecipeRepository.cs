@@ -80,6 +80,10 @@ public sealed class RecipeRepository(VeyraDbContext dbContext) : IRecipeReposito
 	}
 
 	/// <inheritdoc />
+	public async Task<IReadOnlyList<Recipe>> ListSharedAsync(CancellationToken cancellationToken) =>
+		await dbContext.Set<Recipe>().AsNoTracking().Where(row => row.OwnerAccountId == null).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+	/// <inheritdoc />
 	public void Add(Recipe recipe) => dbContext.Add(recipe);
 
 	/// <inheritdoc />

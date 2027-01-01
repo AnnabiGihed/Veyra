@@ -49,9 +49,10 @@ public sealed class Food : LightweightAggregateRoot<FoodId>
 	/// <summary>
 	/// Initializes a new instance of the <see cref="Food"/> class.
 	/// </summary>
+	/// <param name="id">The identifier.</param>
 	/// <param name="owner">The owner of a custom food.</param>
-	private Food(AccountId? owner)
-		: base(FoodId.New())
+	private Food(FoodId id, AccountId? owner)
+		: base(id)
 	{
 		OwnerAccountId = owner;
 		Status = owner is null ? CatalogStatus.Draft : CatalogStatus.Published;
@@ -64,10 +65,11 @@ public sealed class Food : LightweightAggregateRoot<FoodId>
 	/// </summary>
 	/// <param name="details">What was recorded.</param>
 	/// <param name="owner">The owner of a custom food, or null for a shared one.</param>
+	/// <param name="id">The identifier of shipped content, or <see langword="null"/> to create one.</param>
 	/// <returns>The food, or the validation failure.</returns>
-	public static Result<Food> Create(FoodDetails details, AccountId? owner)
+	public static Result<Food> Create(FoodDetails details, AccountId? owner, FoodId? id = null)
 	{
-		var food = new Food(owner);
+		var food = new Food(id ?? FoodId.New(), owner);
 		var updated = food.Update(details);
 		return updated.IsSuccess ? food : Result.Failure<Food>(updated.Error, updated.ResultExceptionType);
 	}

@@ -65,7 +65,7 @@ public sealed class ScreenTests : AppContext
 		Api.Answers[typeof(HydrationDayView)] = new HydrationDayView(Date, new HydrationTarget(2000, false, "p1", false), 500, 1500, [], []);
 		var screen = Render<Water>();
 		screen.WaitForElement("button.vy-quick");
-		Assert.Contains("Not reviewed", screen.Markup, StringComparison.Ordinal);
+		Assert.Contains("not reviewed", screen.Markup, StringComparison.Ordinal);
 		Api.Failure = ApiError.Unreachable();
 		screen.Find("button.vy-quick").Click();
 		screen.WaitForAssertion(() => Assert.Contains("750 of 2000 ml", screen.Markup, StringComparison.Ordinal));
@@ -97,7 +97,7 @@ public sealed class ScreenTests : AppContext
 		UseFakes();
 		Api.Answers[typeof(TargetView)] = new TargetView(Guid.NewGuid(), Date, 2000, 90, 2000, TargetOrigin.Calculated, TargetStatus.Active, "p1", false, []);
 		var screen = Render<Health>();
-		Assert.Equal("Not reviewed by a professional.", screen.WaitForElement(".vy-unreviewed").TextContent.Trim());
+		Assert.Equal("General estimate, not reviewed by a dietitian.", screen.WaitForElement(".vy-unreviewed").TextContent.Trim());
 	}
 
 	/// <summary>
@@ -182,11 +182,11 @@ public sealed class ScreenTests : AppContext
 	/// Verifies that a consent for another text version cannot be given.
 	/// </summary>
 	[Fact]
-	public void Onboarding_NewerConsentText_AsksForUpdate()
+	public void SetupFeatures_NewerConsentText_AsksForUpdate()
 	{
 		UseFakes();
 		Api.Answers[typeof(PrivacyOverview)] = new PrivacyOverview([], [new ConsentState(ConsentPurpose.HealthData, false, null, "2027-01")], 1);
-		var screen = Render<Onboarding>();
+		var screen = Render<SetupFeatures>();
 		screen.WaitForAssertion(() => Assert.Contains("Update the app", screen.Markup, StringComparison.Ordinal));
 		Assert.Empty(screen.FindAll("button.vy-consent"));
 	}

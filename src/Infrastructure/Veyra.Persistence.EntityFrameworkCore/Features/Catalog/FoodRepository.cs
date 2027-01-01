@@ -68,6 +68,10 @@ public sealed class FoodRepository(VeyraDbContext dbContext) : IFoodRepository
 			.PageAsync(new CatalogSearch(null, null, owner, page, pageSize), cancellationToken);
 
 	/// <inheritdoc />
+	public async Task<IReadOnlyList<Food>> ListSharedAsync(CancellationToken cancellationToken) =>
+		await dbContext.Set<Food>().AsNoTracking().Where(row => row.OwnerAccountId == null).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+	/// <inheritdoc />
 	public void Add(Food food) => dbContext.Add(food);
 
 	/// <inheritdoc />
