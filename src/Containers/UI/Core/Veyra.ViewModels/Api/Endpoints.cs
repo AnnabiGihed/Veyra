@@ -598,6 +598,18 @@ public static class Endpoints
 	public static ApiRequest<SessionView> LogSession(LogSessionRequest body) => new(HttpMethod.Post, "activity/sessions", body);
 
 	/// <summary>
+	/// Reads the gym exercises and ready workouts to choose from.
+	/// </summary>
+	/// <returns>The request.</returns>
+	public static ApiRequest<ExerciseListView> GymExercises() => new(HttpMethod.Get, "activity/exercises");
+
+	/// <summary>
+	/// Reads the last workouts and the last time of each exercise.
+	/// </summary>
+	/// <returns>The request.</returns>
+	public static ApiRequest<GymHistoryView> GymHistory() => new(HttpMethod.Get, "activity/gym-history");
+
+	/// <summary>
 	/// Lists supplements and medicines.
 	/// </summary>
 	/// <returns>The call.</returns>

@@ -16,6 +16,7 @@ namespace Veyra.ViewModels.Api.Contracts;
 /// <param name="IsIncludedInIntakeBudget">Always false.</param>
 /// <param name="PolicyVersion">The policy of the estimate.</param>
 /// <param name="IsReviewed">Whether it was approved.</param>
+/// <param name="Exercises">The gym exercises; a copy saved by an earlier version has none.</param>
 public sealed record SessionView(
 	Guid Id,
 	DateOnly Date,
@@ -27,4 +28,5 @@ public sealed record SessionView(
 	int? EstimatedKcal,
 	bool IsIncludedInIntakeBudget,
 	string? PolicyVersion,
-	bool? IsReviewed);
+	bool? IsReviewed,
+	IReadOnlyList<DoneExercise>? Exercises = null);

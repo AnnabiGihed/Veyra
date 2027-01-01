@@ -13,6 +13,7 @@ namespace Veyra.ViewModels.Api.Contracts;
 /// <param name="PlanId">The slot it fulfils.</param>
 /// <param name="OperationId">The identifier the client gave this action.</param>
 /// <param name="RecordedAtUtc">When the client recorded the action.</param>
+/// <param name="Exercises">The gym exercises of a strength workout.</param>
 public sealed record LogSessionRequest(
 	ActivityKind Kind,
 	int Minutes,
@@ -21,4 +22,5 @@ public sealed record LogSessionRequest(
 	string? SourceId,
 	Guid? PlanId,
 	Guid OperationId,
-	DateTimeOffset RecordedAtUtc);
+	DateTimeOffset RecordedAtUtc,
+	IReadOnlyList<DoneExercise>? Exercises = null);

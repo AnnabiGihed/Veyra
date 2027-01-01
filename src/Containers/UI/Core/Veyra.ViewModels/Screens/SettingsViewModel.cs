@@ -3,6 +3,7 @@ namespace Veyra.ViewModels.Screens;
 using System.Text.Json;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
+using Veyra.ViewModels.Drafts;
 using Veyra.ViewModels.Platform;
 using Veyra.ViewModels.Synchronization;
 
@@ -15,11 +16,13 @@ using Veyra.ViewModels.Synchronization;
 /// <param name="exports">Saves the exported data.</param>
 /// <param name="synchronizer">Applies notification changes to the phone.</param>
 /// <param name="healthConnect">Reads Health Connect.</param>
+/// <param name="drafts">Tells whether something was begun and not finished.</param>
 public sealed class SettingsViewModel(
 	ScreenServices services,
 	IExportSaver exports,
 	IDeviceSynchronizer synchronizer,
-	IHealthConnectReader healthConnect) : ScreenViewModel(services)
+	IHealthConnectReader healthConnect,
+	IDraftStore drafts) : ScreenViewModel(services)
 {
 	#region Constants
 	/// <summary>
@@ -78,6 +81,11 @@ public sealed class SettingsViewModel(
 	/// Gets the number of unsent actions that leaving would discard; above zero the person is asked first.
 	/// </summary>
 	public int UnsentCount { get; private set; }
+
+	/// <summary>
+	/// Gets a value indicating whether leaving would discard a workout or a night that is not finished.
+	/// </summary>
+	public bool HasDraft { get; private set; }
 
 	/// <summary>
 	/// Gets the departure waiting for a confirmation, or null.
@@ -194,6 +202,7 @@ public sealed class SettingsViewModel(
 	public async Task RequestAsync(DepartureKind departure, CancellationToken cancellationToken)
 	{
 		UnsentCount = (await Services.Outbox.ReadAsync(cancellationToken).ConfigureAwait(false)).UnsentCount;
+		HasDraft = await drafts.ReadAsync(cancellationToken).ConfigureAwait(false) is not { Workout: null, Night: null };
 		Confirming = departure;
 		Notify();
 	}

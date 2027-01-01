@@ -1,0 +1,104 @@
+@page "/activity/gym"
+@inherits ScreenBase<GymViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Gym.Title")" Parent="activity" ShowsContentOnFailure="true" AlwaysShowContent="true">
+	@if (Model.Draft is { } draft)
+	{
+		<p class="vy-note">@F("Gym.Running", Model.ElapsedMinutes, Model.DoneSets)</p>
+		@for (var position = 0; position < draft.Exercises.Count; position++)
+		{
+			var index = position;
+			var exercise = draft.Exercises[index];
+			var name = Model.NameOf(exercise.Code, exercise.Name);
+			<section class="vy-panel vy-tone-activity vy-exercise" @key="index">
+				<div class="vy-row">
+					<h2>@name</h2>
+					<RadzenButton class="vy-quiet vy-remove-exercise" Icon="delete" ButtonStyle="ButtonStyle.Light" aria-label="@F("Common.RemoveNamed", name)" Click="() => Model.RemoveAsync(index, Cancel)" />
+				</div>
+				@for (var place = 0; place < exercise.Sets.Count; place++)
+				{
+					var set = place;
+					<GymSet @key="set" Set="exercise.Sets[set]" Measure="exercise.Measure" Number="set + 1" IsOpen="Model.IsOpen(index, set)"
+							Changed="@(values => Model.ChangeAsync(index, current => current.ChangeSet(set, values), Cancel))"
+							Marked="@(isDone => Model.MarkAsync(index, set, isDone, Cancel))"
+							Opened="() => Model.Open(index, set)"
+							Removed="() => Model.ChangeAsync(index, current => current.RemoveSet(set), Cancel)" />
+				}
+				<div class="vy-actions">
+					<RadzenButton class="vy-add-set" Text="@T("Gym.AddSet")" Icon="add" ButtonStyle="ButtonStyle.Light" Disabled="exercise.Sets.Count == 0" Click="() => Model.ChangeAsync(index, current => current.AddSet(), Cancel)" />
+					<RadzenButton class="vy-all-done" Text="@T("Gym.AllDone")" Icon="done_all" ButtonStyle="ButtonStyle.Light" Disabled="exercise.Sets.Count == 0" Click="() => Model.ChangeAsync(index, current => current.MarkAll(), Cancel)" />
+				</div>
+			</section>
+		}
+		<Fold Title="@T("Gym.AddExercise")" Icon="add_circle" Class="vy-add-exercise" IsOpen="draft.Exercises.Count == 0">
+			<label class="vy-field">@T("Gym.Search")<input type="search" maxlength="80" class="vy-exercise-search" @bind="Model.Term" @bind:event="oninput" /></label>
+			@if (string.IsNullOrWhiteSpace(Model.Term))
+			{
+				<ChoiceChips Label="@T("Gym.Area")" @bind-Value="Model.Area" Choices="Choices<BodyArea>()" />
+			}
+			<div class="vy-list vy-exercises">
+				@foreach (var choice in Model.FindExercises())
+				{
+					<button type="button" class="vy-exercise-choice" @key="choice.Code" @onclick="() => Model.AddAsync(choice, Cancel)">
+						<span class="vy-item-text"><strong>@choice.Name</strong><small>@N(choice.Measure)</small></span>
+						<RadzenIcon Icon="add" aria-hidden="true" />
+					</button>
+				}
+			</div>
+			<p class="vy-note">@T("Gym.OwnNote")</p>
+			<label class="vy-field">@T("Gym.OwnName")<input type="text" maxlength="80" class="vy-own-name" @bind="Model.OwnName" /></label>
+			<SelectField Label="@T("Gym.Measure")" @bind-Value="Model.OwnMeasure" Choices="Choices<ExerciseMeasure>()" />
+			<RadzenButton class="vy-add-own vy-wide" Text="@T("Gym.AddOwn")" ButtonStyle="ButtonStyle.Light" Click="() => Model.AddOwnAsync(Cancel)" />
+		</Fold>
+		<Panel Title="@T("Gym.Finish")" Icon="flag" Tone="Tone.Activity">
+			<StepField Class="vy-gym-minutes" Label="@T("Gym.Duration")" Step="5" Minimum="GymViewModel.MinimumMinutes" Maximum="GymViewModel.MaximumMinutes" Value="Model.Minutes ?? Model.ElapsedMinutes" ValueChanged="@(value => Model.Minutes = (int?)value)" />
+			<PresetChips Label="@T("Gym.Duration")" Choices="@Counts("Common.Minutes", 30, 45, 60, 75, 90, 120)" @bind-Value="Model.Minutes" />
+			<RadzenButton class="vy-finish vy-wide" Text="@T("Gym.Save")" Icon="check" Disabled="Model.IsBusy" Click="() => Model.FinishAsync(Cancel)" />
+			@if (Model.IsDiscarding)
+			{
+				<p role="alert"><strong>@T("Gym.DiscardQuestion")</strong></p>
+				<RadzenButton class="vy-yes vy-wide" Text="@T("Gym.Discard")" ButtonStyle="ButtonStyle.Danger" Click="() => Model.DiscardAsync(Cancel)" />
+				<RadzenButton class="vy-no vy-wide" Text="@T("Gym.Keep")" ButtonStyle="ButtonStyle.Light" Click="Model.KeepWorkout" />
+			}
+			else
+			{
+				<RadzenButton class="vy-discard vy-wide vy-quiet" Text="@T("Gym.Discard")" ButtonStyle="ButtonStyle.Light" Click="Model.AskDiscard" />
+			}
+		</Panel>
+	}
+	else if (!Model.IsDemo)
+	{
+		<Panel Title="@T("Gym.Start")" Icon="fitness_center" Tone="Tone.Activity">
+			<p class="vy-note">@T("Gym.StartNote")</p>
+			<RadzenButton class="vy-start-empty vy-wide" Text="@T("Gym.StartEmpty")" Icon="add" Click="() => Model.StartEmptyAsync(Cancel)" />
+		</Panel>
+		@if (Model.Recent.Count > 0)
+		{
+			<Panel Title="@T("Gym.Repeat")" Icon="replay" Tone="Tone.Activity" Class="vy-recent">
+				<div class="vy-list vy-exercises">
+					@foreach (var workout in Model.Recent)
+					{
+						<button type="button" class="vy-exercise-choice" @key="workout.StartedAtUtc" @onclick="() => Model.RepeatAsync(workout, Cancel)">
+							<span class="vy-item-text"><strong>@StartedOn(workout)</strong><small>@string.Join(", ", workout.Exercises.Select(exercise => Model.NameOf(exercise.Code, exercise.Name)))</small></span>
+							<RadzenIcon Icon="play_arrow" aria-hidden="true" />
+						</button>
+					}
+				</div>
+			</Panel>
+		}
+		@if (Model.Workouts.Count > 0)
+		{
+			<Panel Title="@T("Gym.Ready")" Icon="format_list_bulleted" Tone="Tone.Activity" Class="vy-ready">
+				<div class="vy-list vy-exercises">
+					@foreach (var workout in Model.Workouts)
+					{
+						<button type="button" class="vy-exercise-choice" @key="workout.Code" @onclick="() => Model.StartReadyAsync(workout, Cancel)">
+							<span class="vy-item-text"><strong>@workout.Name</strong><small>@string.Join(", ", workout.Exercises.Select(code => Model.NameOf(code, null)))</small></span>
+							<RadzenIcon Icon="play_arrow" aria-hidden="true" />
+						</button>
+					}
+				</div>
+			</Panel>
+		}
+	}
+</ScreenFrame>

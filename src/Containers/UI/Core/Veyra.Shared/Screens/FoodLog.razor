@@ -33,6 +33,7 @@
 	{
 		<Panel Title="@T("Food.Planned")" Icon="restaurant" Tone="Tone.Meals">
 			<NumberField Label="@T("Food.Portions")" @bind-Value="Model.Portions" class="vy-portions" />
+			<PresetChips Label="@T("Food.Portions")" Choices="Amounts(0.5m, 1, 1.5m, 2)" @bind-Value="Model.Portions" />
 			<div class="vy-list">
 				@foreach (var slot in Model.Planned)
 				{
@@ -59,6 +60,7 @@
 			@if (Model.Results.Count > 0)
 			{
 				<NumberField Label="@T("Food.Quantity")" @bind-Value="Model.Quantity" class="vy-quantity" />
+				<PresetChips Label="@T("Food.Quantity")" Choices="Amounts(50, 100, 150, 200, 250, 300)" @bind-Value="Model.Quantity" />
 				<div class="vy-list">
 					@foreach (var food in Model.Results)
 					{
@@ -72,7 +74,9 @@
 		}
 		<Fold Title="@T("Food.Quick")" Icon="bolt" IsOpen="Model.Day is null">
 			<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-quick-name" @bind="Model.QuickName" /></label>
+			<PresetChips Class="vy-name-presets" Label="@T("Common.Name")" Choices="@Names("Presets.Food")" @bind-Value="Model.QuickName" />
 			<NumberField Label="@T("Food.Kcal")" @bind-Value="Model.QuickKcal" class="vy-quick-kcal" />
+			<PresetChips Label="@T("Food.Kcal")" Choices="Amounts(50, 100, 200, 300, 500, 700, 900)" @bind-Value="Model.QuickKcal" />
 			<RadzenButton class="vy-quick-add" Text="@T("Common.Add")" Disabled="Model.IsDemo" Click="() => Model.AddQuickAsync(Cancel)" />
 		</Fold>
 		@if (Model.Recent.Count > 0)

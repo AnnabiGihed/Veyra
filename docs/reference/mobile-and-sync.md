@@ -188,7 +188,8 @@ release.
 ## Offline action file
 
 - Default to offline viewing and local alarms. The optional writer stores
-  add-food, add-water, routine check-off and shopping check-off actions.
+  add-food, add-water, routine check-off and shopping check-off actions, and
+  finished gym workouts and nights.
 - Keep one encrypted, account-scoped file outside the disposable read cache.
   Use an atomic file update and a stable operation ID. Screen state renders
   optimistic entries as Pending, distinguishable from server-confirmed data.
@@ -215,6 +216,25 @@ replay, replaced items, expired actions, account changes, and disabling a
 feature while its work is queued. See the [replay diagram][replay] and
 [Android synchronization guidance][android-sync].
 
+## Open workouts and nights
+
+The phone keeps a workout and a night that are still going on in a separate
+encrypted file. See [ADR-0024][open-records].
+
+- The file belongs to one account and survives a stop of the app. Sign-out and
+  account deletion remove it. Settings warns before you sign out.
+- Each tick saves the workout. Only ticked sets are sent at the end.
+- An exercise starts with the sets of the last time, or with usual sets the
+  first time. Later sets that are not ticked follow a changed weight.
+- A night of less than 30 minutes or more than 18 hours is not saved. You can
+  fill in an earlier wake-up time or stay up.
+- A morning with a typed night keeps that night. The app asks you to remove it
+  first.
+- When the action file is full, an ended night waits with its wake-up time and
+  reminders sound again. A workout opens again.
+- Switching the sleep feature off forgets the open night.
+
 [android-alarms]: https://developer.android.com/develop/background-work/services/alarms
 [android-sync]: https://developer.android.com/topic/architecture/data-layer/offline-first
+[open-records]: ../adr/0024-keep-workouts-and-nights-on-the-phone-until-they-end.md
 [replay]: ../diagrams/sequence-offline-replay.mmd

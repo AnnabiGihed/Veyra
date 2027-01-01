@@ -9,6 +9,7 @@ using Veyra.Shared.Localization;
 using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Offline;
 using Veyra.ViewModels.Privacy;
+using Veyra.ViewModels.Screens;
 using Veyra.ViewModels.Sessions;
 
 /// <summary>
@@ -139,7 +140,7 @@ public sealed class ResourceTests
 		[
 			typeof(AppLanguage), typeof(VeyraFeature), typeof(ConsentPurpose), typeof(ReminderCategory), typeof(DayDifferenceKind), typeof(ClockChange),
 			typeof(PlanConflict), typeof(PlanReason), typeof(PlanSuggestionKind), typeof(RoutinePlacement), typeof(RoutineCategory), typeof(DayOverrideKind), typeof(BelgianHoliday), typeof(SleepSource), typeof(MealConstraint), typeof(ActivityAnchor), typeof(TripReason), typeof(AdjustmentReason), typeof(CheckInTopic), typeof(CheckInOutcome), typeof(GuidanceKind), typeof(GuidanceStatus), typeof(Allergen), typeof(DietTag), typeof(Cuisine), typeof(Equipment), typeof(WorkLocation), typeof(CommuteMode), typeof(MeasureUnit), typeof(QuantityUnit),
-			typeof(MealKind), typeof(SlotState), typeof(Aisle), typeof(SalesChannel), typeof(StorageKind), typeof(ActivityKind), typeof(PauseReason),
+			typeof(MealKind), typeof(SlotState), typeof(Aisle), typeof(SalesChannel), typeof(StorageKind), typeof(ActivityKind), typeof(PauseReason), typeof(BodyArea), typeof(ExerciseMeasure), typeof(CommonGrocery), typeof(CommonRoutine),
 			typeof(TargetOutcome), typeof(TargetReason), typeof(BmiClass), typeof(FormulaReference), typeof(ActivityLevel), typeof(HealthConcern),
 			typeof(WeightGoalKind), typeof(DoseStatus), typeof(SupplementKind), typeof(SupplementOrigin),
 			typeof(Veyra.ViewModels.Alarms.AlarmWarning), typeof(Veyra.ViewModels.Alarms.AlarmDeliveryStatus),

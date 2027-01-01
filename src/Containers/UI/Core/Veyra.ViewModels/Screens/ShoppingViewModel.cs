@@ -105,6 +105,20 @@ public sealed class ShoppingViewModel(ScreenServices services) : ScreenViewModel
 
 	#region Public Methods
 	/// <summary>
+	/// Fills in a common product. The person can change every value before adding it.
+	/// </summary>
+	/// <param name="grocery">The product.</param>
+	public void Fill(CommonGrocery grocery)
+	{
+		var preset = GroceryPreset.Of(grocery);
+		NewName = Localizer.Name(grocery);
+		NewQuantity = preset.Quantity;
+		NewUnit = preset.Unit;
+		NewAisle = preset.Aisle;
+		Notify();
+	}
+
+	/// <summary>
 	/// Adds a line of the person's own to the list.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>

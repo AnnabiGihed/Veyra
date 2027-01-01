@@ -26,4 +26,14 @@ public enum OfflineActionKind
 	/// A shopping item checked off.
 	/// </summary>
 	ShoppingCheckOff = 3,
+
+	/// <summary>
+	/// A night that was slept.
+	/// </summary>
+	LogSleep = 4,
+
+	/// <summary>
+	/// A gym workout that was done.
+	/// </summary>
+	LogSession = 5,
 }

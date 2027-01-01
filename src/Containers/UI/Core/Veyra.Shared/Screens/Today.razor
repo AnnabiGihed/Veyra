@@ -43,6 +43,10 @@
 					<a class="vy-link" href="alarms"><span>@T("Nav.Alarms")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
 				</section>
 			}
+			@if (day.Sleep is not null)
+			{
+				<NightCard />
+			}
 			@if (day.NextReminder is { } reminder)
 			{
 				<p class="vy-item"><RadzenIcon Icon="notifications" aria-hidden="true" /><span class="vy-item-text">@F("Today.NextReminder", N(reminder.Category), Clock(reminder.AtUtc, Model.Zone))</span></p>

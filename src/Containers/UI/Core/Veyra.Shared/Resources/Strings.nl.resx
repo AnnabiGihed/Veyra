@@ -712,7 +712,7 @@
   <data name="Enum.ActivityKind.Walk" xml:space="preserve"><value>Wandelen</value></data>
   <data name="Enum.ActivityKind.Run" xml:space="preserve"><value>Lopen</value></data>
   <data name="Enum.ActivityKind.Cycle" xml:space="preserve"><value>Fietsen</value></data>
-  <data name="Enum.ActivityKind.Strength" xml:space="preserve"><value>Krachttraining</value></data>
+  <data name="Enum.ActivityKind.Strength" xml:space="preserve"><value>Fitness en krachttraining</value></data>
   <data name="Enum.ActivityKind.Swim" xml:space="preserve"><value>Zwemmen</value></data>
   <data name="Enum.ActivityKind.Yoga" xml:space="preserve"><value>Yoga</value></data>
   <data name="Enum.ActivityKind.TeamSport" xml:space="preserve"><value>Ploegsport</value></data>
@@ -973,4 +973,120 @@
   <data name="Profile.Saved" xml:space="preserve"><value>Je profiel is opgeslagen.</value></data>
   <data name="Today.Hello" xml:space="preserve"><value>Hallo, {0}</value></data>
   <data name="Error.Account.Name.Invalid" xml:space="preserve"><value>De naam is te lang. Gebruik hoogstens 60 tekens op één regel.</value></data>
+  <data name="Enum.CommonGrocery.Milk" xml:space="preserve"><value>Melk</value></data>
+  <data name="Enum.CommonGrocery.Bread" xml:space="preserve"><value>Brood</value></data>
+  <data name="Enum.CommonGrocery.Eggs" xml:space="preserve"><value>Eieren</value></data>
+  <data name="Enum.CommonGrocery.Butter" xml:space="preserve"><value>Boter</value></data>
+  <data name="Enum.CommonGrocery.Cheese" xml:space="preserve"><value>Kaas</value></data>
+  <data name="Enum.CommonGrocery.Yoghurt" xml:space="preserve"><value>Yoghurt</value></data>
+  <data name="Enum.CommonGrocery.Chicken" xml:space="preserve"><value>Kip</value></data>
+  <data name="Enum.CommonGrocery.MincedMeat" xml:space="preserve"><value>Gehakt</value></data>
+  <data name="Enum.CommonGrocery.Fish" xml:space="preserve"><value>Vis</value></data>
+  <data name="Enum.CommonGrocery.Potatoes" xml:space="preserve"><value>Aardappelen</value></data>
+  <data name="Enum.CommonGrocery.Tomatoes" xml:space="preserve"><value>Tomaten</value></data>
+  <data name="Enum.CommonGrocery.Onions" xml:space="preserve"><value>Uien</value></data>
+  <data name="Enum.CommonGrocery.Carrots" xml:space="preserve"><value>Wortelen</value></data>
+  <data name="Enum.CommonGrocery.Salad" xml:space="preserve"><value>Sla</value></data>
+  <data name="Enum.CommonGrocery.Bananas" xml:space="preserve"><value>Bananen</value></data>
+  <data name="Enum.CommonGrocery.Apples" xml:space="preserve"><value>Appels</value></data>
+  <data name="Enum.CommonGrocery.Pasta" xml:space="preserve"><value>Pasta</value></data>
+  <data name="Enum.CommonGrocery.Rice" xml:space="preserve"><value>Rijst</value></data>
+  <data name="Enum.CommonGrocery.Coffee" xml:space="preserve"><value>Koffie</value></data>
+  <data name="Enum.CommonGrocery.Water" xml:space="preserve"><value>Water</value></data>
+  <data name="Enum.CommonGrocery.FrozenVegetables" xml:space="preserve"><value>Diepvriesgroenten</value></data>
+  <data name="Enum.CommonGrocery.ToiletPaper" xml:space="preserve"><value>Toiletpapier</value></data>
+  <data name="Enum.CommonRoutine.Shower" xml:space="preserve"><value>Douchen</value></data>
+  <data name="Enum.CommonRoutine.BrushTeeth" xml:space="preserve"><value>Tanden poetsen</value></data>
+  <data name="Enum.CommonRoutine.GetDressed" xml:space="preserve"><value>Aankleden</value></data>
+  <data name="Enum.CommonRoutine.Breakfast" xml:space="preserve"><value>Ontbijt</value></data>
+  <data name="Enum.CommonRoutine.MakeBed" xml:space="preserve"><value>Bed opmaken</value></data>
+  <data name="Enum.CommonRoutine.PackLunch" xml:space="preserve"><value>Lunch klaarmaken</value></data>
+  <data name="Enum.CommonRoutine.PackBag" xml:space="preserve"><value>Tas klaarzetten</value></data>
+  <data name="Enum.CommonRoutine.Stretch" xml:space="preserve"><value>Stretchen</value></data>
+  <data name="Enum.CommonRoutine.SkinCare" xml:space="preserve"><value>Huidverzorging</value></data>
+  <data name="Enum.CommonRoutine.TidyUp" xml:space="preserve"><value>Opruimen</value></data>
+  <data name="Enum.CommonRoutine.LayOutClothes" xml:space="preserve"><value>Kleren klaarleggen</value></data>
+  <data name="Enum.CommonRoutine.Read" xml:space="preserve"><value>Lezen</value></data>
+  <data name="Enum.BodyArea.Chest" xml:space="preserve"><value>Borst</value></data>
+  <data name="Enum.BodyArea.Back" xml:space="preserve"><value>Rug</value></data>
+  <data name="Enum.BodyArea.Shoulders" xml:space="preserve"><value>Schouders</value></data>
+  <data name="Enum.BodyArea.Arms" xml:space="preserve"><value>Armen</value></data>
+  <data name="Enum.BodyArea.Core" xml:space="preserve"><value>Buik en romp</value></data>
+  <data name="Enum.BodyArea.Legs" xml:space="preserve"><value>Benen</value></data>
+  <data name="Enum.BodyArea.FullBody" xml:space="preserve"><value>Hele lichaam</value></data>
+  <data name="Enum.BodyArea.Cardio" xml:space="preserve"><value>Cardio</value></data>
+  <data name="Enum.BodyArea.Mobility" xml:space="preserve"><value>Stretchen</value></data>
+  <data name="Enum.ExerciseMeasure.WeightAndReps" xml:space="preserve"><value>Gewicht en herhalingen</value></data>
+  <data name="Enum.ExerciseMeasure.Reps" xml:space="preserve"><value>Herhalingen</value></data>
+  <data name="Enum.ExerciseMeasure.Time" xml:space="preserve"><value>Tijd</value></data>
+  <data name="Enum.ExerciseMeasure.DistanceAndTime" xml:space="preserve"><value>Afstand en tijd</value></data>
+  <data name="Enum.ExerciseMeasure.WeightAndDistance" xml:space="preserve"><value>Gewicht en afstand</value></data>
+  <data name="Common.Less" xml:space="preserve"><value>Minder: {0}</value></data>
+  <data name="Common.More" xml:space="preserve"><value>Meer: {0}</value></data>
+  <data name="Presets.Choose" xml:space="preserve"><value>Kies een voorbeeld</value></data>
+  <data name="Presets.Months" xml:space="preserve"><value>{0} maanden</value></data>
+  <data name="Presets.SleepQuality" xml:space="preserve"><value>Heel slecht|Slecht|Matig|Goed|Heel goed</value></data>
+  <data name="Presets.Food" xml:space="preserve"><value>Koffie met melk|Fruit|Broodje|Tussendoortje|Soep|Dessert|Maaltijd op restaurant</value></data>
+  <data name="Presets.Supplements" xml:space="preserve"><value>Vitamine D|Vitamine C|Vitamine B12|Multivitamine|Magnesium|IJzer|Omega 3|Creatine</value></data>
+  <data name="Presets.Doses" xml:space="preserve"><value>1 tablet|2 tabletten|1 capsule|1 zakje|1 druppel|5 ml</value></data>
+  <data name="Gym.Title" xml:space="preserve"><value>Fitness</value></data>
+  <data name="Gym.Open" xml:space="preserve"><value>Fitnesstraining noteren</value></data>
+  <data name="Gym.Summary" xml:space="preserve"><value>Oefeningen: {0}, sets: {1}</value></data>
+  <data name="Gym.Start" xml:space="preserve"><value>Nieuwe training</value></data>
+  <data name="Gym.StartNote" xml:space="preserve"><value>Kies hieronder een kant-en-klare training, herhaal je laatste of begin leeg. Het werkt ook zonder verbinding.</value></data>
+  <data name="Gym.StartEmpty" xml:space="preserve"><value>Leeg beginnen</value></data>
+  <data name="Gym.Repeat" xml:space="preserve"><value>Training herhalen</value></data>
+  <data name="Gym.Ready" xml:space="preserve"><value>Kant-en-klare trainingen</value></data>
+  <data name="Gym.Running" xml:space="preserve"><value>Al {0} min bezig. Sets gedaan: {1}</value></data>
+  <data name="Gym.SetNumber" xml:space="preserve"><value>Set {0}</value></data>
+  <data name="Gym.SetDone" xml:space="preserve"><value>Set gedaan</value></data>
+  <data name="Gym.AddSet" xml:space="preserve"><value>Set toevoegen</value></data>
+  <data name="Gym.AllDone" xml:space="preserve"><value>Alles gedaan</value></data>
+  <data name="Gym.AddExercise" xml:space="preserve"><value>Oefening toevoegen</value></data>
+  <data name="Gym.Search" xml:space="preserve"><value>Zoek in alle oefeningen</value></data>
+  <data name="Gym.Area" xml:space="preserve"><value>Lichaamsdeel</value></data>
+  <data name="Gym.OwnNote" xml:space="preserve"><value>Staat de oefening er niet bij? Voeg je eigen oefening toe.</value></data>
+  <data name="Gym.OwnName" xml:space="preserve"><value>Je eigen oefening</value></data>
+  <data name="Gym.Measure" xml:space="preserve"><value>Wat tel je?</value></data>
+  <data name="Gym.AddOwn" xml:space="preserve"><value>Mijn oefening toevoegen</value></data>
+  <data name="Gym.Reps" xml:space="preserve"><value>Herhalingen</value></data>
+  <data name="Gym.Weight" xml:space="preserve"><value>Gewicht (kg)</value></data>
+  <data name="Gym.ExtraWeight" xml:space="preserve"><value>Extra gewicht (kg)</value></data>
+  <data name="Gym.Minutes" xml:space="preserve"><value>Minuten</value></data>
+  <data name="Gym.Seconds" xml:space="preserve"><value>Seconden</value></data>
+  <data name="Gym.Time" xml:space="preserve"><value>Tijd</value></data>
+  <data name="Gym.Distance" xml:space="preserve"><value>Afstand (km)</value></data>
+  <data name="Gym.DistanceMeters" xml:space="preserve"><value>Afstand (m)</value></data>
+  <data name="Gym.Kg" xml:space="preserve"><value>{0} kg</value></data>
+  <data name="Gym.RepsCount" xml:space="preserve"><value>{0} herh.</value></data>
+  <data name="Gym.Meters" xml:space="preserve"><value>{0} m</value></data>
+  <data name="Gym.Kilometers" xml:space="preserve"><value>{0} km</value></data>
+  <data name="Gym.Finish" xml:space="preserve"><value>Training afronden</value></data>
+  <data name="Gym.Duration" xml:space="preserve"><value>Duur (min)</value></data>
+  <data name="Gym.Save" xml:space="preserve"><value>Training opslaan</value></data>
+  <data name="Gym.Discard" xml:space="preserve"><value>Training weggooien</value></data>
+  <data name="Gym.DiscardQuestion" xml:space="preserve"><value>Deze training weggooien? Je aangevinkte sets gaan verloren.</value></data>
+  <data name="Gym.Keep" xml:space="preserve"><value>Behouden</value></data>
+  <data name="Gym.Saved" xml:space="preserve"><value>Training opgeslagen. Goed gedaan!</value></data>
+  <data name="Gym.NothingDone" xml:space="preserve"><value>Vink eerst minstens één set aan.</value></data>
+  <data name="Gym.SetInvalid" xml:space="preserve"><value>Een aangevinkte set is niet volledig ingevuld. Open de set en controleer de getallen.</value></data>
+  <data name="Gym.MinutesRange" xml:space="preserve"><value>Kies hoelang je hebt getraind, van 5 tot 300 minuten.</value></data>
+  <data name="Gym.TooMany" xml:space="preserve"><value>Een training bevat hoogstens 40 oefeningen.</value></data>
+  <data name="Night.Label" xml:space="preserve"><value>Nacht</value></data>
+  <data name="Night.Title" xml:space="preserve"><value>Ga je slapen?</value></data>
+  <data name="Night.Note" xml:space="preserve"><value>Tik wanneer je naar bed gaat, hoe vroeg ook. Herinneringen blijven stil tot je wakker wordt. Medicijnen en supplementen hoor je nog wel, en je wekker ook.</value></data>
+  <data name="Night.Start" xml:space="preserve"><value>Ik ga nu slapen</value></data>
+  <data name="Night.Asleep" xml:space="preserve"><value>Slaap lekker</value></data>
+  <data name="Night.Since" xml:space="preserve"><value>In bed sinds {0}</value></data>
+  <data name="Night.QuietUntil" xml:space="preserve"><value>Herinneringen zijn stil tot {0}, of tot je wakker wordt.</value></data>
+  <data name="Night.Quality" xml:space="preserve"><value>Hoe heb je geslapen? (niet verplicht)</value></data>
+  <data name="Night.Awake" xml:space="preserve"><value>Ik ben wakker</value></data>
+  <data name="Night.WokeEarlier" xml:space="preserve"><value>Ik werd eerder wakker, om</value></data>
+  <data name="Night.StayUp" xml:space="preserve"><value>Ik blijf toch op</value></data>
+  <data name="Night.Saved" xml:space="preserve"><value>Goedemorgen! Je nacht is opgeslagen.</value></data>
+  <data name="Night.TooShort" xml:space="preserve"><value>Minder dan 30 minuten telt niet als een nacht. Tik op "Ik blijf toch op" om te stoppen.</value></data>
+  <data name="Night.TooLong" xml:space="preserve"><value>Dat is meer dan 18 uur. Vul in wanneer je wakker werd.</value></data>
+  <data name="Night.NotYet" xml:space="preserve"><value>Dat tijdstip is nog niet geweest sinds je naar bed ging.</value></data>
+  <data name="Night.AlreadyLogged" xml:space="preserve"><value>Je hebt voor die ochtend al een nacht toegevoegd. Verwijder die eerst in het slaaplogboek.</value></data>
+  <data name="Settings.Draft" xml:space="preserve"><value>Je hebt een training of nacht die niet is afgerond. Die gaat verloren.</value></data>
 </root>

@@ -1,0 +1,5 @@
+<div class="vy-step @Class">
+	<RadzenButton class="vy-less" Icon="remove" ButtonStyle="ButtonStyle.Light" aria-label="@Words.Format("Common.Less", Label)" Click="() => MoveAsync(-Step)" />
+	<NumberField Label="@Label" Value="Value" ValueChanged="@((decimal? value) => ChangeAsync(value))" />
+	<RadzenButton class="vy-more" Icon="add" ButtonStyle="ButtonStyle.Light" aria-label="@Words.Format("Common.More", Label)" Click="() => MoveAsync(Step)" />
+</div>

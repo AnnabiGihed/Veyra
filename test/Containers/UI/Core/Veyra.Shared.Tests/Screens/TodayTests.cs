@@ -142,7 +142,7 @@ public sealed class TodayTests : AppContext
 	public void AddVeyraApp_WithAdapters_Resolves()
 	{
 		Assert.IsType<SessionManager>(Services.GetRequiredService<ISessionManager>());
-		Assert.Equal(4, Services.GetServices<ISessionBoundData>().Count());
+		Assert.Equal(5, Services.GetServices<ISessionBoundData>().Count());
 		Assert.Same(Services.GetRequiredService<IOfflineOutbox>(), Services.GetServices<ISessionBoundData>().First());
 	}
 	#endregion

@@ -111,8 +111,9 @@ an EU OVH VPS for hosting.
   failures to operators.
 - **DATA-02 and DATA-03.** Use rebuildable caches, local alarm execution
   and one encrypted opt-in action file. Allow offline water and food
-  additions and routine and shopping item check-offs. Keep durable user
-  data and plan calculations on the server.
+  additions, routine and shopping item check-offs, and finished gym workouts
+  and nights ([ADR-0024][open-records]). Keep durable user data and plan
+  calculations on the server.
 
 ## Release boundaries
 
@@ -129,3 +130,5 @@ an EU OVH VPS for hosting.
 - Price coverage, platform policy verification and infrastructure
   sizing are release dependencies. The previous calendar
   estimate predates the expanded scope and requires re-estimation.
+
+[open-records]: ../adr/0024-keep-workouts-and-nights-on-the-phone-until-they-end.md

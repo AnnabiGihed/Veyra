@@ -1,0 +1,8 @@
+@typeparam TValue
+
+<div class="vy-chips vy-presets @Class" role="group" aria-label="@Label">
+	@foreach (var choice in Choices)
+	{
+		<button @key="choice.Text" type="button" class="vy-preset" disabled="@IsDisabled" aria-pressed="@PressedState(choice)" @onclick="() => ValueChanged.InvokeAsync(choice.Value)">@choice.Text</button>
+	}
+</div>

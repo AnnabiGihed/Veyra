@@ -20,6 +20,10 @@
 					<RadzenIcon Icon="check_circle" aria-hidden="true" />
 					<span class="vy-item-text">
 						<strong>@T("Today.Done"): @N(session.Kind), @F("Common.Minutes", session.Minutes)</strong>
+						@if (session.Exercises is { Count: > 0 } exercises)
+						{
+							<small>@F("Gym.Summary", exercises.Count, exercises.Sum(exercise => exercise.Sets.Count))</small>
+						}
 						@if (session.EstimatedKcal is { } kcal)
 						{
 							<small>
@@ -68,8 +72,10 @@
 	}
 
 	<Panel Title="@T("Activity.Log")" Icon="add_circle" Tone="Tone.Activity">
+		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link vy-open-gym" href="activity/gym">@T("Gym.Open")</a>
 		<SelectField Label="@T("Activity.Kind")" @bind-Value="Model.Kind" Choices="Choices<ActivityKind>()" />
 		<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Minutes" class="vy-log-minutes" />
+		<PresetChips Label="@T("Sleep.Duration")" Choices="@Counts("Common.Minutes", 15, 20, 30, 45, 60, 90)" @bind-Value="Model.Minutes" />
 		<RadzenButton class="vy-log vy-wide" Text="@T("Common.Add")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.LogAsync(Cancel)" />
 	</Panel>
 
@@ -109,12 +115,16 @@
 		@if (Model.Form.Anchor == ActivityAnchor.AtTime)
 		{
 			<label class="vy-field">@T("Activity.Time")<input type="time" @bind="Model.Form.Time" /></label>
+			<PresetChips Label="@T("Activity.Time")" Choices="Times(new(7, 0), new(12, 0), new(17, 30), new(18, 30), new(20, 0))" @bind-Value="Model.Form.Time" />
 		}
 		<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Form.Minutes" class="vy-plan-minutes" />
+		<PresetChips Label="@T("Sleep.Duration")" Choices="@Counts("Common.Minutes", 20, 30, 45, 60, 90)" @bind-Value="Model.Form.Minutes" />
 		<div class="vy-pair">
 			<label class="vy-field">@T("Activity.Preparation")<input type="number" min="0" max="120" @bind="Model.Form.PreparationMinutes" /></label>
 			<label class="vy-field">@T("Activity.Travel")<input type="number" min="0" max="240" @bind="Model.Form.TravelMinutes" /></label>
 		</div>
+		<p class="vy-note">@T("Activity.Travel")</p>
+		<PresetChips TValue="int?" Label="@T("Activity.Travel")" Choices="@Counts("Common.Minutes", 0, 5, 10, 15, 30)" Value="Model.Form.TravelMinutes" ValueChanged="@(value => Model.Form.TravelMinutes = value ?? 0)" />
 		<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.Form.IsOutdoor" /><span class="vy-item-text"><strong>@T("Activity.Outdoor")</strong><small>@T("Activity.OutdoorNote")</small></span></label>
 		@if (Model.Form.IsOutdoor)
 		{

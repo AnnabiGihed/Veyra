@@ -42,8 +42,11 @@
 	}
 	<Fold Title="@T("Supplements.Add")" Icon="add" IsOpen="Model.Items.Count == 0">
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" @bind="Model.NewName" /></label>
+		<PresetChips Class="vy-name-presets" Label="@T("Common.Name")" Choices="@Names("Presets.Supplements")" @bind-Value="Model.NewName" />
 		<label class="vy-field">@T("Supplements.Dose")<input type="text" maxlength="100" @bind="Model.NewDose" /></label>
+		<PresetChips Class="vy-dose-presets" Label="@T("Supplements.Dose")" Choices="@Names("Presets.Doses")" @bind-Value="Model.NewDose" />
 		<label class="vy-field">@T("Activity.Time")<input type="time" @bind="Model.NewTime" /></label>
+		<PresetChips Class="vy-time-presets" Label="@T("Activity.Time")" Choices="Times(new(8, 0), new(12, 30), new(18, 30), new(22, 0))" @bind-Value="Model.NewTime" />
 		<ChoiceChips Label="@T("Supplements.Kind")" @bind-Value="Model.NewKind" Choices="Choices<SupplementKind>()" />
 		<ChoiceChips Label="@T("Supplements.Origin")" @bind-Value="Model.NewOrigin" Choices="Choices<SupplementOrigin>()" />
 		<RadzenButton class="vy-add vy-wide" Text="@T("Common.Add")" Click="() => Model.AddAsync(Cancel)" />

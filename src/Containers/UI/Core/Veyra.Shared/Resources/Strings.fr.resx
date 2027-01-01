@@ -712,7 +712,7 @@
   <data name="Enum.ActivityKind.Walk" xml:space="preserve"><value>Marche</value></data>
   <data name="Enum.ActivityKind.Run" xml:space="preserve"><value>Course à pied</value></data>
   <data name="Enum.ActivityKind.Cycle" xml:space="preserve"><value>Vélo</value></data>
-  <data name="Enum.ActivityKind.Strength" xml:space="preserve"><value>Musculation</value></data>
+  <data name="Enum.ActivityKind.Strength" xml:space="preserve"><value>Salle et musculation</value></data>
   <data name="Enum.ActivityKind.Swim" xml:space="preserve"><value>Natation</value></data>
   <data name="Enum.ActivityKind.Yoga" xml:space="preserve"><value>Yoga</value></data>
   <data name="Enum.ActivityKind.TeamSport" xml:space="preserve"><value>Sport collectif</value></data>
@@ -973,4 +973,120 @@
   <data name="Profile.Saved" xml:space="preserve"><value>Votre profil est enregistré.</value></data>
   <data name="Today.Hello" xml:space="preserve"><value>Bonjour, {0}</value></data>
   <data name="Error.Account.Name.Invalid" xml:space="preserve"><value>Le nom est trop long. Utilisez au maximum 60 caractères, sur une seule ligne.</value></data>
+  <data name="Enum.CommonGrocery.Milk" xml:space="preserve"><value>Lait</value></data>
+  <data name="Enum.CommonGrocery.Bread" xml:space="preserve"><value>Pain</value></data>
+  <data name="Enum.CommonGrocery.Eggs" xml:space="preserve"><value>Œufs</value></data>
+  <data name="Enum.CommonGrocery.Butter" xml:space="preserve"><value>Beurre</value></data>
+  <data name="Enum.CommonGrocery.Cheese" xml:space="preserve"><value>Fromage</value></data>
+  <data name="Enum.CommonGrocery.Yoghurt" xml:space="preserve"><value>Yaourt</value></data>
+  <data name="Enum.CommonGrocery.Chicken" xml:space="preserve"><value>Poulet</value></data>
+  <data name="Enum.CommonGrocery.MincedMeat" xml:space="preserve"><value>Haché</value></data>
+  <data name="Enum.CommonGrocery.Fish" xml:space="preserve"><value>Poisson</value></data>
+  <data name="Enum.CommonGrocery.Potatoes" xml:space="preserve"><value>Pommes de terre</value></data>
+  <data name="Enum.CommonGrocery.Tomatoes" xml:space="preserve"><value>Tomates</value></data>
+  <data name="Enum.CommonGrocery.Onions" xml:space="preserve"><value>Oignons</value></data>
+  <data name="Enum.CommonGrocery.Carrots" xml:space="preserve"><value>Carottes</value></data>
+  <data name="Enum.CommonGrocery.Salad" xml:space="preserve"><value>Salade</value></data>
+  <data name="Enum.CommonGrocery.Bananas" xml:space="preserve"><value>Bananes</value></data>
+  <data name="Enum.CommonGrocery.Apples" xml:space="preserve"><value>Pommes</value></data>
+  <data name="Enum.CommonGrocery.Pasta" xml:space="preserve"><value>Pâtes</value></data>
+  <data name="Enum.CommonGrocery.Rice" xml:space="preserve"><value>Riz</value></data>
+  <data name="Enum.CommonGrocery.Coffee" xml:space="preserve"><value>Café</value></data>
+  <data name="Enum.CommonGrocery.Water" xml:space="preserve"><value>Eau</value></data>
+  <data name="Enum.CommonGrocery.FrozenVegetables" xml:space="preserve"><value>Légumes surgelés</value></data>
+  <data name="Enum.CommonGrocery.ToiletPaper" xml:space="preserve"><value>Papier toilette</value></data>
+  <data name="Enum.CommonRoutine.Shower" xml:space="preserve"><value>Douche</value></data>
+  <data name="Enum.CommonRoutine.BrushTeeth" xml:space="preserve"><value>Brosser les dents</value></data>
+  <data name="Enum.CommonRoutine.GetDressed" xml:space="preserve"><value>S'habiller</value></data>
+  <data name="Enum.CommonRoutine.Breakfast" xml:space="preserve"><value>Petit-déjeuner</value></data>
+  <data name="Enum.CommonRoutine.MakeBed" xml:space="preserve"><value>Faire le lit</value></data>
+  <data name="Enum.CommonRoutine.PackLunch" xml:space="preserve"><value>Préparer le lunch</value></data>
+  <data name="Enum.CommonRoutine.PackBag" xml:space="preserve"><value>Préparer le sac</value></data>
+  <data name="Enum.CommonRoutine.Stretch" xml:space="preserve"><value>Étirements</value></data>
+  <data name="Enum.CommonRoutine.SkinCare" xml:space="preserve"><value>Soins de la peau</value></data>
+  <data name="Enum.CommonRoutine.TidyUp" xml:space="preserve"><value>Ranger</value></data>
+  <data name="Enum.CommonRoutine.LayOutClothes" xml:space="preserve"><value>Préparer les vêtements</value></data>
+  <data name="Enum.CommonRoutine.Read" xml:space="preserve"><value>Lire</value></data>
+  <data name="Enum.BodyArea.Chest" xml:space="preserve"><value>Poitrine</value></data>
+  <data name="Enum.BodyArea.Back" xml:space="preserve"><value>Dos</value></data>
+  <data name="Enum.BodyArea.Shoulders" xml:space="preserve"><value>Épaules</value></data>
+  <data name="Enum.BodyArea.Arms" xml:space="preserve"><value>Bras</value></data>
+  <data name="Enum.BodyArea.Core" xml:space="preserve"><value>Abdos et gainage</value></data>
+  <data name="Enum.BodyArea.Legs" xml:space="preserve"><value>Jambes</value></data>
+  <data name="Enum.BodyArea.FullBody" xml:space="preserve"><value>Corps entier</value></data>
+  <data name="Enum.BodyArea.Cardio" xml:space="preserve"><value>Cardio</value></data>
+  <data name="Enum.BodyArea.Mobility" xml:space="preserve"><value>Étirements</value></data>
+  <data name="Enum.ExerciseMeasure.WeightAndReps" xml:space="preserve"><value>Poids et répétitions</value></data>
+  <data name="Enum.ExerciseMeasure.Reps" xml:space="preserve"><value>Répétitions</value></data>
+  <data name="Enum.ExerciseMeasure.Time" xml:space="preserve"><value>Temps</value></data>
+  <data name="Enum.ExerciseMeasure.DistanceAndTime" xml:space="preserve"><value>Distance et temps</value></data>
+  <data name="Enum.ExerciseMeasure.WeightAndDistance" xml:space="preserve"><value>Poids et distance</value></data>
+  <data name="Common.Less" xml:space="preserve"><value>Moins : {0}</value></data>
+  <data name="Common.More" xml:space="preserve"><value>Plus : {0}</value></data>
+  <data name="Presets.Choose" xml:space="preserve"><value>Choisissez un modèle</value></data>
+  <data name="Presets.Months" xml:space="preserve"><value>{0} mois</value></data>
+  <data name="Presets.SleepQuality" xml:space="preserve"><value>Très mal|Mal|Moyen|Bien|Très bien</value></data>
+  <data name="Presets.Food" xml:space="preserve"><value>Café au lait|Fruit|Sandwich|En-cas|Soupe|Dessert|Repas au restaurant</value></data>
+  <data name="Presets.Supplements" xml:space="preserve"><value>Vitamine D|Vitamine C|Vitamine B12|Multivitamine|Magnésium|Fer|Oméga-3|Créatine</value></data>
+  <data name="Presets.Doses" xml:space="preserve"><value>1 comprimé|2 comprimés|1 gélule|1 sachet|1 goutte|5 ml</value></data>
+  <data name="Gym.Title" xml:space="preserve"><value>Salle de sport</value></data>
+  <data name="Gym.Open" xml:space="preserve"><value>Noter une séance en salle</value></data>
+  <data name="Gym.Summary" xml:space="preserve"><value>Exercices : {0}, séries : {1}</value></data>
+  <data name="Gym.Start" xml:space="preserve"><value>Nouvelle séance</value></data>
+  <data name="Gym.StartNote" xml:space="preserve"><value>Choisissez une séance prête ci-dessous, répétez la dernière ou commencez sans exercice. Cela marche aussi sans connexion.</value></data>
+  <data name="Gym.StartEmpty" xml:space="preserve"><value>Commencer sans exercice</value></data>
+  <data name="Gym.Repeat" xml:space="preserve"><value>Répéter une séance</value></data>
+  <data name="Gym.Ready" xml:space="preserve"><value>Séances prêtes</value></data>
+  <data name="Gym.Running" xml:space="preserve"><value>En cours depuis {0} min. Séries faites : {1}</value></data>
+  <data name="Gym.SetNumber" xml:space="preserve"><value>Série {0}</value></data>
+  <data name="Gym.SetDone" xml:space="preserve"><value>Série faite</value></data>
+  <data name="Gym.AddSet" xml:space="preserve"><value>Ajouter une série</value></data>
+  <data name="Gym.AllDone" xml:space="preserve"><value>Tout est fait</value></data>
+  <data name="Gym.AddExercise" xml:space="preserve"><value>Ajouter un exercice</value></data>
+  <data name="Gym.Search" xml:space="preserve"><value>Chercher parmi tous les exercices</value></data>
+  <data name="Gym.Area" xml:space="preserve"><value>Partie du corps</value></data>
+  <data name="Gym.OwnNote" xml:space="preserve"><value>Il n'est pas dans la liste ? Ajoutez le vôtre.</value></data>
+  <data name="Gym.OwnName" xml:space="preserve"><value>Votre exercice</value></data>
+  <data name="Gym.Measure" xml:space="preserve"><value>Que comptez-vous ?</value></data>
+  <data name="Gym.AddOwn" xml:space="preserve"><value>Ajouter mon exercice</value></data>
+  <data name="Gym.Reps" xml:space="preserve"><value>Répétitions</value></data>
+  <data name="Gym.Weight" xml:space="preserve"><value>Poids (kg)</value></data>
+  <data name="Gym.ExtraWeight" xml:space="preserve"><value>Poids ajouté (kg)</value></data>
+  <data name="Gym.Minutes" xml:space="preserve"><value>Minutes</value></data>
+  <data name="Gym.Seconds" xml:space="preserve"><value>Secondes</value></data>
+  <data name="Gym.Time" xml:space="preserve"><value>Temps</value></data>
+  <data name="Gym.Distance" xml:space="preserve"><value>Distance (km)</value></data>
+  <data name="Gym.DistanceMeters" xml:space="preserve"><value>Distance (m)</value></data>
+  <data name="Gym.Kg" xml:space="preserve"><value>{0} kg</value></data>
+  <data name="Gym.RepsCount" xml:space="preserve"><value>{0} rép.</value></data>
+  <data name="Gym.Meters" xml:space="preserve"><value>{0} m</value></data>
+  <data name="Gym.Kilometers" xml:space="preserve"><value>{0} km</value></data>
+  <data name="Gym.Finish" xml:space="preserve"><value>Terminer la séance</value></data>
+  <data name="Gym.Duration" xml:space="preserve"><value>Durée (min)</value></data>
+  <data name="Gym.Save" xml:space="preserve"><value>Enregistrer la séance</value></data>
+  <data name="Gym.Discard" xml:space="preserve"><value>Supprimer la séance</value></data>
+  <data name="Gym.DiscardQuestion" xml:space="preserve"><value>Supprimer cette séance ? Les séries cochées seront perdues.</value></data>
+  <data name="Gym.Keep" xml:space="preserve"><value>La garder</value></data>
+  <data name="Gym.Saved" xml:space="preserve"><value>Séance enregistrée. Bravo !</value></data>
+  <data name="Gym.NothingDone" xml:space="preserve"><value>Cochez d'abord au moins une série.</value></data>
+  <data name="Gym.SetInvalid" xml:space="preserve"><value>Une série cochée est incomplète. Ouvrez-la et vérifiez les chiffres.</value></data>
+  <data name="Gym.MinutesRange" xml:space="preserve"><value>Choisissez la durée, de 5 à 300 minutes.</value></data>
+  <data name="Gym.TooMany" xml:space="preserve"><value>Une séance contient au plus 40 exercices.</value></data>
+  <data name="Night.Label" xml:space="preserve"><value>Nuit</value></data>
+  <data name="Night.Title" xml:space="preserve"><value>Vous allez dormir ?</value></data>
+  <data name="Night.Note" xml:space="preserve"><value>Appuyez en allant au lit, même très tôt. Les rappels restent silencieux jusqu'au réveil. Les médicaments et compléments sonnent toujours, et votre réveil aussi.</value></data>
+  <data name="Night.Start" xml:space="preserve"><value>Je vais dormir maintenant</value></data>
+  <data name="Night.Asleep" xml:space="preserve"><value>Bonne nuit</value></data>
+  <data name="Night.Since" xml:space="preserve"><value>Au lit depuis {0}</value></data>
+  <data name="Night.QuietUntil" xml:space="preserve"><value>Les rappels sont silencieux jusqu'à {0}, ou jusqu'à votre réveil.</value></data>
+  <data name="Night.Quality" xml:space="preserve"><value>Comment avez-vous dormi ? (facultatif)</value></data>
+  <data name="Night.Awake" xml:space="preserve"><value>Je me lève</value></data>
+  <data name="Night.WokeEarlier" xml:space="preserve"><value>Réveil plus tôt, à</value></data>
+  <data name="Night.StayUp" xml:space="preserve"><value>Finalement, je reste debout</value></data>
+  <data name="Night.Saved" xml:space="preserve"><value>Bonjour ! Votre nuit est enregistrée.</value></data>
+  <data name="Night.TooShort" xml:space="preserve"><value>Moins de 30 minutes ne compte pas comme une nuit. Appuyez sur « Finalement, je reste debout » pour arrêter.</value></data>
+  <data name="Night.TooLong" xml:space="preserve"><value>Cela fait plus de 18 heures. Indiquez votre heure de réveil.</value></data>
+  <data name="Night.NotYet" xml:space="preserve"><value>Cette heure n'est pas encore passée depuis votre coucher.</value></data>
+  <data name="Night.AlreadyLogged" xml:space="preserve"><value>Vous avez déjà ajouté une nuit pour ce matin-là. Supprimez-la d'abord dans le journal du sommeil.</value></data>
+  <data name="Settings.Draft" xml:space="preserve"><value>Une séance ou une nuit n'est pas terminée. Elle sera perdue.</value></data>
 </root>

@@ -58,17 +58,29 @@ public sealed partial class OfflineOutbox(IProtectedFile file, IApiClient api, I
 	public async Task<EnqueueOutcome> EnqueueAsync<T>(OfflineActionKind kind, string label, Func<Guid, DateTimeOffset, ApiRequest<T>> build, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(build);
+		var now = clock.GetUtcNow();
+		var operationId = Guid.CreateVersion7();
+		return await EnqueueAsync(kind, label, operationId, now, build(operationId, now), cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <inheritdoc />
+	public async Task<EnqueueOutcome> EnqueueAsync<T>(
+		OfflineActionKind kind,
+		string label,
+		Guid operationId,
+		DateTimeOffset recordedAtUtc,
+		ApiRequest<T> request,
+		CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(request);
 		if (sessions.State != SessionState.SignedIn)
 		{
 			return EnqueueOutcome.NotSignedIn;
 		}
 
 		var owner = (Account: sessions.AccountId, Generation: Volatile.Read(ref generation));
-		var now = clock.GetUtcNow();
-		var operationId = Guid.CreateVersion7();
-		var request = build(operationId, now);
 		var body = JsonSerializer.SerializeToElement(request.Body, request.Body?.GetType() ?? typeof(object), ApiJson.Options);
-		var action = new OfflineAction(operationId, kind, now, request.Method.Method, request.Path, body, label, OfflineActionState.Pending, null, 0, null);
+		var action = new OfflineAction(operationId, kind, recordedAtUtc, request.Method.Method, request.Path, body, label, OfflineActionState.Pending, null, 0, null);
 		return await AppendAsync(action, owner, cancellationToken).ConfigureAwait(false);
 	}
 
@@ -161,6 +173,12 @@ public sealed partial class OfflineOutbox(IProtectedFile file, IApiClient api, I
 					if (owner != (sessions.AccountId, Volatile.Read(ref generation)))
 					{
 						isAbandoned = true;
+						return current;
+					}
+
+					// Stored before, when the app stopped between storing it here and forgetting the draft.
+					if (current.Any(item => item.OperationId == action.OperationId))
+					{
 						return current;
 					}
 

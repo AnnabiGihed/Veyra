@@ -23,6 +23,7 @@
 			<NumberField Label="@T("Water.Custom")" @bind-Value="Model.CustomMl" class="vy-custom" />
 			<RadzenButton class="vy-add-custom" Text="@T("Water.Add")" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsDemo" Click="() => Model.AddCustomAsync(Cancel)" />
 		</div>
+		<PresetChips Label="@T("Water.Custom")" Choices="@Counts("Water.Amount", 100, 330, 750, 1000)" @bind-Value="Model.CustomMl" />
 		@if (Model.Pending.Count > 0 || Model.Day?.Entries.Count > 0)
 		{
 			<div class="vy-list">
@@ -67,6 +68,7 @@
 		<Fold Title="@T("Water.Settings")" Icon="tune">
 			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" checked="@Model.IsHotDay" @onchange="change => SetHotAsync(change.Value is true)" /><span class="vy-item-text"><strong>@T("Water.HotDay")</strong><small>@T("Water.HotDayNote")</small></span></label>
 			<NumberField Label="@T("Water.OwnTarget")" @bind-Value="Model.OverrideTargetMl" class="vy-target" />
+			<PresetChips Label="@T("Water.OwnTarget")" Choices="@Counts("Water.Amount", 1500, 2000, 2500, 3000)" @bind-Value="Model.OverrideTargetMl" />
 			<p class="vy-note">@T("Water.OwnTargetNote")</p>
 			<label class="vy-field">@T("Water.QuickAmounts")<input type="text" maxlength="60" @bind="Model.Amounts" /><small>@T("Water.QuickAmountsNote")</small></label>
 			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.RemindersEnabled" /><span class="vy-item-text"><strong>@T("Water.Reminders")</strong><small>@T("Water.RemindersNote")</small></span></label>

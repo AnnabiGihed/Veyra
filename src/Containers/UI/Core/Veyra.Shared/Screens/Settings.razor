@@ -11,6 +11,10 @@
 			{
 				<p class="vy-unsent">@F("Settings.Unsent", Model.UnsentCount)</p>
 			}
+			@if (Model.HasDraft)
+			{
+				<p class="vy-draft">@T("Settings.Draft")</p>
+			}
 			<RadzenButton class="vy-yes vy-wide" Text="@T("Common.Confirm")" ButtonStyle="ButtonStyle.Danger" Click="() => Model.ConfirmAsync(CancellationToken.None)" />
 			<RadzenButton class="vy-no vy-wide" Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.Cancel" />
 		</section>

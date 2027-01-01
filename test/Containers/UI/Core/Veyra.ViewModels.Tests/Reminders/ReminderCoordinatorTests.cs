@@ -3,6 +3,7 @@ namespace Veyra.ViewModels.Tests.Reminders;
 using Microsoft.Extensions.Time.Testing;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
+using Veyra.ViewModels.Drafts;
 using Veyra.ViewModels.Reminders;
 using Veyra.ViewModels.Sessions;
 using Veyra.ViewModels.Tests.Fakes;
@@ -67,6 +68,32 @@ public sealed class ReminderCoordinatorTests : IDisposable
 	{
 		coordinator = new ReminderCoordinator(file, api, phone, sessions, new FakeLocalizer(), clock, phone);
 		Serve(reminder);
+	}
+	#endregion
+
+	#region Night Tests
+	/// <summary>
+	/// A started night silences reminders up to its end, except medicines and supplements, and keeps the others stored.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task RestoreAsync_StartedNight_SilencesUntilItEnds()
+	{
+		var dose = reminder with { Id = Guid.NewGuid(), Category = ReminderCategory.Supplement };
+		var later = reminder with { Id = Guid.NewGuid(), AtUtc = Start.AddHours(10) };
+		Serve(reminder, dose, later);
+		using var drafts = new DraftStore(new MemoryFile(), sessions);
+		using var nightly = new ReminderCoordinator(file, api, phone, sessions, new FakeLocalizer(), clock, phone, drafts);
+		await nightly.SynchronizeAsync(default);
+		Assert.Equal(3, phone.Armed.Count);
+
+		await drafts.UpdateAsync(state => state with { Night = new StartedNight(Guid.NewGuid(), Start, Start.AddHours(9)) }, default);
+		await nightly.RestoreAsync(default);
+		Assert.Equal(2, phone.Armed.Count);
+
+		await drafts.UpdateAsync(state => state with { Night = null }, default);
+		await nightly.RestoreAsync(default);
+		Assert.Equal(3, phone.Armed.Count);
 	}
 	#endregion
 
