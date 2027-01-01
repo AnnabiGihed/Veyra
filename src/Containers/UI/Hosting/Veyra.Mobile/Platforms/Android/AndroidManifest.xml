@@ -32,7 +32,7 @@
   <uses-permission android:name="android.permission.health.READ_EXERCISE" />
   <uses-permission android:name="android.permission.health.READ_STEPS" />
   <!-- allowBackup stops cloud backup, but from Android 12 not a transfer between phones; the rules exclude both. -->
-  <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:supportsRtl="true" android:usesCleartextTraffic="false">
+  <application android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:supportsRtl="true" android:usesCleartextTraffic="false">
     <!-- Android 14 refuses Health Connect permissions unless the app answers "why do you need this". -->
     <activity-alias
         android:name="com.annabigihed.veyra.HealthPermissionUsage"

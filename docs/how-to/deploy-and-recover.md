@@ -162,6 +162,10 @@ The newest regular dump stays longer when no newer one can be written.
    release on the Releases page of the repository.
 1. Open that page on a test phone, tap `Veyra.apk` and install it.
 
+The release is named `v1.0.<run number>`. The last number counts the runs of
+the workflow, so it can skip numbers. The changelog groups these builds under
+one version.
+
 `VEYRA_RELEASE_CHANNEL` decides who sees the release:
 
 | Value | Release | Who can download the APK |
