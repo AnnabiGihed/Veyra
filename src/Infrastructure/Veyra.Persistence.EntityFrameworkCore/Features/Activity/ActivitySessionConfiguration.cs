@@ -29,6 +29,8 @@ public sealed class ActivitySessionConfiguration : IEntityTypeConfiguration<Acti
 		builder.Property(row => row.EstimatedKcal);
 		builder.Property(row => row.Source);
 		builder.Property(row => row.PlanId);
+		builder.Property(row => row.Exercises).StoredAsJson();
+		builder.Property(row => row.Exercises).HasDefaultValueSql("'[]'::jsonb");
 		builder.Property(row => row.SourceId).HasMaxLength(ActivitySession.MaximumSourceIdLength);
 		builder.HasIndex(row => new { row.AccountId, row.SourceId }).IsUnique().HasFilter("\"SourceId\" IS NOT NULL");
 		builder.HasIndex(row => new { row.AccountId, row.Date });

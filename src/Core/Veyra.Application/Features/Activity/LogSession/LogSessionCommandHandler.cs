@@ -20,6 +20,7 @@ using Veyra.Domain.Features.Privacy;
 /// <param name="context">The signed-in account.</param>
 /// <param name="featureGate">The feature switch.</param>
 /// <param name="activity">The sessions.</param>
+/// <param name="catalog">The exercise list.</param>
 /// <param name="estimator">The energy estimate.</param>
 /// <param name="calendar">The time zone.</param>
 /// <param name="replays">Applies a retried action once.</param>
@@ -29,6 +30,7 @@ public sealed class LogSessionCommandHandler(
 	IAccountContext context,
 	IFeatureGate featureGate,
 	IActivityRepository activity,
+	IExerciseCatalog catalog,
 	ActivityEstimator estimator,
 	AccountCalendar calendar,
 	IReplayGuard replays,
@@ -117,7 +119,8 @@ public sealed class LogSessionCommandHandler(
 			done.StartedAtUtc,
 			done.Source,
 			done.SourceId,
-			planId);
+			planId,
+			done.Exercises);
 		var estimate = await estimator.EstimateAsync(context.AccountId, done.Kind, done.Minutes, cancellationToken).ConfigureAwait(false);
 		var created = ActivitySession.Create(context.AccountId, entry, estimate, clock.GetUtcNow());
 		if (created.IsFailure)
@@ -125,8 +128,21 @@ public sealed class LogSessionCommandHandler(
 			return created.ForwardFailure<Guid>();
 		}
 
+		if (!created.Value.Exercises.All(IsListed))
+		{
+			return Result.Failure<Guid>(ActivityErrors.ExerciseUnknown);
+		}
+
 		activity.Add(created.Value);
 		return created.Value.Id.Value;
 	}
+
+	/// <summary>
+	/// Tells whether an exercise is the person's own, or in the list with the same measure.
+	/// </summary>
+	/// <param name="exercise">The exercise.</param>
+	/// <returns>Whether it can be stored.</returns>
+	private bool IsListed(DoneExercise exercise) =>
+		exercise.Code is not { } code || catalog.Find(code)?.Measure == exercise.Measure;
 	#endregion
 }

@@ -10,6 +10,8 @@ using Veyra.Application.Features.Activity.DeleteActivityPlan;
 using Veyra.Application.Features.Activity.DeleteSession;
 using Veyra.Application.Features.Activity.EndPause;
 using Veyra.Application.Features.Activity.GetActivityDay;
+using Veyra.Application.Features.Activity.GetExerciseList;
+using Veyra.Application.Features.Activity.GetGymHistory;
 using Veyra.Application.Features.Activity.ListActivityPlans;
 using Veyra.Application.Features.Activity.ListSessions;
 using Veyra.Application.Features.Activity.LogSession;
@@ -107,6 +109,32 @@ public sealed class ActivityController(ISender sender) : VeyraController(sender)
 		HandleEmptyResult(await Sender.Send(new DeleteActivityPlanCommand(id), cancellationToken).ConfigureAwait(false));
 
 	/// <summary>
+	/// List gym exercises.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>200 with the exercises and ready workouts, named in the language of the account; 403 while activity tracking is off.</returns>
+	[HttpGet("exercises")]
+	[EndpointName("listGymExercises")]
+	[EndpointSummary("List gym exercises")]
+	[ProducesResponseType<ExerciseListView>(StatusCodes.Status200OK)]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+	public async Task<IActionResult> ListGymExercisesAsync(CancellationToken cancellationToken) =>
+		HandleResult(await Sender.Send(new GetExerciseListQuery(), cancellationToken).ConfigureAwait(false));
+
+	/// <summary>
+	/// Get the gym history.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>200 with each exercise as it was last done and the latest gym sessions; 403 while activity tracking is off.</returns>
+	[HttpGet("gym-history")]
+	[EndpointName("getGymHistory")]
+	[EndpointSummary("Get the gym history")]
+	[ProducesResponseType<GymHistoryView>(StatusCodes.Status200OK)]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+	public async Task<IActionResult> GetGymHistoryAsync(CancellationToken cancellationToken) =>
+		HandleResult(await Sender.Send(new GetGymHistoryQuery(), cancellationToken).ConfigureAwait(false));
+
+	/// <summary>
 	/// List done activities.
 	/// </summary>
 	/// <param name="from">The first day of the period.</param>
@@ -126,7 +154,7 @@ public sealed class ActivityController(ISender sender) : VeyraController(sender)
 	/// </summary>
 	/// <param name="request">What was done, when, and the slot it fulfils when there is one.</param>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>200 with the logged or corrected session; 400 <c>Activity.Session.Invalid</c>, an operation identifier that is missing or too old, or values that break the input rules; 403 while activity tracking is off; 404 <c>Activity.Session.NotFound</c> or <c>Activity.Plan.NotFound</c>; 409 <c>HealthConnect.Record.Deleted</c> or a reused operation identifier.</returns>
+	/// <returns>200 with the logged or corrected session; 400 <c>Activity.Session.Invalid</c>, <c>Activity.Exercises.Invalid</c>, <c>Activity.Exercise.Unknown</c>, an operation identifier that is missing or too old, or values that break the input rules; 403 while activity tracking is off; 404 <c>Activity.Session.NotFound</c> or <c>Activity.Plan.NotFound</c>; 409 <c>HealthConnect.Record.Deleted</c> or a reused operation identifier.</returns>
 	[HttpPost("sessions")]
 	[EndpointName("logActivitySession")]
 	[EndpointSummary("Log a done activity")]
@@ -135,7 +163,7 @@ public sealed class ActivityController(ISender sender) : VeyraController(sender)
 	[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
 	[ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
 	public async Task<IActionResult> LogActivitySessionAsync(LogSessionRequest request, CancellationToken cancellationToken) =>
-		HandleResult(await Sender.Send(new LogSessionCommand(new DoneActivity(request.Kind, request.Minutes, request.StartedAtUtc, request.Source, request.SourceId, request.PlanId), request.OperationId, request.RecordedAtUtc), cancellationToken).ConfigureAwait(false));
+		HandleResult(await Sender.Send(new LogSessionCommand(new DoneActivity(request.Kind, request.Minutes, request.StartedAtUtc, request.Source, request.SourceId, request.PlanId, request.Exercises is { Count: > 0 } exercises ? exercises : null), request.OperationId, request.RecordedAtUtc), cancellationToken).ConfigureAwait(false));
 
 	/// <summary>
 	/// Delete a done activity.

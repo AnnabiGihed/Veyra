@@ -8,6 +8,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Features/Activity/exercises.json" />
     <EmbeddedResource Include="Features/Catalog/sample-catalog.json" />
     <EmbeddedResource Include="Features/Catalog/sample-products.json" />
     <EmbeddedResource Include="Features/Catalog/sample-stores.json" />

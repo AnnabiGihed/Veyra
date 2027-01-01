@@ -43,7 +43,7 @@ public sealed class ActivityDataSource(VeyraDbContext dbContext) : IAccountDataS
 		{
 			Plans = plans.Select(row => row.ToSlot()),
 			Reschedules = plans.Where(row => row.RescheduledTo is not null).Select(row => new { row.Kind, row.RescheduledFrom, row.RescheduledTo }),
-			Sessions = sessions.OrderBy(row => row.StartedAtUtc).Select(row => new { row.Date, row.Kind, row.Minutes, row.StartedAtUtc, row.EstimatedKcal, row.Source, row.SourceId }),
+			Sessions = sessions.OrderBy(row => row.StartedAtUtc).Select(row => new { row.Date, row.Kind, row.Minutes, row.StartedAtUtc, row.EstimatedKcal, row.Source, row.SourceId, row.Exercises }),
 			Pauses = pauses.Select(row => new { row.Reason, row.From, row.To }),
 			Steps = steps.OrderBy(row => row.Date).Select(row => new { row.Date, row.Steps, row.Source }),
 		};
