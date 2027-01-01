@@ -13,5 +13,11 @@ public interface ICatalogSampleSource
 	/// </summary>
 	/// <returns>The starter content.</returns>
 	SampleCatalog Read();
+
+	/// <summary>
+	/// Reads the shops, apart from the other content because there are thousands.
+	/// </summary>
+	/// <returns>The shops.</returns>
+	IReadOnlyList<SampleStore> ReadStores();
 	#endregion
 }

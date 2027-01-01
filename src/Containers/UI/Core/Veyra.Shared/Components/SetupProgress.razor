@@ -1,6 +1,12 @@
 @inherits WordedComponent
 
 <div class="vy-setup-progress" tabindex="-1" @ref="line">
-	<p>@F("Setup.Step", Position, Total)</p>
+	<div class="vy-setup-line">
+		@if (OnBack.HasDelegate)
+		{
+			<button type="button" class="vy-icon-button vy-previous" aria-label="@T("Setup.Previous")" @onclick="OnBack"><RadzenIcon Icon="arrow_back" aria-hidden="true" /></button>
+		}
+		<p>@F("Setup.Step", Position, Total)</p>
+	</div>
 	<progress class="vy-progress-line" value="@Position" max="@Total" aria-hidden="true"></progress>
 </div>

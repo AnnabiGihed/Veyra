@@ -444,7 +444,7 @@ public static class Endpoints
 	/// <summary>
 	/// Lists the shops matching a text, for a person who shares no position. The server takes a text or a position, not both.
 	/// </summary>
-	/// <param name="search">A part of a name, a municipality or a postcode, at least two characters.</param>
+	/// <param name="search">Words of a name, a municipality or a postcode, in any order, at least two characters.</param>
 	/// <returns>The call.</returns>
 	public static ApiRequest<StoreSearchView> StoresMatching(string search) =>
 		new(HttpMethod.Get, $"retail/stores?search={Uri.EscapeDataString(search)}");

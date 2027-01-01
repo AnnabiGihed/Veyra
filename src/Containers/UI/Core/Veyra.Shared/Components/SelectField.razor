@@ -1,0 +1,18 @@
+@typeparam TValue
+
+<label class="vy-field">@Label
+	<select class="@Class" disabled="@IsDisabled" value="@Index" @onchange="ChangeAsync">
+		@if (Index < 0)
+		{
+			<option value="-1"></option>
+		}
+		@for (var position = 0; position < choices.Count; position++)
+		{
+			<option value="@position">@choices[position].Text</option>
+		}
+	</select>
+	@if (Note is not null)
+	{
+		<small>@Note</small>
+	}
+</label>

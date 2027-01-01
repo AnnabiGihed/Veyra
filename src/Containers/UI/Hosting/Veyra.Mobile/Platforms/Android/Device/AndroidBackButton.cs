@@ -6,7 +6,7 @@ using Veyra.ViewModels.Platform;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 01-2027
-/// Purpose     : Answers Android's Back for an open overlay, before the web view goes back a page or the app closes.
+/// Purpose     : Answers Android's Back for the app, before the web view goes back through every page it ever showed.
 /// </summary>
 public sealed class AndroidBackButton : IBackButton
 {
@@ -20,5 +20,8 @@ public sealed class AndroidBackButton : IBackButton
 		(Microsoft.Maui.ApplicationModel.Platform.CurrentActivity as ComponentActivity)?.OnBackPressedDispatcher.AddCallback(interception);
 		return interception;
 	}
+
+	/// <inheritdoc />
+	public void LeaveApp() => Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.MoveTaskToBack(true);
 	#endregion
 }

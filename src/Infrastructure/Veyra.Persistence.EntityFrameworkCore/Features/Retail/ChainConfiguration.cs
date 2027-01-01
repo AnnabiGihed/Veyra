@@ -21,7 +21,7 @@ public sealed class ChainConfiguration : IEntityTypeConfiguration<Chain>
 		builder.HasKey(row => row.Id);
 		builder.Property(row => row.Id).HasConversion(id => id.Value, value => new ChainId(value)).ValueGeneratedNever();
 		builder.Property(row => row.Name).HasMaxLength(Chain.MaximumNameLength);
-		builder.HasData(new Chain(Chain.ColruytId, "Colruyt"), new Chain(Chain.CarrefourId, "Carrefour"));
+		builder.HasData(Chain.Supported);
 	}
 	#endregion
 }

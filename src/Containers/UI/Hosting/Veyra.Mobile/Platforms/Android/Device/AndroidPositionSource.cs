@@ -11,11 +11,22 @@ using Veyra.ViewModels.Platform;
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
 /// Purpose     : Reads one position from Android with coarse access only, through the fused or the network provider; the GPS
-///               provider would need precise access on older versions.
+///               provider answers coarse access from Android 12 on.
 /// </summary>
 public sealed class AndroidPositionSource : IPositionSource
 {
+	#region Static Instances
+	/// <summary>
+	/// How old a known position may be to still tell which shops are around.
+	/// </summary>
+	private static readonly TimeSpan RecentLimit = TimeSpan.FromHours(2);
+	#endregion
+
 	#region IPositionSource Implementation
+	/// <inheritdoc />
+	public bool IsSwitchedOn =>
+		Android.App.Application.Context.GetSystemService(Context.LocationService) is LocationManager manager && UsableProviders(manager).Count > 0;
+
 	/// <inheritdoc />
 	public async Task<bool> RequestPermissionAsync(CancellationToken cancellationToken)
 	{
@@ -54,6 +65,29 @@ public sealed class AndroidPositionSource : IPositionSource
 			throw new InvalidOperationException("Android has no such position provider.", exception);
 		}
 	}
+
+	/// <inheritdoc />
+	public CoarsePosition? FindRecent()
+	{
+		if (Android.App.Application.Context.GetSystemService(Context.LocationService) is not LocationManager manager)
+		{
+			return null;
+		}
+
+		try
+		{
+			var newest = UsableProviders(manager)
+				.Select(manager.GetLastKnownLocation)
+				.OfType<Location>()
+				.Where(location => AgeOf(location) <= RecentLimit)
+				.MinBy(AgeOf);
+			return newest is null ? null : new CoarsePosition(newest.Latitude, newest.Longitude);
+		}
+		catch (Java.Lang.SecurityException exception)
+		{
+			throw new InvalidOperationException("Android refused to read the last position.", exception);
+		}
+	}
 	#endregion
 
 	#region Private Helpers
@@ -66,18 +100,24 @@ public sealed class AndroidPositionSource : IPositionSource
 		context.CheckSelfPermission(Android.Manifest.Permission.AccessCoarseLocation) == Permission.Granted;
 
 	/// <summary>
-	/// Picks the provider that works with coarse access.
+	/// Measures the age of a position with the clock that runs since the phone started, which nobody can set.
+	/// </summary>
+	/// <param name="location">The position.</param>
+	/// <returns>Its age.</returns>
+	private static TimeSpan AgeOf(Location location) =>
+		TimeSpan.FromMilliseconds(SystemClock.ElapsedRealtime()) - TimeSpan.FromMicroseconds(location.ElapsedRealtimeNanos / 1000);
+
+	/// <summary>
+	/// Lists the enabled providers that work with coarse access, the best one first.
 	/// </summary>
 	/// <param name="manager">The location manager.</param>
-	/// <returns>Its name, or null when location is off or the phone has none.</returns>
-	private static string? UsableProvider(LocationManager manager)
+	/// <returns>Their names; none when location is off or the phone has none.</returns>
+	private static List<string> UsableProviders(LocationManager manager)
 	{
-		if (OperatingSystem.IsAndroidVersionAtLeast(31) && manager.IsProviderEnabled(LocationManager.FusedProvider))
-		{
-			return LocationManager.FusedProvider;
-		}
-
-		return manager.IsProviderEnabled(LocationManager.NetworkProvider) ? LocationManager.NetworkProvider : null;
+		string[] allowed = OperatingSystem.IsAndroidVersionAtLeast(31)
+			? [LocationManager.FusedProvider, LocationManager.NetworkProvider, LocationManager.GpsProvider]
+			: [LocationManager.NetworkProvider];
+		return allowed.Where(manager.IsProviderEnabled).ToList();
 	}
 
 	/// <summary>
@@ -89,7 +129,7 @@ public sealed class AndroidPositionSource : IPositionSource
 	/// <returns>The fix, or null when there is none.</returns>
 	private static async Task<Location?> FixAsync(Context context, LocationManager manager, CancellationToken cancellationToken)
 	{
-		var provider = UsableProvider(manager);
+		var provider = UsableProviders(manager).FirstOrDefault();
 		if (provider is null)
 		{
 			return null;

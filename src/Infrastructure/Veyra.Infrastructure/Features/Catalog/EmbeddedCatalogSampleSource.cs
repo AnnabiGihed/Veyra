@@ -12,7 +12,7 @@ using Veyra.Infrastructure.Features.Retail;
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
 /// Purpose     : Reads the starter content shipped with the application: general estimates nobody reviewed, and packs from
-///               Open Food Facts.
+///               Open Food Facts, and shops from OpenStreetMap.
 /// </summary>
 public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 {
@@ -26,6 +26,11 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// The name of the embedded file with packs, kept apart because its data comes from Open Food Facts under the ODbL.
 	/// </summary>
 	private const string ProductsName = "Veyra.Infrastructure.Features.Catalog.sample-products.json";
+
+	/// <summary>
+	/// The name of the embedded file with shops, kept apart because its data comes from OpenStreetMap under the ODbL.
+	/// </summary>
+	private const string StoresName = "Veyra.Infrastructure.Features.Catalog.sample-stores.json";
 
 	/// <summary>
 	/// What a pack names as its source, which the licence of the data asks for.
@@ -76,6 +81,9 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 			[.. ReadFile<ProductsFile>(ProductsName).Products.Select(ToProduct)],
 			[new SampleGrant(OpenPricesSource.SourceName, new GrantDetails(RightsStatus.Approved, GrantEvidence, new Uri(LicenseAddress), null))]);
 	}
+
+	/// <inheritdoc />
+	public IReadOnlyList<SampleStore> ReadStores() => [.. ReadFile<StoresFile>(StoresName).Stores.Select(ToStore)];
 	#endregion
 
 	#region Private Helpers
@@ -127,18 +135,29 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 		new(row.Ingredient, new ProductDetails(ChainOf(row.Chain), row.Name, row.Barcode, row.Quantity, row.Unit, null, row.Aisle, ProductSource));
 
 	/// <summary>
+	/// Maps a shop. Nobody of Veyra checked it.
+	/// </summary>
+	/// <param name="row">The row.</param>
+	/// <returns>The shop.</returns>
+	private static SampleStore ToStore(StoreRow row) =>
+		new(Store.MapKeyPrefix + row.Key, new StoreDetails(ChainNamed(row.Chain), row.Name, row.Address, row.Latitude, row.Longitude, row.Hours, null, false));
+
+	/// <summary>
 	/// Finds the chain that sells a house brand.
 	/// </summary>
 	/// <param name="name">The name of the chain, or <see langword="null"/> for a brand several shops sell.</param>
 	/// <returns>The chain, or <see langword="null"/>.</returns>
+	private static Guid? ChainOf(string? name) => name is null ? null : ChainNamed(name);
+
+	/// <summary>
+	/// Finds a supported chain.
+	/// </summary>
+	/// <param name="name">Its name.</param>
+	/// <returns>The chain.</returns>
 	/// <exception cref="InvalidOperationException">The file names an unknown chain.</exception>
-	private static Guid? ChainOf(string? name) => name switch
-	{
-		null => null,
-		"Colruyt" => Chain.ColruytId.Value,
-		"Carrefour" => Chain.CarrefourId.Value,
-		_ => throw new InvalidOperationException($"The chain {name} is unknown."),
-	};
+	private static Guid ChainNamed(string name) =>
+		Chain.Supported.FirstOrDefault(chain => string.Equals(chain.Name, name, StringComparison.Ordinal))?.Id.Value
+			?? throw new InvalidOperationException($"The chain {name} is unknown.");
 
 	/// <summary>
 	/// Completes an ingredient of the file.
@@ -245,6 +264,28 @@ public sealed class EmbeddedCatalogSampleSource : ICatalogSampleSource
 	/// <param name="Aisle">Where it lies in the shop.</param>
 	/// <param name="Chain">The chain of a house brand.</param>
 	private sealed record ProductRow(string Ingredient, string Barcode, string Name, decimal Quantity, QuantityUnit Unit, Aisle Aisle, string? Chain);
+
+	/// <summary>
+	/// Author      : Gihed Annabi
+	/// Date        : 01-2027
+	/// Purpose     : Mirrors the root of the embedded file with shops.
+	/// </summary>
+	/// <param name="Stores">The shops.</param>
+	private sealed record StoresFile(IReadOnlyList<StoreRow> Stores);
+
+	/// <summary>
+	/// Author      : Gihed Annabi
+	/// Date        : 01-2027
+	/// Purpose     : Mirrors one shop of the embedded file.
+	/// </summary>
+	/// <param name="Key">The kind and number of its element on OpenStreetMap, such as <c>way/123</c>.</param>
+	/// <param name="Chain">The name of its chain.</param>
+	/// <param name="Name">The name of the shop.</param>
+	/// <param name="Address">The address.</param>
+	/// <param name="Latitude">The latitude in degrees.</param>
+	/// <param name="Longitude">The longitude in degrees.</param>
+	/// <param name="Hours">The opening hours; empty when the map has none that fit one interval a day.</param>
+	private sealed record StoreRow(string Key, string Chain, string Name, string Address, double Latitude, double Longitude, IReadOnlyList<OpeningHours> Hours);
 
 	/// <summary>
 	/// Author      : Gihed Annabi

@@ -9,6 +9,7 @@ public sealed class NoDeviceLocation : IDeviceLocation
 {
 	#region IDeviceLocation Implementation
 	/// <inheritdoc />
-	public Task<CoarsePosition?> GetCoarsePositionAsync(CancellationToken cancellationToken) => Task.FromResult<CoarsePosition?>(null);
+	public Task<LocationReading> GetCoarsePositionAsync(CancellationToken cancellationToken) =>
+		Task.FromResult(LocationReading.Without(LocationProblem.SwitchedOff));
 	#endregion
 }

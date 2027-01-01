@@ -27,7 +27,7 @@ public partial class Setup
 		await base.OnInitializedAsync();
 		if (Model.IsNothingAsked)
 		{
-			Navigation.NavigateTo(string.Empty);
+			Navigation.NavigateTo(string.Empty, replace: true);
 		}
 	}
 	#endregion

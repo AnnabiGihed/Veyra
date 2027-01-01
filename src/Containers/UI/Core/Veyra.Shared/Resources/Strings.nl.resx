@@ -379,7 +379,6 @@
   <data name="Shopping.Channel" xml:space="preserve"><value>Hoe u winkelt</value></data>
   <data name="Shopping.Evening" xml:space="preserve"><value>Avondoverzicht</value></data>
   <data name="Shopping.EveningTime" xml:space="preserve"><value>Tijd van het overzicht</value></data>
-  <data name="Shopping.Nearby" xml:space="preserve"><value>Herinner mij bij de winkel</value></data>
   <data name="Shopping.Spent" xml:space="preserve"><value>Uitgegeven: {0}</value></data>
   <data name="Shopping.GoOn" xml:space="preserve"><value>Voorgesteld bezoek: {0} om {1}</value></data>
   <data name="Shopping.FollowUp" xml:space="preserve"><value>Tweede kans: {0} om {1}</value></data>
@@ -445,11 +444,8 @@
   <data name="Supplements.AddTime" xml:space="preserve"><value>Tijdstip toevoegen</value></data>
   <data name="Supplements.Remind" xml:space="preserve"><value>Herinner mij</value></data>
   <data name="Shopping.FindStores" xml:space="preserve"><value>Winkels in mijn buurt zoeken</value></data>
-  <data name="Shopping.LocationUse" xml:space="preserve"><value>Uw positie bij benadering wordt één keer voor deze zoekopdracht gebruikt en niet bewaard.</value></data>
-  <data name="Shopping.NoLocation" xml:space="preserve"><value>Uw positie is niet beschikbaar. Zoek in de plaats daarvan op naam, gemeente of postcode, of sta locatie toe. Uw gekozen winkels blijven behouden.</value></data>
+  <data name="Shopping.LocationUse" xml:space="preserve"><value>Je positie bij benadering wordt één keer voor deze zoekopdracht gebruikt en niet bewaard.</value></data>
   <data name="Shopping.StoreSearch" xml:space="preserve"><value>Naam van de winkel, gemeente of postcode</value></data>
-  <data name="Shopping.SearchStores" xml:space="preserve"><value>Winkels zoeken</value></data>
-  <data name="Shopping.SearchTooShort" xml:space="preserve"><value>Typ minstens 2 tekens.</value></data>
   <data name="Shopping.NoneMatching" xml:space="preserve"><value>Geen bekende winkel gevonden.</value></data>
   <data name="Shopping.MoreStores" xml:space="preserve"><value>Er zijn meer winkels dan er getoond worden. Verfijn uw zoekopdracht op naam, gemeente of postcode.</value></data>
   <data name="Shopping.NoneNearby" xml:space="preserve"><value>Geen bekende winkel binnen 10 km.</value></data>
@@ -876,4 +872,87 @@
   <data name="Enum.SetupStep.Shopping" xml:space="preserve"><value>winkeldag en winkels</value></data>
   <data name="Reminder.Setup" xml:space="preserve"><value>Er ontbreekt informatie</value></data>
   <data name="Setup.NoFeatures" xml:space="preserve"><value>Er staat nog geen functie aan. Zet in de instellingen aan wat je wilt gebruiken.</value></data>
+  <data name="Sleep.WorkWeekNote" xml:space="preserve"><value>Veyra rekent terug vanaf je beginuur om te kiezen wanneer je opstaat. Dagen die je niet kiest, zijn vrij.</value></data>
+  <data name="Sleep.GettingToWorkNote" xml:space="preserve"><value>Je wekker gaat vroeg genoeg om je klaar te maken, te reizen en op tijd te zijn.</value></data>
+  <data name="Sleep.CommuteNote" xml:space="preserve"><value>Van deur tot deur, op een gewone dag.</value></data>
+  <data name="Sleep.NeedHoursNote" xml:space="preserve"><value>Je bedtijd is je opstaantijd min deze duur.</value></data>
+  <data name="Sleep.FreeDayWakeNote" xml:space="preserve"><value>Een wekker op dagen zonder werk. Laat leeg om zonder wekker te slapen.</value></data>
+  <data name="Sleep.MarginsNote" xml:space="preserve"><value>Niet verplicht. Deze waarden passen voor de meeste mensen; wijzig er alleen een als het plan te krap of te ruim aanvoelt.</value></data>
+  <data name="Sleep.EarliestWakeNote" xml:space="preserve"><value>Veyra waarschuwt je als een plan een vroegere wekker nodig heeft.</value></data>
+  <data name="Sleep.LatestBedtimeNote" xml:space="preserve"><value>Veyra waarschuwt je als een plan je later naar bed stuurt.</value></data>
+  <data name="Sleep.WindDownNote" xml:space="preserve"><value>Rustige tijd voor je het licht uitdoet.</value></data>
+  <data name="Sleep.OnsetNote" xml:space="preserve"><value>Hoelang het duurt voor je slaapt nadat het licht uit is.</value></data>
+  <data name="Sleep.GetUpNote" xml:space="preserve"><value>Van de wekker tot je uit bed bent.</value></data>
+  <data name="Sleep.MorningBufferNote" xml:space="preserve"><value>Extra tijd in de ochtend, zodat een kleine vertraging geen kwaad kan.</value></data>
+  <data name="Sleep.ArrivalBufferNote" xml:space="preserve"><value>Hoelang voor het werk begint je er wilt zijn.</value></data>
+  <data name="Sleep.VariabilityNote" xml:space="preserve"><value>Extra reistijd voor een trage dag.</value></data>
+  <data name="Health.BirthDateNote" xml:space="preserve"><value>Je caloriebehoefte verandert met je leeftijd.</value></data>
+  <data name="Health.FormulaNote" xml:space="preserve"><value>De calorieformule heeft een versie voor vrouwen en een voor mannen. “Niet opgegeven” gebruikt een waarde ertussen.</value></data>
+  <data name="Health.ActivityNote" xml:space="preserve"><value>Een gewone week, werk inbegrepen. Meer beweging betekent meer calorieën en water.</value></data>
+  <data name="Health.ConcernsNote" xml:space="preserve"><value>Als je er een kiest, berekent Veyra geen dagdoel, omdat een arts of diëtist dat hoort te bepalen.</value></data>
+  <data name="MealPrefs.AllergiesNote" xml:space="preserve"><value>Veyra stelt nooit een maaltijd voor die dit bevat. Controleer ook altijd het etiket.</value></data>
+  <data name="MealPrefs.DietsNote" xml:space="preserve"><value>Alleen maaltijden die bij al je gekozen diëten passen, worden voorgesteld.</value></data>
+  <data name="MealPrefs.DislikesNote" xml:space="preserve"><value>Maaltijden met deze ingrediënten worden weggelaten.</value></data>
+  <data name="MealPrefs.ServingsNote" xml:space="preserve"><value>Voor hoeveel mensen je kookt. De boodschappenlijst volgt dit.</value></data>
+  <data name="MealPrefs.MinutesNote" xml:space="preserve"><value>Maaltijden die langer duren, worden op die dagen niet voorgesteld.</value></data>
+  <data name="MealPrefs.BudgetNote" xml:space="preserve"><value>Goedkopere maaltijden krijgen voorrang als hun prijzen bekend zijn. Het is een richtlijn, geen limiet.</value></data>
+  <data name="MealPrefs.EquipmentNote" xml:space="preserve"><value>Maaltijden waarvoor je iets mist, worden weggelaten.</value></data>
+  <data name="MealPrefs.EatingOutNote" xml:space="preserve"><value>Tik op de dagen waarop je deze maaltijd niet thuis eet, zoals de lunch op het werk. Veyra plant dan geen maaltijd en koopt er niets voor.</value></data>
+  <data name="Shopping.RoutineNote" xml:space="preserve"><value>Veyra plant je wekelijkse boodschappen op dat moment en laat weten wanneer je vertrekt.</value></data>
+  <data name="Shopping.ChannelNote" xml:space="preserve"><value>Prijzen in de winkel en online kunnen verschillen, dus alleen prijzen van deze soort worden vergeleken.</value></data>
+  <data name="Shopping.StoresNote" xml:space="preserve"><value>Kies de winkels waar je heen gaat. Je lijst toont dan wat ze daar kost. Niet voor elk product en elke winkel is een prijs bekend.</value></data>
+  <data name="Shopping.StoreSearchNote" xml:space="preserve"><value>Winkels verschijnen na 3 tekens, bijvoorbeeld “Colruyt Namur” of “5000”.</value></data>
+  <data name="Shopping.Searching" xml:space="preserve"><value>Zoeken…</value></data>
+  <data name="Shopping.SearchFailed" xml:space="preserve"><value>De winkels konden niet worden doorzocht. Controleer je verbinding.</value></data>
+  <data name="Shopping.Locating" xml:space="preserve"><value>Je positie wordt gezocht…</value></data>
+  <data name="Shopping.LocationNotAllowed" xml:space="preserve"><value>Veyra mag je locatie niet gebruiken. Sta dit voor Veyra toe in de instellingen van je telefoon, of zoek op naam, gemeente of postcode.</value></data>
+  <data name="Shopping.LocationSwitchedOff" xml:space="preserve"><value>De locatie van je telefoon, of het bepalen ervan via wifi en mobiele netwerken, staat uit. Zet dat aan en probeer opnieuw, of zoek op naam, gemeente of postcode.</value></data>
+  <data name="Shopping.LocationNotFound" xml:space="preserve"><value>Je telefoon vond geen positie. Probeer opnieuw bij een raam of buiten, of zoek op naam, gemeente of postcode.</value></data>
+  <data name="Shopping.EveningNote" xml:space="preserve"><value>Een bericht de avond voor je boodschappen, zodat je de lijst kunt nakijken.</value></data>
+  <data name="Feature.Sleep" xml:space="preserve"><value>Plant je bedtijd en opstaantijd rond je werk en zet de wekker.</value></data>
+  <data name="Feature.Routines" xml:space="preserve"><value>Taken die je elke ochtend of avond doet, in volgorde, met een herinnering. Heeft “Slaap en wekkers” nodig.</value></data>
+  <data name="Feature.Meals" xml:space="preserve"><value>Stelt maaltijden voor de week voor die bij je allergieën, dieet en tijd passen.</value></data>
+  <data name="Feature.FoodTracking" xml:space="preserve"><value>Noteer wat je eet en zie de calorieën en eiwitten van de dag.</value></data>
+  <data name="Feature.Hydration" xml:space="preserve"><value>Telt wat je drinkt en herinnert je als je achterloopt.</value></data>
+  <data name="Feature.Activity" xml:space="preserve"><value>Plant sport in je week en noteert wat je deed.</value></data>
+  <data name="Feature.HealthProfile" xml:space="preserve"><value>Volgt je gewicht en schat je calorieën, eiwitten en water per dag.</value></data>
+  <data name="Feature.ProfessionalGuidance" xml:space="preserve"><value>Bewaart de grenzen die een diëtist of arts je gaf en past ze toe op je maaltijden.</value></data>
+  <data name="Feature.Supplements" xml:space="preserve"><value>Herinnert je aan elke dosis en houdt bij wat je nam.</value></data>
+  <data name="Feature.Pantry" xml:space="preserve"><value>Houdt bij wat je in huis hebt, zodat je het niet opnieuw koopt.</value></data>
+  <data name="Feature.Shopping" xml:space="preserve"><value>Maakt van je maaltijden een boodschappenlijst en vergelijkt winkels.</value></data>
+  <data name="Feature.HealthConnect" xml:space="preserve"><value>Leest de stappen, het gewicht en de slaap die andere apps op deze telefoon bewaarden.</value></data>
+  <data name="Feature.LocationReminders" xml:space="preserve"><value>Nog niet beschikbaar.</value></data>
+  <data name="Settings.ZoneNote" xml:space="preserve"><value>De uren van wekkers en herinneringen volgen deze zone.</value></data>
+  <data name="Settings.NotificationsNote" xml:space="preserve"><value>Kies waaraan Veyra je mag herinneren. Wekkers gaan altijd af, wat je hier ook kiest.</value></data>
+  <data name="ReminderNote.Routine" xml:space="preserve"><value>Wanneer elke ochtend- of avondtaak begint.</value></data>
+  <data name="ReminderNote.Meal" xml:space="preserve"><value>Om 08:00, 12:30, 15:30 en 18:30, met de geplande maaltijd.</value></data>
+  <data name="ReminderNote.Activity" xml:space="preserve"><value>Op tijd om je klaar te maken en naar een geplande activiteit te gaan.</value></data>
+  <data name="ReminderNote.Supplement" xml:space="preserve"><value>Op de uren die je voor elk supplement of geneesmiddel koos.</value></data>
+  <data name="ReminderNote.Shopping" xml:space="preserve"><value>Wanneer je boodschappen beginnen, en de avond ervoor als je dat vroeg.</value></data>
+  <data name="Settings.QuietNote" xml:space="preserve"><value>Tussen deze uren komt er geen herinnering.</value></data>
+  <data name="Settings.BudgetNote" xml:space="preserve"><value>Als een dag er meer heeft, vallen de minst belangrijke weg: eerst water, wegen en checks.</value></data>
+  <data name="Credits.Shops" xml:space="preserve"><value>Namen, adressen, posities en openingsuren van winkels: bijdragers van OpenStreetMap, onder de Open Database License (ODbL).</value></data>
+  <data name="Water.HotDayNote" xml:space="preserve"><value>Voegt wat extra water toe aan het doel van vandaag.</value></data>
+  <data name="Water.QuickAmountsNote" xml:space="preserve"><value>De knoppen bovenaan dit scherm, gescheiden door komma’s.</value></data>
+  <data name="Water.RemindersNote" xml:space="preserve"><value>Verspreid over de uren dat je wakker bent. Een herinnering vervalt als je net dronk of je doel haalde.</value></data>
+  <data name="Water.MaxRemindersNote" xml:space="preserve"><value>Minder herinneringen betekent grotere hoeveelheden per keer.</value></data>
+  <data name="Supplements.RemindNote" xml:space="preserve"><value>Een herinnering op elk uur hierboven, op de gekozen dagen.</value></data>
+  <data name="Activity.PlanNote" xml:space="preserve"><value>Herhaalt elke week. Veyra herinnert je vroeg genoeg om je klaar te maken en te reizen.</value></data>
+  <data name="Activity.OutdoorNote" xml:space="preserve"><value>Veyra stelt het alternatief hieronder voor bij slecht weer.</value></data>
+  <data name="Activity.PauseNote" xml:space="preserve"><value>Bij ziekte, een blessure of vakantie. Geen activiteit en geen herinnering tot je hervat.</value></data>
+  <data name="Routines.Note" xml:space="preserve"><value>Veyra plaatst je taken in je ochtend of avond en past de wekker aan zodat ze passen.</value></data>
+  <data name="Routines.PlacementNote" xml:space="preserve"><value>Ochtendtaken komen na het opstaan, avondtaken voor het slapengaan.</value></data>
+  <data name="Sleep.RequiredNote" xml:space="preserve"><value>Veyra laat deze taak nooit weg, ook niet als er weinig tijd is.</value></data>
+  <data name="Routines.AfterNote" xml:space="preserve"><value>Kies een taak die eerst klaar moet zijn, zoals douchen voor het aankleden.</value></data>
+  <data name="Health.WeighInReminderNote" xml:space="preserve"><value>Op maandag om 08:00. Eén meting per week volstaat om een trend te zien.</value></data>
+  <data name="CheckIns.EnabledNote" xml:space="preserve"><value>Veyra vraagt af en toe of je een arts, tandarts of diëtist zag.</value></data>
+  <data name="CheckIns.IntervalNote" xml:space="preserve"><value>Hoelang na je laatste antwoord de vraag terugkomt.</value></data>
+  <data name="Guidance.LimitsNote" xml:space="preserve"><value>Vul alleen de grenzen in die je kreeg. Veyra houdt je maaltijden en doelen daarbinnen.</value></data>
+  <data name="Alarms.Note" xml:space="preserve"><value>Deze wekkers komen uit je bevestigde slaapplan. Test er eens een, om te horen hoe luid hij is.</value></data>
+  <data name="Pantry.ExpiryDateNote" xml:space="preserve"><value>Veyra gebruikt eerst wat het eerst vervalt.</value></data>
+  <data name="Pantry.ReasonNote" xml:space="preserve"><value>Gebruikt als je hierboven op eentje meer of minder tikt.</value></data>
+  <data name="Setup.Previous" xml:space="preserve"><value>Vorige stap</value></data>
+  <data name="ReminderNote.Water" xml:space="preserve"><value>Verspreid over de dag, als je minder dronk dan gepland.</value></data>
+  <data name="ReminderNote.WeighIn" xml:space="preserve"><value>Op maandag om 08:00, om één keer per week je gewicht te noteren.</value></data>
+  <data name="ReminderNote.CheckIn" xml:space="preserve"><value>Als het tijd is om met je arts over een controle te praten, of als er gegevens ontbreken in Veyra.</value></data>
 </root>

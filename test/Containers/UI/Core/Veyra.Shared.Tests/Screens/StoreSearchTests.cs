@@ -3,13 +3,14 @@ namespace Veyra.Shared.Tests.Screens;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using Veyra.Shared.Screens;
+using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Platform;
 
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Checks looking for shops by position and doing without one.
+/// Purpose     : Checks looking for shops by position, and the suggestions while typing.
 /// </summary>
 public sealed class StoreSearchTests : AppContext
 {
@@ -38,19 +39,25 @@ public sealed class StoreSearchTests : AppContext
 	/// <summary>
 	/// Without a position nothing is asked and the person is told why.
 	/// </summary>
+	/// <param name="problem">Why the phone gives no position.</param>
+	/// <param name="expected">What the person is told.</param>
 	/// <returns>A task that completes when the check is done.</returns>
-	[Fact]
-	public async Task Find_WithoutPosition_SaysSoAndAsksNothing()
+	[Theory]
+	[InlineData(LocationProblem.NotAllowed, "may not use your location")]
+	[InlineData(LocationProblem.SwitchedOff, "is switched off")]
+	[InlineData(LocationProblem.NotFound, "found no position")]
+	public async Task Find_WithoutPosition_SaysWhyAndAsksNothing(LocationProblem problem, string expected)
 	{
 		Arrange();
+		Phone.LocationProblem = problem;
 		var screen = Render<ShoppingPreferences>();
 		var find = await screen.WaitForElementAsync("button.vy-find-stores");
 
 		await find.ClickAsync(new MouseEventArgs());
 
-		await screen.WaitForAssertionAsync(() => Assert.Contains("position is not available", screen.Markup, StringComparison.Ordinal));
+		await screen.WaitForAssertionAsync(() => Assert.Contains(expected, screen.Markup, StringComparison.Ordinal));
 		Assert.DoesNotContain(Api.Calls, call => call.Contains("retail/stores", StringComparison.Ordinal));
-		Assert.Contains("Search by name, town or postcode", screen.Markup, StringComparison.Ordinal);
+		Assert.Contains("search by name, town or postcode", screen.Markup, StringComparison.Ordinal);
 	}
 
 	/// <summary>
@@ -68,8 +75,7 @@ public sealed class StoreSearchTests : AppContext
 		var screen = Render<ShoppingPreferences>();
 		await screen.WaitForElementAsync("input.vy-store-search");
 
-		await screen.InvokeAsync(() => screen.Find("input.vy-store-search").ChangeAsync(" Sint Gillis "));
-		await screen.InvokeAsync(() => screen.Find("button.vy-search-stores").ClickAsync(new MouseEventArgs()));
+		await screen.InvokeAsync(() => screen.Find("input.vy-store-search").InputAsync(" Sint Gillis "));
 
 		await screen.WaitForElementAsync("button.vy-choose");
 		Assert.Contains("GET retail/stores?search=Sint%20Gillis", Api.Calls, StringComparer.Ordinal);
@@ -92,29 +98,66 @@ public sealed class StoreSearchTests : AppContext
 		var screen = Render<ShoppingPreferences>();
 		await screen.WaitForElementAsync("input.vy-store-search");
 
-		await screen.InvokeAsync(() => screen.Find("input.vy-store-search").ChangeAsync("Gillis"));
-		await screen.InvokeAsync(() => screen.Find("button.vy-search-stores").ClickAsync(new MouseEventArgs()));
+		await screen.InvokeAsync(() => screen.Find("input.vy-store-search").InputAsync("Gillis"));
 
 		await screen.WaitForElementAsync("button.vy-choose");
 		Assert.Equal(hasMore, screen.Markup.Contains("Refine your search", StringComparison.Ordinal));
 	}
 
 	/// <summary>
-	/// A text under two characters is not sent.
+	/// A text under three characters is not sent and is no mistake.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
-	public async Task Search_OneCharacter_AsksNothing()
+	public async Task Search_TwoCharacters_AsksNothing()
 	{
 		Arrange();
 		var screen = Render<ShoppingPreferences>();
 		await screen.WaitForElementAsync("input.vy-store-search");
 
-		await screen.InvokeAsync(() => screen.Find("input.vy-store-search").ChangeAsync(" a "));
-		await screen.InvokeAsync(() => screen.Find("button.vy-search-stores").ClickAsync(new MouseEventArgs()));
+		await screen.InvokeAsync(() => screen.Find("input.vy-store-search").InputAsync(" ab "));
 
-		await screen.WaitForAssertionAsync(() => Assert.Contains("at least 2 characters", screen.Markup, StringComparison.Ordinal));
 		Assert.DoesNotContain(Api.Calls, call => call.Contains("retail/stores", StringComparison.Ordinal));
+		Assert.Empty(screen.FindAll("[role=alert]"));
+	}
+
+	/// <summary>
+	/// While someone types on, only the text they end with is sent.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Search_TypedOn_AsksOnceForTheWholeText()
+	{
+		Arrange();
+		Api.Answers[typeof(StoreSearchView)] = new StoreSearchView([], false);
+		var screen = Render<ShoppingPreferences>();
+		await screen.WaitForElementAsync("input.vy-store-search");
+
+		var first = screen.InvokeAsync(() => screen.Find("input.vy-store-search").InputAsync("col"));
+		await screen.InvokeAsync(() => screen.Find("input.vy-store-search").InputAsync("colruyt"));
+		await first;
+
+		await screen.WaitForAssertionAsync(() => Assert.Contains("No known shop matches", screen.Markup, StringComparison.Ordinal));
+		var asked = Assert.Single(Api.Calls, call => call.Contains("retail/stores", StringComparison.Ordinal));
+		Assert.EndsWith("search=colruyt", asked, StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// A search without an answer says so by the field and can be tried again; it does not claim that no shop matches.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Search_ServerFails_OffersToTryAgain()
+	{
+		Arrange();
+		var screen = Render<ShoppingPreferences>();
+		await screen.WaitForElementAsync("input.vy-store-search");
+		Api.Failure = new ApiError(503, "Http.503", "Away.");
+
+		await screen.InvokeAsync(() => screen.Find("input.vy-store-search").InputAsync("colruyt"));
+
+		await screen.WaitForElementAsync("button.vy-search-again");
+		Assert.DoesNotContain("No known shop matches", screen.Markup, StringComparison.Ordinal);
 	}
 	#endregion
 

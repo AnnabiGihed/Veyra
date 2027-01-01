@@ -2,6 +2,7 @@
 
 @if (Model.Proposal is { } proposal)
 {
+	<BackAction Do="Model.Dismiss" />
 	<section class="vy-panel vy-tone-sleep vy-proposal">
 		<div class="vy-panel-head">
 			<span class="vy-badge"><RadzenIcon Icon="event_available" aria-hidden="true" /></span>

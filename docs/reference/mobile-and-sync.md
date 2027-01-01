@@ -27,7 +27,21 @@ The API owns plans, policy and durable records.
   does not save a length outside 5 to 11 hours.
 - A shopping line that is no longer safe shows a warning, for example after a
   new allergy. The option "Bought anyway" comes last.
-- The user finds a store by its name or address, or searches nearby.
+- The user finds a store by its name or address, or searches nearby. See
+  [shops](shopping-and-prices.md#shops).
+- The user picks meals eaten out by tapping weekdays for each kind of meal.
+  Longer lists open in the picker of the phone.
+- Settings and setup steps say below each choice what it does.
+
+### Back
+
+Android's Back button and gesture follow the same rules on every screen:
+
+1. An open menu, question or plan review closes first.
+1. In the guided setup, Back opens the step before. What was saved stays.
+1. Otherwise Back returns to the screen that led to the current one. A section
+   opened from the bar or the menu leads to Today.
+1. On Today, Back leaves the app, which stays open in the background.
 
 ## Plan and alarm state
 

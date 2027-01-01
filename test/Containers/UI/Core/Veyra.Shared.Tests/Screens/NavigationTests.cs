@@ -11,13 +11,14 @@ using Veyra.ViewModels.Platform;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Checks the bar and the side menu: what they mark as current and how the menu opens and closes.
+/// Purpose     : Checks the bar and the side menu: what they mark as current, how the menu opens and
+///               closes, and where the phone's Back leads.
 /// </summary>
 public sealed class NavigationTests : AppContext
 {
 	#region Fields
 	/// <summary>
-	/// The phone's Back button, which only an open menu may answer.
+	/// The phone's Back button, which the layout always answers and an open menu before it.
 	/// </summary>
 	private readonly FakeBackButton back = new();
 	#endregion
@@ -66,7 +67,7 @@ public sealed class NavigationTests : AppContext
 		await layout.InvokeAsync(() => Services.GetRequiredService<NavigationManager>().NavigateTo("water"));
 
 		await layout.WaitForAssertionAsync(() => Assert.False(IsOpen(layout)));
-		Assert.Null(back.Pressed);
+		Assert.Equal(1, back.Answers);
 		Assert.EndsWith("water", layout.Find("nav.vy-side [aria-current]").GetAttribute("href"), StringComparison.Ordinal);
 	}
 
@@ -87,7 +88,7 @@ public sealed class NavigationTests : AppContext
 		await layout.InvokeAsync(() => layout.Find(selector).ClickAsync(new MouseEventArgs()));
 
 		Assert.False(IsOpen(layout));
-		Assert.Null(back.Pressed);
+		Assert.Equal(1, back.Answers);
 		Assert.False(layout.Find("div.vy-page").HasAttribute("inert"));
 	}
 
@@ -105,25 +106,25 @@ public sealed class NavigationTests : AppContext
 		await layout.InvokeAsync(() => layout.Find("div.vy-shell").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" }));
 
 		Assert.False(IsOpen(layout));
-		Assert.Null(back.Pressed);
+		Assert.Equal(1, back.Answers);
 	}
 
 	/// <summary>
-	/// Back closes the menu once; with the menu closed it has its usual effect again.
+	/// Back closes the open menu and stays on the screen.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
-	public async Task Menu_BackButton_ClosesAndReleasesBack()
+	public async Task Back_MenuOpen_ClosesIt()
 	{
 		UseFakes();
 		var layout = Render<MainLayout>();
 		await layout.InvokeAsync(() => layout.Find("button.vy-menu").ClickAsync(new MouseEventArgs()));
-		Assert.NotNull(back.Pressed);
 
-		await layout.InvokeAsync(back.Pressed);
+		await layout.InvokeAsync(back.Press);
 
 		await layout.WaitForAssertionAsync(() => Assert.False(IsOpen(layout)));
-		Assert.Null(back.Pressed);
+		Assert.Equal(1, back.Answers);
+		Assert.False(back.HasLeft);
 	}
 
 	/// <summary>
@@ -131,16 +132,70 @@ public sealed class NavigationTests : AppContext
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
-	public async Task Menu_LayoutRemovedWhileOpen_ReleasesBack()
+	public async Task Back_LayoutRemovedWhileMenuOpen_IsReleased()
 	{
 		UseFakes();
 		var layout = Render<MainLayout>();
 		await layout.InvokeAsync(() => layout.Find("button.vy-menu").ClickAsync(new MouseEventArgs()));
-		Assert.NotNull(back.Pressed);
 
 		await DisposeComponentsAsync();
 
-		Assert.Null(back.Pressed);
+		Assert.Equal(0, back.Answers);
+	}
+
+	/// <summary>
+	/// Back on Today leaves the app.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Back_OnToday_LeavesTheApp()
+	{
+		UseFakes();
+		var layout = Render<MainLayout>();
+
+		await layout.InvokeAsync(back.Press);
+
+		Assert.True(back.HasLeft);
+	}
+
+	/// <summary>
+	/// From a part of a section that was opened directly, Back leads to the section, then to Today, then out of the app.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Back_PartOpenedDirectly_LeadsToSectionThenToday()
+	{
+		UseFakes();
+		var navigation = Services.GetRequiredService<NavigationManager>();
+		navigation.NavigateTo("shopping/preferences");
+		var layout = Render<MainLayout>();
+
+		await layout.InvokeAsync(back.Press);
+		Assert.EndsWith("/shopping", navigation.Uri, StringComparison.Ordinal);
+		await layout.InvokeAsync(back.Press);
+		Assert.Equal(navigation.BaseUri, navigation.Uri);
+		await layout.InvokeAsync(back.Press);
+
+		Assert.True(back.HasLeft);
+	}
+
+	/// <summary>
+	/// However many sections were opened from the bar, Back leads to Today and then out of the app.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Back_AfterSectionsFromTheBar_LeadsToToday()
+	{
+		UseFakes();
+		var navigation = Services.GetRequiredService<NavigationManager>();
+		var layout = Render<MainLayout>();
+		await layout.InvokeAsync(() => layout.Find("div.vy-bar a[href=meals]").ClickAsync(new MouseEventArgs()));
+		await layout.InvokeAsync(() => layout.Find("div.vy-bar a[href=shopping]").ClickAsync(new MouseEventArgs()));
+
+		await layout.InvokeAsync(back.Press);
+
+		Assert.Equal(navigation.BaseUri, navigation.Uri);
+		Assert.False(back.HasLeft);
 	}
 	#endregion
 

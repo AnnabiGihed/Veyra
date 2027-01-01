@@ -96,7 +96,7 @@ public sealed class SearchStoresQueryHandler(IAccountContext context, IFeatureGa
 		&& radiusKm is >= MinimumRadiusKm and <= MaximumRadiusKm;
 
 	/// <summary>
-	/// Finds the first stores by name whose name or address holds a text.
+	/// Finds the first stores by name whose name or address holds every word of a text.
 	/// </summary>
 	/// <param name="text">The text, without surrounding spaces.</param>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>

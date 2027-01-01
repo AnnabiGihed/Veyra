@@ -57,6 +57,18 @@ public sealed class OpenPricesSourceTests
 	}
 
 	/// <summary>
+	/// A store that names its element on OpenStreetMap is keyed by it, like the shipped shops, and keeps its old key.
+	/// </summary>
+	/// <returns>A task that completes with the check.</returns>
+	[Fact]
+	public async Task ReadAsync_StoreWithMapElement_IsKeyedByIt()
+	{
+		var prices = await ReadAsync(Locations.Replace("\"id\":10,", "\"id\":10,\"osm_id\":77,\"osm_type\":\"WAY\",", StringComparison.Ordinal), Prices);
+
+		Assert.Equal(("osm:way/77", "openprices:10"), (prices[0].Store.ExternalKey, prices[0].Store.FormerKey));
+	}
+
+	/// <summary>
 	/// A missing file is reported as an unreachable source.
 	/// </summary>
 	/// <returns>A task that completes with the check.</returns>

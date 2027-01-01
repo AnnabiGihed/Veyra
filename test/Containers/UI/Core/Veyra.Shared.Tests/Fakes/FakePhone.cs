@@ -17,12 +17,18 @@ public sealed class FakePhone : IContentProtector, IGoogleSignInProvider, IAlarm
 {
 	#region IDeviceLocation Implementation
 	/// <summary>
-	/// Gets or sets the position the phone reports, or <see langword="null"/> when it has none.
+	/// Gets or sets the position the phone reports, or <see langword="null"/> when it finds none.
 	/// </summary>
 	public CoarsePosition? Position { get; set; }
 
+	/// <summary>
+	/// Gets or sets why there is no position.
+	/// </summary>
+	public LocationProblem LocationProblem { get; set; } = LocationProblem.NotFound;
+
 	/// <inheritdoc />
-	public Task<CoarsePosition?> GetCoarsePositionAsync(CancellationToken cancellationToken) => Task.FromResult(Position);
+	public Task<LocationReading> GetCoarsePositionAsync(CancellationToken cancellationToken) =>
+		Task.FromResult(Position is { } position ? LocationReading.At(position) : LocationReading.Without(LocationProblem));
 	#endregion
 
 	#region Events

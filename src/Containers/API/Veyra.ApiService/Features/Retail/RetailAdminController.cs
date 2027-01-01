@@ -26,7 +26,7 @@ public sealed class RetailAdminController(ISender sender) : VeyraController(send
 	/// <summary>
 	/// List stores for staff.
 	/// </summary>
-	/// <param name="search">A part of a name or address.</param>
+	/// <param name="search">Words of a name or address, in any order; case and accents do not matter.</param>
 	/// <param name="page">The page, from 1.</param>
 	/// <param name="pageSize">The number of items on a page.</param>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>

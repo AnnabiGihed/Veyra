@@ -42,12 +42,16 @@ small screen, scroll the table sideways to reach the actions.
 
 ## Know the starter content
 
-Each start of the API adds the shipped ingredients, recipes, foods and products
-that are missing. It also records the approval of Open Prices as a price source
-when no decision exists. It never changes a record that is already stored.
+Each start of the API adds the shipped ingredients, recipes, foods, products
+and shops that are missing. It also records the approval of Open Prices as a
+price source when no decision exists. It never changes a record that is already
+stored.
 
 - To remove a shipped ingredient, recipe or food, withdraw it. The next start
   leaves it withdrawn.
+- To correct a shipped shop, edit it. The next start keeps your change and does
+  not add the shop again. The shipped list comes from OpenStreetMap and is not
+  refreshed by itself. See [ADR-0023][shops].
 - To stop using Open Prices, refuse the source. The next start keeps your
   decision.
 - To add nothing at a start, set `Catalog:SeedsStarterContent` to `false`. See
@@ -89,3 +93,5 @@ when no decision exists. It never changes a record that is already stored.
 Use the [price policy](../reference/shopping-and-prices.md) and
 [security and safety controls](../reference/security-and-safety.md) for
 source rights, user data handling and operational limits.
+
+[shops]: ../adr/0023-ship-belgian-shops-from-openstreetmap.md

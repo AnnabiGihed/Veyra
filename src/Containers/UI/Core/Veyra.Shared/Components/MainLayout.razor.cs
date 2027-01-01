@@ -56,13 +56,18 @@ public sealed partial class MainLayout : IDisposable
 	private NavigationManager Navigation { get; set; } = default!; // Set by the renderer before use.
 
 	/// <summary>
-	/// Gets or sets the phone's Back button, which closes the open menu.
+	/// Gets or sets the phone's Back button, which leaves the app from Today.
 	/// </summary>
 	[Inject]
 	private IBackButton BackButton { get; set; } = default!; // Set by the renderer before use.
 	#endregion
 
 	#region Fields
+	/// <summary>
+	/// The screens that led to the current one.
+	/// </summary>
+	private readonly ScreenTrail trail = new();
+
 	/// <summary>
 	/// Tells whether the side menu is open on a narrow window; a wide one always shows it.
 	/// </summary>
@@ -77,11 +82,6 @@ public sealed partial class MainLayout : IDisposable
 	/// The button that opens the menu, which gets the focus back when the menu closes.
 	/// </summary>
 	private ElementReference menuButton;
-
-	/// <summary>
-	/// Holds Back while the menu is open.
-	/// </summary>
-	private IDisposable? interceptedBack;
 	#endregion
 
 	#region Properties
@@ -95,6 +95,11 @@ public sealed partial class MainLayout : IDisposable
 	/// </summary>
 	private IEnumerable<Destination> Offered =>
 		Destinations.Where(destination => destination.IsInDemo || Sessions.State != SessionState.Demo);
+
+	/// <summary>
+	/// Gets the address shown, without its query.
+	/// </summary>
+	private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0].Split('#')[0].TrimEnd('/');
 	#endregion
 
 	#region Lifecycle Methods
@@ -103,6 +108,7 @@ public sealed partial class MainLayout : IDisposable
 	{
 		Words.Changed += OnLanguageChanged;
 		Navigation.LocationChanged += OnLocationChanged;
+		trail.Follow(CurrentPath);
 	}
 	#endregion
 
@@ -112,7 +118,6 @@ public sealed partial class MainLayout : IDisposable
 	{
 		Words.Changed -= OnLanguageChanged;
 		Navigation.LocationChanged -= OnLocationChanged;
-		interceptedBack?.Dispose();
 	}
 	#endregion
 
@@ -131,8 +136,43 @@ public sealed partial class MainLayout : IDisposable
 	/// <param name="arguments">The new address; not used.</param>
 	private void OnLocationChanged(object? sender, LocationChangedEventArgs arguments)
 	{
-		Leave();
+		isMenuOpen = false;
+		trail.Follow(CurrentPath);
 		_ = InvokeAsync(StateHasChanged);
+	}
+
+	/// <summary>
+	/// Opens a section. The link itself is not followed, so that the trail knows this was the navigation and not a link on
+	/// the screen.
+	/// </summary>
+	/// <param name="destination">The section.</param>
+	private void Open(Destination destination)
+	{
+		isMenuOpen = false;
+		trail.Restart();
+		if (string.Equals(destination.Path, CurrentPath, StringComparison.Ordinal))
+		{
+			trail.Follow(destination.Path);
+			return;
+		}
+
+		Navigation.NavigateTo(destination.Path);
+	}
+
+	/// <summary>
+	/// Goes back to where the person came from, and leaves the app from Today.
+	/// </summary>
+	private void GoBack()
+	{
+		var section = Array.Find(Destinations, IsCurrent)?.Path ?? string.Empty;
+		if (trail.FindPrevious(section) is { } previous)
+		{
+			trail.Leave();
+			Navigation.NavigateTo(previous, replace: true);
+			return;
+		}
+
+		BackButton.LeaveApp();
 	}
 
 	/// <summary>
@@ -142,7 +182,6 @@ public sealed partial class MainLayout : IDisposable
 	private async Task OpenAsync()
 	{
 		isMenuOpen = true;
-		interceptedBack ??= BackButton.Intercept(OnBack);
 
 		// The menu is drawn while this method waits; a hidden element cannot take the focus.
 		await Task.Yield();
@@ -155,29 +194,9 @@ public sealed partial class MainLayout : IDisposable
 	/// <returns>A task that completes when the focus moved.</returns>
 	private async Task CloseAsync()
 	{
-		Leave();
+		isMenuOpen = false;
 		await Task.Yield();
 		await menuButton.FocusAsync();
-	}
-
-	/// <summary>
-	/// Closes the menu on Back. The phone calls this, not the page, so the page is redrawn here.
-	/// </summary>
-	private void OnBack() => _ = InvokeAsync(() =>
-	{
-		var closing = CloseAsync();
-		StateHasChanged();
-		return closing;
-	});
-
-	/// <summary>
-	/// Closes the menu and gives Back its usual effect again; also used for a section that is already shown.
-	/// </summary>
-	private void Leave()
-	{
-		isMenuOpen = false;
-		interceptedBack?.Dispose();
-		interceptedBack = null;
 	}
 
 	/// <summary>
@@ -197,7 +216,7 @@ public sealed partial class MainLayout : IDisposable
 	/// <returns><see langword="true"/> when the first segment of the address is the section or one of its parts.</returns>
 	private bool IsCurrent(Destination destination)
 	{
-		var first = Navigation.ToBaseRelativePath(Navigation.Uri).Split('/', '?', '#')[0];
+		var first = CurrentPath.Split('/')[0];
 		return string.Equals(first, destination.Path, StringComparison.OrdinalIgnoreCase)
 			|| destination.Children.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(first, StringComparer.OrdinalIgnoreCase);
 	}

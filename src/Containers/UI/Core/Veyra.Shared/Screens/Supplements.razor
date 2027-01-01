@@ -68,7 +68,7 @@
 				</div>
 			}
 			<RadzenButton class="vy-add-time" Text="@T("Supplements.AddTime")" Icon="add" ButtonStyle="ButtonStyle.Light" Disabled="form.Times.Count >= SupplementForm.MaximumTimes" Click="Model.AddTime" />
-			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" class="vy-remind" @bind="form.RemindersEnabled" /><span>@T("Supplements.Remind")</span></label>
+			<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" class="vy-remind" @bind="form.RemindersEnabled" /><span class="vy-item-text"><strong>@T("Supplements.Remind")</strong><small>@T("Supplements.RemindNote")</small></span></label>
 			<RadzenButton class="vy-save-supplement vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy" Click="() => Model.SaveEditAsync(Cancel)" />
 			<RadzenButton class="vy-wide" Text="@T("Common.Cancel")" ButtonStyle="ButtonStyle.Light" Click="Model.CancelEdit" />
 		</Fold>

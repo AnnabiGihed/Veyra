@@ -25,13 +25,14 @@
 		</section>
 	}
 	<Fold Title="@T(Model.Form.Id is null ? "Sleep.AddTask" : "Routines.EditTask")" Icon="add_task" Edited="@(Model.Form.Id is null ? null : Model.Form)" IsOpen="Model.Tasks.Count == 0">
+		<p class="vy-note">@T("Routines.Note")</p>
 		<label class="vy-field">@T("Common.Name")<input type="text" maxlength="100" class="vy-task-name" @bind="Model.Form.Name" /></label>
 		<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Form.Minutes" class="vy-task-minutes" />
-		<label class="vy-field">@T("Routines.Placement")<RadzenDropDown Disabled="IsUnknown(Model.Form.Placement)" @bind-Value="Model.Form.Placement" Data="Choices<RoutinePlacement>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<SelectField Label="@T("Routines.Placement")" Note="@T("Routines.PlacementNote")" IsDisabled="IsUnknown(Model.Form.Placement)" @bind-Value="Model.Form.Placement" Choices="Choices<RoutinePlacement>()" />
 		<UpdateNotice When="IsUnknown(Model.Form.Placement)" />
 		<DayChips Label="@T("Routines.Days")" IsDisabled="HasUnknown(Model.Form.Days)" @bind-Values="Model.Form.Days" />
 		<UpdateNotice When="HasUnknown(Model.Form.Days)" />
-		<label class="vy-field">@T("Routines.Category")<RadzenDropDown Disabled="IsUnknown(Model.Form.Category)" @bind-Value="Model.Form.Category" Data="Choices<RoutineCategory>()" TextProperty="Text" ValueProperty="Value" /></label>
+		<SelectField Label="@T("Routines.Category")" IsDisabled="IsUnknown(Model.Form.Category)" @bind-Value="Model.Form.Category" Choices="Choices<RoutineCategory>()" />
 		<UpdateNotice When="IsUnknown(Model.Form.Category)" />
 		<label class="vy-field">@T("Routines.After")
 			<select @bind="Model.Form.DependsOnId">
@@ -41,8 +42,9 @@
 					<option value="@other.Id">@other.Name</option>
 				}
 			</select>
+			<small>@T("Routines.AfterNote")</small>
 		</label>
-		<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.Form.IsRequired" /><span>@T("Sleep.Required")</span></label>
+		<label class="vy-check-row vy-toggle"><input type="checkbox" role="switch" @bind="Model.Form.IsRequired" /><span class="vy-item-text"><strong>@T("Sleep.Required")</strong><small>@T("Sleep.RequiredNote")</small></span></label>
 		<RadzenButton class="vy-save-task vy-wide" Text="@T("Common.Save")" Disabled="Model.IsBusy || Model.IsDemo" Click="() => Model.SaveAsync(Cancel)" />
 		@if (Model.Form.Id is not null)
 		{

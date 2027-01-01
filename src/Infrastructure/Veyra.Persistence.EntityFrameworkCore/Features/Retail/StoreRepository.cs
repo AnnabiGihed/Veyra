@@ -56,10 +56,8 @@ public sealed class StoreRepository(VeyraDbContext dbContext) : IStoreRepository
 		var found = dbContext.Set<Store>().AsNoTracking();
 		if (!string.IsNullOrWhiteSpace(search))
 		{
-			// The typed text is searched as it is, so its wildcard characters are escaped.
-			var escaped = search.Trim().Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);
-			var pattern = $"%{escaped}%";
-			found = found.Where(store => EF.Functions.ILike(store.Name, pattern, "\\") || EF.Functions.ILike(store.Address, pattern, "\\"));
+			var words = StoreSearchText.Words(search);
+			found = words.Count == 0 ? found.Where(_ => false) : words.Aggregate(found, (stores, word) => stores.Where(store => store.SearchText.Contains(word)));
 		}
 
 		var total = await found.CountAsync(cancellationToken).ConfigureAwait(false);

@@ -49,6 +49,12 @@ public sealed partial class NumberField<TValue>
 	public EventCallback<TValue> ValueChanged { get; set; }
 
 	/// <summary>
+	/// Gets or sets what the field is for, or <see langword="null"/> when its name says enough.
+	/// </summary>
+	[Parameter]
+	public string? Note { get; set; }
+
+	/// <summary>
 	/// Gets or sets how the saved number is written; money has two decimals.
 	/// </summary>
 	[Parameter]

@@ -29,6 +29,7 @@ public sealed partial class CatalogSeedingService(IServiceScopeFactory scopes, I
 		await AddAsync(new SeedCatalogCommand(), stoppingToken).ConfigureAwait(false);
 		await AddAsync(new SeedProductsCommand(), stoppingToken).ConfigureAwait(false);
 		await AddAsync(new SeedSourceGrantsCommand(), stoppingToken).ConfigureAwait(false);
+		await AddAsync(new SeedStoresCommand(), stoppingToken).ConfigureAwait(false);
 	}
 	#endregion
 

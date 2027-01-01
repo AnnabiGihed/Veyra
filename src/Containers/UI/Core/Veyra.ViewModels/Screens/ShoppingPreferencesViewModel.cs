@@ -22,12 +22,24 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 	private const int SearchRadiusKm = 10;
 
 	/// <summary>
-	/// The fewest characters the server searches for.
+	/// The fewest characters that start a search; fewer match too many shops to be of use.
 	/// </summary>
-	private const int MinimumSearchLength = 2;
+	private const int MinimumSearchLength = 3;
+	#endregion
+
+	#region Static Instances
+	/// <summary>
+	/// How long the person must stop typing before a search starts, so that not every letter asks the server.
+	/// </summary>
+	private static readonly TimeSpan TypingPause = TimeSpan.FromMilliseconds(300);
 	#endregion
 
 	#region Fields
+	/// <summary>
+	/// Counts the searches, so that the answer to an older one is not shown over a newer one.
+	/// </summary>
+	private int lastSearch;
+
 	/// <summary>
 	/// The preferences that were read.
 	/// </summary>
@@ -74,6 +86,21 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 	/// Gets a value indicating whether the last search by text matched no shop.
 	/// </summary>
 	public bool IsNoneMatching { get; private set; }
+
+	/// <summary>
+	/// Gets a value indicating whether shops are being looked for by text.
+	/// </summary>
+	public bool IsSearching { get; private set; }
+
+	/// <summary>
+	/// Gets a value indicating whether the last search by text got no answer, which does not mean that there is no shop.
+	/// </summary>
+	public bool HasSearchFailed { get; private set; }
+
+	/// <summary>
+	/// Gets a value indicating whether the phone is being asked for its position.
+	/// </summary>
+	public bool IsLocating { get; private set; }
 
 	/// <summary>
 	/// Gets or sets how the person shops.
@@ -143,20 +170,29 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 	/// <returns>A task that completes when the shops are shown.</returns>
 	public async Task FindNearbyAsync(CancellationToken cancellationToken)
 	{
-		IsNoneNearby = false;
-		HasMoreStores = false;
-		var position = await location.GetCoarsePositionAsync(cancellationToken).ConfigureAwait(false);
-		if (position is null)
+		var search = StartSearch();
+		Search = string.Empty;
+		IsLocating = true;
+		Notify();
+		var reading = await location.GetCoarsePositionAsync(cancellationToken).ConfigureAwait(false);
+		IsLocating = false;
+		if (search != lastSearch)
 		{
-			Say("Shopping.NoLocation", isProblem: true);
+			// The person started typing meanwhile, and those suggestions count now.
+			Notify();
+			return;
+		}
+
+		if (reading.Position is not { } position)
+		{
+			Say($"Shopping.Location{reading.Problem}", isProblem: true);
 			return;
 		}
 
 		var result = await ChangeAsync(Endpoints.StoresNear(position.Latitude, position.Longitude, SearchRadiusKm), cancellationToken).ConfigureAwait(false);
-		if (result.Value is { } found)
+		if (search == lastSearch && result.Value is { } found)
 		{
 			Show(found.Stores);
-			IsNoneMatching = false;
 			IsNoneNearby = found.Stores.Count == 0;
 			HasMoreStores = found.HasMore;
 		}
@@ -165,31 +201,42 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 	}
 
 	/// <summary>
-	/// Looks for shops by name, municipality or postcode, without any position.
+	/// Suggests shops by name, municipality or postcode while the person types, without any position. A problem is shown by
+	/// the field and never as a failed action, because the person did not ask for one.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when the shops are shown.</returns>
-	public async Task SearchAsync(CancellationToken cancellationToken)
+	/// <returns>A task that completes when the shops are shown or a newer search took over.</returns>
+	public async Task SuggestAsync(CancellationToken cancellationToken)
 	{
-		IsNoneMatching = false;
-		HasMoreStores = false;
+		var search = StartSearch();
 		var text = Search.Trim();
 		if (text.Length < MinimumSearchLength)
 		{
-			Say("Shopping.SearchTooShort", isProblem: true);
+			Show([]);
+			Notify();
 			return;
 		}
 
-		var result = await ChangeAsync(Endpoints.StoresMatching(text), cancellationToken).ConfigureAwait(false);
-		if (result.Value is { } found)
-		{
-			Show(found.Stores);
-			IsNoneNearby = false;
-			IsNoneMatching = found.Stores.Count == 0;
-			HasMoreStores = found.HasMore;
-		}
-
+		IsSearching = true;
 		Notify();
+		try
+		{
+			await Task.Delay(TypingPause, Services.Clock, cancellationToken).ConfigureAwait(false);
+			if (search != lastSearch)
+			{
+				return;
+			}
+
+			var result = await Services.Api.SendAsync(Endpoints.StoresMatching(text), cancellationToken).ConfigureAwait(false);
+			if (search == lastSearch)
+			{
+				ShowMatches(result.Value);
+			}
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			// The screen closed, so nobody waits for the suggestions.
+		}
 	}
 
 	/// <summary>
@@ -237,6 +284,34 @@ public sealed class ShoppingPreferencesViewModel(ScreenServices services, IDevic
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Forgets what the search before found out and makes its late answer count no more.
+	/// </summary>
+	/// <returns>The number of the new search.</returns>
+	private int StartSearch()
+	{
+		IsNoneNearby = false;
+		IsNoneMatching = false;
+		HasMoreStores = false;
+		HasSearchFailed = false;
+		IsSearching = false;
+		return ++lastSearch;
+	}
+
+	/// <summary>
+	/// Shows the answer to a search by text.
+	/// </summary>
+	/// <param name="found">The answer, or <see langword="null"/> when the server gave none.</param>
+	private void ShowMatches(StoreSearchView? found)
+	{
+		IsSearching = false;
+		HasSearchFailed = found is null;
+		IsNoneMatching = found?.Stores.Count == 0;
+		HasMoreStores = found?.HasMore == true;
+		Show(found?.Stores ?? []);
+		Notify();
+	}
+
 	/// <summary>
 	/// Lists the shops of a search. Shops chosen earlier stay listed, so that another search does not drop them.
 	/// </summary>

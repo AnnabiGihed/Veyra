@@ -1,6 +1,8 @@
 @using Veyra.ViewModels.Sessions
 @inherits LayoutComponentBase
 
+<BackAction Do="GoBack" />
+<BackAction When="isMenuOpen" Do="CloseAsync" />
 <div class="vy-shell" @onkeydown="OnKeyDown">
 	<nav class="vy-side @(isMenuOpen ? "vy-side-open" : null)" id="vy-side" aria-label="@Words["Nav.Menu"]">
 		<div class="vy-side-head">
@@ -10,7 +12,7 @@
 		<ul>
 			@foreach (var destination in Offered)
 			{
-				<li><a href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)" @onclick="Leave"><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.Key]</span></a></li>
+				<li><a href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)" @onclick="() => Open(destination)" @onclick:preventDefault><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.Key]</span></a></li>
 			}
 		</ul>
 	</nav>
@@ -34,7 +36,7 @@
 			<div class="vy-bar">
 				@foreach (var destination in Bar)
 				{
-					<a class="vy-bar-item" href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)"><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.BarKey ?? destination.Key]</span></a>
+					<a class="vy-bar-item" href="@destination.Path" aria-current="@(IsCurrent(destination) ? "page" : null)" @onclick="() => Open(destination)" @onclick:preventDefault><RadzenIcon Icon="@destination.Icon" aria-hidden="true" /><span>@Words[destination.BarKey ?? destination.Key]</span></a>
 				}
 			</div>
 		</nav>

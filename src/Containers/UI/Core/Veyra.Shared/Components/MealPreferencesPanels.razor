@@ -10,17 +10,20 @@ else
 }
 
 <Panel Title="@T("MealPrefs.Allergies")" Icon="health_and_safety" Tone="Tone.Activity">
+	<p class="vy-note">@T("MealPrefs.AllergiesNote")</p>
 	<MultiChips Class="vy-allergies vy-bare" Label="@T("MealPrefs.Allergies")" IsDisabled="Model.HasUnknownAllergy" @bind-Values="Model.Form.Allergies" Choices="Choices<Allergen>()" />
 	<UpdateNotice When="Model.HasUnknownAllergy" />
 	<p class="vy-saved-allergies"><strong>@F("MealPrefs.SavedAllergies", Model.SavedAllergyList)</strong></p>
 </Panel>
 
 <Panel Title="@T("MealPrefs.Diets")" Icon="eco" Tone="Tone.Shopping">
+	<p class="vy-note">@T("MealPrefs.DietsNote")</p>
 	<MultiChips Class="vy-bare" Label="@T("MealPrefs.Diets")" IsDisabled="HasUnknown(Model.Form.Diets)" @bind-Values="Model.Form.Diets" Choices="Choices<DietTag>()" />
 	<UpdateNotice When="HasUnknown(Model.Form.Diets)" />
 </Panel>
 
 <Panel Title="@T("MealPrefs.Dislikes")" Icon="thumb_down" Tone="Tone.Meals">
+	<p class="vy-note">@T("MealPrefs.DislikesNote")</p>
 	@foreach (var id in Model.Form.Dislikes)
 	{
 		var name = Model.NameOf(id) ?? T("MealPrefs.UnnamedIngredient");
@@ -43,14 +46,23 @@ else
 </Panel>
 
 <Panel Title="@T("MealPrefs.Cooking")" Icon="skillet" Tone="Tone.Meals">
-	<label class="vy-field">@T("MealPrefs.Servings")<input type="number" min="1" max="12" class="vy-servings" @bind="Model.Form.Servings" /></label>
+	<label class="vy-field">@T("MealPrefs.Servings")<input type="number" min="1" max="12" class="vy-servings" @bind="Model.Form.Servings" /><small>@T("MealPrefs.ServingsNote")</small></label>
 	<div class="vy-pair">
 		<label class="vy-field">@T("MealPrefs.WeekdayMinutes")<input type="number" min="5" max="240" @bind="Model.Form.WeekdayMinutes" /></label>
 		<label class="vy-field">@T("MealPrefs.WeekendMinutes")<input type="number" min="5" max="480" @bind="Model.Form.WeekendMinutes" /></label>
 	</div>
-	<NumberField Label="@T("MealPrefs.Budget")" @bind-Value="Model.Form.WeeklyBudgetEur" class="vy-budget" />
+	<p class="vy-note">@T("MealPrefs.MinutesNote")</p>
+	<NumberField Label="@T("MealPrefs.Budget")" Note="@T("MealPrefs.BudgetNote")" @bind-Value="Model.Form.WeeklyBudgetEur" class="vy-budget" />
 	<MultiChips Label="@T("MealPrefs.Equipment")" IsDisabled="HasUnknown(Model.Form.Equipment)" @bind-Values="Model.Form.Equipment" Choices="Choices<Equipment>()" />
 	<UpdateNotice When="HasUnknown(Model.Form.Equipment)" />
-	<label class="vy-field">@T("MealPrefs.EatingOut")<RadzenDropDown Disabled="Model.Form.EatingOut.Contains(-1)" Multiple="true" @bind-Value="Model.Form.EatingOut" Data="Slots" TextProperty="Text" ValueProperty="Value" /></label>
-	<UpdateNotice When="Model.Form.EatingOut.Contains(-1)" />
+	<p class="vy-note">@T("MealPrefs.EquipmentNote")</p>
+</Panel>
+
+<Panel Title="@T("MealPrefs.EatingOut")" Icon="storefront" Tone="Tone.Meals" Class="vy-eating-out">
+	<p class="vy-note">@T("MealPrefs.EatingOutNote")</p>
+	@foreach (var kind in Enum.GetValues<MealKind>())
+	{
+		<DayChips @key="kind" Label="@N(kind)" IsDisabled="IsEatingOutLocked" Values="Model.Form.DaysOut(kind)" ValuesChanged="days => Model.Form.EatOut(kind, days)" />
+	}
+	<UpdateNotice When="IsEatingOutLocked" />
 </Panel>

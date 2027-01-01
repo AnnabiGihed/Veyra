@@ -21,7 +21,7 @@ public sealed class RetailTests(PostgresServer server)
 {
 	#region Tests
 	/// <summary>
-	/// Staff find a store by a part of its name or address whatever the case, and read one store by itself.
+	/// Staff find a store by words of its name or address whatever the case, and read one store by itself.
 	/// </summary>
 	/// <returns>A task that completes with the test.</returns>
 	[Fact]
@@ -32,7 +32,7 @@ public sealed class RetailTests(PostgresServer server)
 		var store = await staff.PostAsync<StoreView>("admin/retail/stores", RetailApi.Store($"Colruyt {marker}", 50.7, 4.7));
 
 		var byName = await staff.GetAsync<PageResult<StoreView>>($"admin/retail/stores?search={marker.ToUpperInvariant()}&pageSize=100");
-		var none = await staff.GetAsync<PageResult<StoreView>>($"admin/retail/stores?search=%25{marker}%25&pageSize=100");
+		var none = await staff.GetAsync<PageResult<StoreView>>($"admin/retail/stores?search={marker}%20nowhere&pageSize=100");
 		var one = await staff.GetAsync<StoreView>($"admin/retail/stores/{store.Id}");
 
 		Assert.Equal(store.Id, Assert.Single(byName.Items).Id);
@@ -55,8 +55,8 @@ public sealed class RetailTests(PostgresServer server)
 	}
 
 	/// <summary>
-	/// Without a position, stores are found by a part of their name or address in name order, and wildcard characters
-	/// count as text.
+	/// Without a position, stores are found by words of their name or address in name order, and a text without a letter
+	/// or digit finds nothing.
 	/// </summary>
 	/// <returns>A task that completes with the check.</returns>
 	[Fact]
@@ -70,13 +70,32 @@ public sealed class RetailTests(PostgresServer server)
 
 		var byName = (await client.GetAsync<StoreSearchView>($"retail/stores?search={marker.ToUpperInvariant()}")).Stores;
 		var byAddress = (await client.GetAsync<StoreSearchView>($"retail/stores?search={Uri.EscapeDataString(first.Details.Address)}")).Stores;
-		var wildcard = (await client.GetAsync<StoreSearchView>($"retail/stores?search=%25{marker}%25")).Stores;
+		var wildcard = (await client.GetAsync<StoreSearchView>("retail/stores?search=%25%25")).Stores;
 
 		Assert.Equal([first.Id, second.Id], byName.Select(store => store.Id));
 		Assert.All(byName, store => Assert.Null(store.DistanceKm));
 		Assert.NotEmpty(byAddress);
 		Assert.InRange(byAddress.Count, 1, 100);
 		Assert.Empty(wildcard);
+	}
+
+	/// <summary>
+	/// Every typed word must occur in the name or the address, in any order and without regard to accents and hyphens.
+	/// </summary>
+	/// <returns>A task that completes with the check.</returns>
+	[Fact]
+	public async Task SearchStores_WordsInAnyOrder_IgnoresAccentsAndHyphens()
+	{
+		using var staff = await CatalogApi.CreateStaffAsync(server.Api);
+		using var client = await CatalogApi.CreatePersonAsync(server.Api, "Shopping");
+		var marker = Guid.NewGuid().ToString("N")[..12];
+		var store = await staff.PostAsync<StoreView>("admin/retail/stores", RetailApi.Store($"Supermarché Sint-Gillis {marker}", 50.7, 4.7));
+
+		var found = (await client.GetAsync<StoreSearchView>($"retail/stores?search=brussels%20sint%20gillis%20supermarche%20{marker}")).Stores;
+		var other = (await client.GetAsync<StoreSearchView>($"retail/stores?search=antwerpen%20{marker}")).Stores;
+
+		Assert.Equal(store.Id, Assert.Single(found).Id);
+		Assert.Empty(other);
 	}
 
 	/// <summary>

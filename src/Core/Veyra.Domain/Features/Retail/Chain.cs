@@ -5,7 +5,7 @@ using Pivot.Framework.Domain.Primitives;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Names a shop chain. The first chains are seeded with the database.
+/// Purpose     : Names a shop chain. The supported chains are seeded with the database.
 /// </summary>
 public sealed class Chain : Entity<ChainId>
 {
@@ -26,6 +26,26 @@ public sealed class Chain : Entity<ChainId>
 	/// The identifier of the seeded Carrefour chain.
 	/// </summary>
 	public static readonly ChainId CarrefourId = new(new Guid("0193b000-0000-7000-8000-000000000002"));
+
+	/// <summary>
+	/// The supermarket chains of Belgium that are seeded with the database. An identifier is never reused or changed.
+	/// </summary>
+	public static readonly IReadOnlyList<Chain> Supported =
+	[
+		new(ColruytId, "Colruyt"),
+		new(CarrefourId, "Carrefour"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-000000000003")), "Delhaize"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-000000000004")), "Aldi"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-000000000005")), "Lidl"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-000000000006")), "Albert Heijn"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-000000000007")), "Okay"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-000000000008")), "Spar"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-000000000009")), "Intermarché"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-00000000000a")), "Jumbo"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-00000000000b")), "Bio-Planet"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-00000000000c")), "Alvo"),
+		new(new ChainId(new Guid("0193b000-0000-7000-8000-00000000000d")), "Louis Delhaize"),
+	];
 	#endregion
 
 	#region Properties

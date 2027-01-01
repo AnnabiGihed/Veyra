@@ -21,7 +21,7 @@ public sealed class RetailController(ISender sender) : VeyraController(sender)
 {
 	#region Endpoints
 	/// <summary>
-	/// Find stores near a position, or by a part of their name or address.
+	/// Find stores near a position, or by words of their name or address.
 	/// </summary>
 	/// <remarks>
 	/// Give either latitude and longitude, optionally with a radius (nearest first, 10 km when no radius is given), or
@@ -30,7 +30,7 @@ public sealed class RetailController(ISender sender) : VeyraController(sender)
 	/// <param name="latitude">The latitude; used for this answer only.</param>
 	/// <param name="longitude">The longitude.</param>
 	/// <param name="radiusKm">The radius in kilometres, only with a position.</param>
-	/// <param name="search">A part of a name or address (municipality, postcode), at least 2 characters.</param>
+	/// <param name="search">Words of a name or address (municipality, postcode) in any order, at least 2 characters; case and accents do not matter.</param>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
 	/// <returns>200 with the stores found; 400 <c>Retail.Store.SearchInvalid</c>; 403 while shopping is off.</returns>
 	[HttpGet("stores")]

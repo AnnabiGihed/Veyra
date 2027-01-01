@@ -17,7 +17,7 @@ partial class VeyraDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231173220_Initial";
+    public override string LastMigrationId => "20270101161015_AddShopSearch";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1123,6 +1123,61 @@ partial class VeyraDbContextModelSnapshot : ModelSnapshot
                     {
                         Id = new Guid("0193b000-0000-7000-8000-000000000002"),
                         Name = "Carrefour"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-000000000003"),
+                        Name = "Delhaize"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-000000000004"),
+                        Name = "Aldi"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-000000000005"),
+                        Name = "Lidl"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-000000000006"),
+                        Name = "Albert Heijn"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-000000000007"),
+                        Name = "Okay"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-000000000008"),
+                        Name = "Spar"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-000000000009"),
+                        Name = "Intermarché"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-00000000000a"),
+                        Name = "Jumbo"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-00000000000b"),
+                        Name = "Bio-Planet"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-00000000000c"),
+                        Name = "Alvo"
+                    },
+                    new
+                    {
+                        Id = new Guid("0193b000-0000-7000-8000-00000000000d"),
+                        Name = "Louis Delhaize"
                     });
             });
 
@@ -1401,6 +1456,10 @@ partial class VeyraDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("PriceZone")
                     .HasMaxLength(40)
                     .HasColumnType("character varying(40)");
+
+                b.Property<string>("SearchText")
+                    .IsRequired()
+                    .HasColumnType("text");
 
                 b.Property<int>("Version")
                     .IsConcurrencyToken()

@@ -6,6 +6,7 @@ using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Device;
 using Veyra.ViewModels.Localization;
+using Veyra.ViewModels.Platform;
 using Veyra.ViewModels.Sessions;
 using Veyra.ViewModels.Storage;
 using Veyra.ViewModels.Synchronization;
@@ -47,6 +48,12 @@ public sealed partial class VeyraApp : IDisposable
 	/// </summary>
 	[Inject]
 	private IDeviceSynchronizer Synchronizer { get; set; } = default!; // Set by the renderer before use.
+
+	/// <summary>
+	/// Gets or sets the phone's Back button.
+	/// </summary>
+	[Inject]
+	private IBackButton BackButton { get; set; } = default!; // Set by the renderer before use.
 
 	/// <summary>
 	/// Gets or sets the registrations, from which the reset is taken when the host offers one.

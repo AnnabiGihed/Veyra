@@ -16,9 +16,20 @@
 - Look up a food by its barcode with Open Food Facts, and compare the prices
   that Open Prices knows. Many products have no price yet.
 - Type your sleep need in hours and minutes. The slider stays as a second way.
+- Find about 3,000 shops of 13 Belgian supermarket chains. The list comes from
+  OpenStreetMap. Most prices known today are of Colruyt and Carrefour.
+- Shops appear while you type, from the third character.
+- Each reminder, feature, setting and setup step says what it is for.
 
 ### Changed
 
+- Android's Back does the same on every screen. It closes what is open, goes to
+  the screen you came from, opens the step before in the setup, and leaves the
+  app from Today.
+- You choose meals eaten out by tapping the weekdays of each meal. Other long
+  lists open in the picker of your phone.
+- A shop search at `/api/v1/retail/stores` ignores accents, capitals and the
+  order of the words.
 - A side menu with every section replaces the "More" button. Android's Back
   closes it.
 - Meal plans and daily targets work on the public server. A target says that it
@@ -26,8 +37,17 @@
 - The ringing alarm has a new screen with a large clock and large buttons. It
   also opens when you are using the app.
 
+### Removed
+
+- The switch for reminders near a shop, because these reminders are not
+  delivered yet.
+
 ### Fixed
 
+- "Find shops near me" uses the last known position when the phone finds no new
+  one, and says what to do when the location is off or not allowed.
+- The time between health check-ins stops at 24 months, the longest that the
+  server accepts.
 - The warning that an alarm may not wake you disappears as soon as you allow
   what it asks for. You no longer have to restart the app.
 - Switching the weigh-in reminder or another reminder on or off works again.

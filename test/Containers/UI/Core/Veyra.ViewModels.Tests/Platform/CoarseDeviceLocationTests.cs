@@ -37,7 +37,7 @@ public sealed class CoarseDeviceLocationTests
 	public async Task GetCoarsePositionAsync_Fix_IsRounded()
 	{
 		source.Fix = new CoarsePosition(50.846732, -4.352417);
-		Assert.Equal(new CoarsePosition(50.85, -4.35), await Location.GetCoarsePositionAsync(default));
+		Assert.Equal(LocationReading.At(new CoarsePosition(50.85, -4.35)), await Location.GetCoarsePositionAsync(default));
 	}
 
 	/// <summary>
@@ -45,11 +45,23 @@ public sealed class CoarseDeviceLocationTests
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
-	public async Task GetCoarsePositionAsync_Refused_IsNullWithoutReading()
+	public async Task GetCoarsePositionAsync_Refused_SaysSoWithoutReading()
 	{
 		source.IsAllowed = false;
 		source.Fix = new CoarsePosition(1, 2);
-		Assert.Null(await Location.GetCoarsePositionAsync(default));
+		Assert.Equal(LocationProblem.NotAllowed, (await Location.GetCoarsePositionAsync(default)).Problem);
+		Assert.Equal(0, source.Reads);
+	}
+
+	/// <summary>
+	/// Verifies that a phone whose location is off is not asked for a position.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task GetCoarsePositionAsync_SwitchedOff_SaysSoWithoutReading()
+	{
+		source.IsSwitchedOn = false;
+		Assert.Equal(LocationProblem.SwitchedOff, (await Location.GetCoarsePositionAsync(default)).Problem);
 		Assert.Equal(0, source.Reads);
 	}
 
@@ -58,17 +70,18 @@ public sealed class CoarseDeviceLocationTests
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
-	public async Task GetCoarsePositionAsync_NoFix_IsNull() => Assert.Null(await Location.GetCoarsePositionAsync(default));
+	public async Task GetCoarsePositionAsync_NoFix_IsNotFound() =>
+		Assert.Equal(LocationProblem.NotFound, (await Location.GetCoarsePositionAsync(default)).Problem);
 
 	/// <summary>
 	/// Verifies that a failure of the platform gives no position.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
-	public async Task GetCoarsePositionAsync_PlatformFails_IsNull()
+	public async Task GetCoarsePositionAsync_PlatformFails_IsNotFound()
 	{
 		source.Failure = new InvalidOperationException("Refused.");
-		Assert.Null(await Location.GetCoarsePositionAsync(default));
+		Assert.Equal(LocationProblem.NotFound, (await Location.GetCoarsePositionAsync(default)).Problem);
 	}
 
 	/// <summary>
@@ -76,12 +89,26 @@ public sealed class CoarseDeviceLocationTests
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
-	public async Task GetCoarsePositionAsync_NoAnswerInTime_IsNull()
+	public async Task GetCoarsePositionAsync_NoAnswerInTime_IsNotFound()
 	{
 		source.IsSilent = true;
 		var reading = Location.GetCoarsePositionAsync(default);
 		clock.Advance(CoarseDeviceLocation.FixLimit);
-		Assert.Null(await reading);
+		Assert.Equal(LocationProblem.NotFound, (await reading).Problem);
+	}
+
+	/// <summary>
+	/// Verifies that the last known position helps when no new one comes, rounded as well.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task GetCoarsePositionAsync_NoAnswerButRecentPosition_UsesIt()
+	{
+		source.IsSilent = true;
+		source.Recent = new CoarsePosition(50.846732, 4.352417);
+		var reading = Location.GetCoarsePositionAsync(default);
+		clock.Advance(CoarseDeviceLocation.FixLimit);
+		Assert.Equal(new CoarsePosition(50.85, 4.35), (await reading).Position);
 	}
 
 	/// <summary>
@@ -124,6 +151,11 @@ public sealed class CoarseDeviceLocationTests
 		public CoarsePosition? Fix { get; set; }
 
 		/// <summary>
+		/// Gets or sets the last known position.
+		/// </summary>
+		public CoarsePosition? Recent { get; set; }
+
+		/// <summary>
 		/// Gets or sets what reading throws.
 		/// </summary>
 		public Exception? Failure { get; set; }
@@ -135,6 +167,9 @@ public sealed class CoarseDeviceLocationTests
 		#endregion
 
 		#region IPositionSource Implementation
+		/// <inheritdoc />
+		public bool IsSwitchedOn { get; set; } = true;
+
 		/// <inheritdoc />
 		public Task<bool> RequestPermissionAsync(CancellationToken cancellationToken) => Task.FromResult(IsAllowed);
 
@@ -149,6 +184,9 @@ public sealed class CoarseDeviceLocationTests
 
 			return Failure is null ? Fix : throw Failure;
 		}
+
+		/// <inheritdoc />
+		public CoarsePosition? FindRecent() => Recent;
 		#endregion
 	}
 	#endregion

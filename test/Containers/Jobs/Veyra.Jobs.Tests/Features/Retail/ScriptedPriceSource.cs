@@ -38,7 +38,7 @@ internal sealed class ScriptedPriceSource(Func<CancellationToken, Task> before, 
 	public static SourcePrice Price(string key, string barcode, string storeName = "Colruyt Test") => new(
 		key,
 		barcode,
-		new SourceStore("fixed:1", "Colruyt", storeName, "1000 Brussels", 50.85, 4.35),
+		new SourceStore("fixed:1", null, "Colruyt", storeName, "1000 Brussels", 50.85, 4.35),
 		SalesChannel.Shelf,
 		2.5m,
 		QuarantineRules.Euro,

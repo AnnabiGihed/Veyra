@@ -7,6 +7,13 @@ namespace Veyra.ViewModels.Platform;
 /// </summary>
 public interface IPositionSource
 {
+	#region Properties
+	/// <summary>
+	/// Gets a value indicating whether the phone can look for a position now.
+	/// </summary>
+	bool IsSwitchedOn { get; }
+	#endregion
+
 	#region Methods
 	/// <summary>
 	/// Asks for coarse location access when it is not allowed yet.
@@ -22,5 +29,12 @@ public interface IPositionSource
 	/// <returns>The position, or <see langword="null"/> when location is off, not supported or gives no fix.</returns>
 	/// <exception cref="InvalidOperationException">The platform refused to read it.</exception>
 	Task<CoarsePosition?> ReadAsync(CancellationToken cancellationToken);
+
+	/// <summary>
+	/// Finds the last position another app or the system asked for, without looking for a new one.
+	/// </summary>
+	/// <returns>The position, or <see langword="null"/> when there is none from the last hours.</returns>
+	/// <exception cref="InvalidOperationException">The platform refused to read it.</exception>
+	CoarsePosition? FindRecent();
 	#endregion
 }
