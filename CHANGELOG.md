@@ -4,6 +4,8 @@
 
 ### Added
 
+- Read and change routines at `/api/v1/activity/gym-routines`. Each account can
+  hold 30. The data export contains them.
 - Log a gym workout on the new Gym screen. Choose from 218 exercises or add
   your own, and fill in weight, repetitions, time or distance, depending on the
   exercise. Start from a ready workout or repeat an earlier one. It works

@@ -128,7 +128,7 @@ public sealed class LogSessionCommandHandler(
 			return created.ForwardFailure<Guid>();
 		}
 
-		if (!created.Value.Exercises.All(IsListed))
+		if (!created.Value.Exercises.All(exercise => catalog.Accepts(exercise.Code, exercise.Measure)))
 		{
 			return Result.Failure<Guid>(ActivityErrors.ExerciseUnknown);
 		}
@@ -136,13 +136,5 @@ public sealed class LogSessionCommandHandler(
 		activity.Add(created.Value);
 		return created.Value.Id.Value;
 	}
-
-	/// <summary>
-	/// Tells whether an exercise is the person's own, or in the list with the same measure.
-	/// </summary>
-	/// <param name="exercise">The exercise.</param>
-	/// <returns>Whether it can be stored.</returns>
-	private bool IsListed(DoneExercise exercise) =>
-		exercise.Code is not { } code || catalog.Find(code)?.Measure == exercise.Measure;
 	#endregion
 }

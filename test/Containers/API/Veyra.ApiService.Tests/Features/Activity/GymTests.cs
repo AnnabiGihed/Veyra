@@ -82,6 +82,7 @@ public sealed class GymTests(PostgresServer server)
 		Assert.Equal(2, history.Exercises.Count);
 		Assert.Equal("barbell-bench-press", history.Exercises[0].Exercise.Code);
 		Assert.Equal(8, history.Exercises[0].Exercise.Sets[1].Reps);
+		Assert.Equal(session.StartedAtUtc, history.Exercises[0].StartedAtUtc);
 		Assert.Equal(session.Id, history.Sessions[0].Id);
 		Assert.Empty(hidden.Exercises);
 		var exported = ((JsonElement)export.Sections["activity"]).GetProperty("sessions")[1].GetProperty("exercises");

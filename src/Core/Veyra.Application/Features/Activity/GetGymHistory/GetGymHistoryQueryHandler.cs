@@ -52,7 +52,7 @@ public sealed class GetGymHistoryQueryHandler(
 		var sessions = stored.Where(session => session.Exercises.Count > 0).OrderByDescending(session => session.StartedAtUtc).ToList();
 		var policy = estimator.Visible();
 		var lastTimes = sessions
-			.SelectMany(session => session.Exercises.Select(exercise => new LastExerciseView(session.Date, exercise)))
+			.SelectMany(session => session.Exercises.Select(exercise => new LastExerciseView(session.Date, exercise, session.StartedAtUtc)))
 			.DistinctBy(last => (last.Exercise.Code, last.Exercise.Name?.ToUpperInvariant()));
 		return new GymHistoryView(
 			[.. lastTimes],
