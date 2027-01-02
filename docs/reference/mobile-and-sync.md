@@ -81,13 +81,23 @@ what can still fire on a disconnected device after server-side revocation.
   repeats the alarm sound until the user reacts. After about 10 minutes
   without a reaction, the alarm counts as missed. Android can delay that
   moment.
+- The next notification of any app silences that notification, which then only
+  vibrates. The ringing screen therefore starts the ringing service when it
+  opens, by itself on a locked phone or after a tap, unless the alarm is more
+  than 30 minutes late. On a phone in use, the
+  notification can keep vibrating without sound until the user taps it.
+- The ringing service plays the alarm sound of the phone. It plays a sound of
+  Veyra when the phone has none, or when the sound cannot be played or stops.
+- While an alarm rings, the app raises an alarm volume below half to half. It
+  puts the volume back afterwards, unless the user changed it meanwhile. When
+  the app stopped while ringing, it does so at its next start.
 - When notifications are blocked too, the alarm counts as missed and never as
   dismissed.
 - An alarm that nobody answers snoozes. After the last snooze it counts as
   missed, and the app shows a notice.
 - When the app stops while an alarm rings, the alarm counts as missed.
-- The app warns before the night when exact alarms are off or when the phone
-  would not make a sound.
+- The app warns before the night when exact alarms are off, when the alarm
+  volume is zero or when total silence is on.
 - The warning follows the latest check. The app checks again when the user
   returns to it, and an open screen then drops a warning that no longer holds.
 - Android opens the ringing screen by itself only on a locked phone. While the
@@ -132,6 +142,7 @@ This path is not proven on a real phone yet. Test it first.
 | `RECEIVE_BOOT_COMPLETED` | Register the alarms again after a restart. |
 | `FOREGROUND_SERVICE` | Keep ringing with the app closed. |
 | `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` | Same, on Android 14 and later. |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Same, when Android refuses that one. |
 | `WAKE_LOCK` | Stay awake while an alarm rings. |
 | `VIBRATE` | Vibrate for an alarm. |
 | `health.READ_WEIGHT` | Import weight from Health Connect on request. |
@@ -147,8 +158,9 @@ most 15 minutes old is used at once, and one of at most 24 hours old when no
 new one comes. The app and the server do not store it, and
 the access log of the server leaves out the request address that contains it.
 
-When Android refuses the system-exempted service, a short service rings the
-alarm instead.
+When Android refuses the system-exempted service, the app tries a media
+playback service, which Android allows once the ringing screen shows. When
+Android refuses that too, the alarm stays a notification.
 
 Google Play asks for a declaration for exact alarms, the full-screen alarm,
 the foreground service and the health data. Libraries can add permissions, so

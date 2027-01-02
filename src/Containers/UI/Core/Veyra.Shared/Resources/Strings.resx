@@ -657,7 +657,7 @@
   <data name="Enum.AlarmWarning.AlarmMissed" xml:space="preserve"><value>A planned alarm did not sound.</value></data>
   <data name="Enum.AlarmWarning.RestoreRequired" xml:space="preserve"><value>Alarms must be restored. Open the app online.</value></data>
   <data name="Enum.AlarmWarning.UpdateRequired" xml:space="preserve"><value>Update the app. It cannot read the new alarm information.</value></data>
-  <data name="Enum.AlarmWarning.SoundOff" xml:space="preserve"><value>The alarm volume is off or total silence is on. You would not hear an alarm.</value></data>
+  <data name="Enum.AlarmWarning.SoundOff" xml:space="preserve"><value>The alarm volume is off or total silence is on. You might not hear an alarm.</value></data>
   <data name="Enum.AlarmWarning.ExactAlarmsOff" xml:space="preserve"><value>Exact alarms are not allowed. Alarms arrive late, as notifications only.</value></data>
   <data name="Shopping.Substituted" xml:space="preserve"><value>{0} is bought instead of {1}.</value></data>
   <data name="Shopping.UndoReplace" xml:space="preserve"><value>Back to {0}</value></data>

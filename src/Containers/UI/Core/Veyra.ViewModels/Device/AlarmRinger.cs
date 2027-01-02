@@ -41,6 +41,17 @@ public sealed partial class AlarmRinger(AlarmBook book, AlarmRegistrar registrar
 
 	#region Public Methods
 	/// <summary>
+	/// Says whether an alarm is past the time it may still ring.
+	/// </summary>
+	/// <param name="alarm">The alarm.</param>
+	/// <returns>True when it is.</returns>
+	public bool IsTooLate(ArmedAlarm alarm)
+	{
+		ArgumentNullException.ThrowIfNull(alarm);
+		return clock.GetUtcNow() - alarm.NextRingUtc > AlarmBook.LateLimit;
+	}
+
+	/// <summary>
 	/// Takes the delivery of the alarm itself. Nothing is disarmed or marked as sounded here: the backup stays armed until
 	/// <see cref="Sounded"/> or <see cref="FallBack"/> says that the person really got the alarm.
 	/// </summary>
@@ -510,13 +521,6 @@ public sealed partial class AlarmRinger(AlarmBook book, AlarmRegistrar registrar
 	/// <param name="alarm">The alarm.</param>
 	/// <returns>True when it has not.</returns>
 	private bool IsEarly(ArmedAlarm alarm) => alarm.NextRingUtc - clock.GetUtcNow() > EarlyTolerance;
-
-	/// <summary>
-	/// Says whether an alarm is past the time it may still ring.
-	/// </summary>
-	/// <param name="alarm">The alarm.</param>
-	/// <returns>True when it is.</returns>
-	private bool IsTooLate(ArmedAlarm alarm) => clock.GetUtcNow() - alarm.NextRingUtc > AlarmBook.LateLimit;
 
 	/// <summary>
 	/// Says whether this alarm is the one that sounds.

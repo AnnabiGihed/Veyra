@@ -38,7 +38,7 @@ public enum AlarmWarning
 	UpdateRequired = 5,
 
 	/// <summary>
-	/// The alarm volume is zero or total silence is on, so an alarm would not be heard.
+	/// The alarm volume is zero or total silence is on, so an alarm might not be heard.
 	/// </summary>
 	SoundOff = 6,
 

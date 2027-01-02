@@ -657,7 +657,7 @@
   <data name="Enum.AlarmWarning.AlarmMissed" xml:space="preserve"><value>Un réveil prévu n'a pas sonné.</value></data>
   <data name="Enum.AlarmWarning.RestoreRequired" xml:space="preserve"><value>Les réveils doivent être rétablis. Ouvrez l'application en ligne.</value></data>
   <data name="Enum.AlarmWarning.UpdateRequired" xml:space="preserve"><value>Mettez l'application à jour. Elle ne peut pas lire les nouvelles informations.</value></data>
-  <data name="Enum.AlarmWarning.SoundOff" xml:space="preserve"><value>Le volume du réveil est coupé ou le silence total est activé. Vous n'entendriez pas un réveil.</value></data>
+  <data name="Enum.AlarmWarning.SoundOff" xml:space="preserve"><value>Le volume du réveil est coupé ou le silence total est activé. Vous pourriez ne pas entendre un réveil.</value></data>
   <data name="Enum.AlarmWarning.ExactAlarmsOff" xml:space="preserve"><value>Les alarmes exactes ne sont pas autorisées. Les réveils arrivent en retard, en simples notifications.</value></data>
   <data name="Shopping.Substituted" xml:space="preserve"><value>{0} est acheté à la place de {1}.</value></data>
   <data name="Shopping.UndoReplace" xml:space="preserve"><value>Revenir à {0}</value></data>

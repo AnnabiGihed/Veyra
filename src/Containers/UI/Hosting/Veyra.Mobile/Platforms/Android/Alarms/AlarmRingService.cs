@@ -6,6 +6,7 @@ using Android.Content.PM;
 using Android.Media;
 using Android.OS;
 using Android.Runtime;
+using System.Runtime.Versioning;
 using Veyra.Mobile.Device;
 using Veyra.Mobile.Notifications;
 using Veyra.ViewModels.Device;
@@ -15,9 +16,10 @@ using Veyra.ViewModels.Device;
 /// Date        : 12-2026
 /// Purpose     : Rings one alarm in the foreground with a rising volume until it is dismissed or postponed, also when the app
 ///               was closed. The type is systemExempted, which Android provides for apps holding the exact alarm permission
-///               that continue an alarm in a service; without it the start is still honoured with a short service.
+///               that continue an alarm in a service. Without that permission it is mediaPlayback, which Android allows once
+///               the ringing screen shows; a start that Android allows neither for is honoured with a short service.
 /// </summary>
-[Service(Exported = false, DirectBootAware = true, ForegroundServiceType = ForegroundService.TypeSystemExempted | ForegroundService.TypeShortService)]
+[Service(Exported = false, DirectBootAware = true, ForegroundServiceType = ForegroundService.TypeSystemExempted | ForegroundService.TypeMediaPlayback | ForegroundService.TypeShortService)]
 public sealed class AlarmRingService : Service
 {
 	#region Constants
@@ -58,7 +60,7 @@ public sealed class AlarmRingService : Service
 	/// <summary>
 	/// Plays the sound.
 	/// </summary>
-	private MediaPlayer? player;
+	private AlarmSound? sound;
 
 	/// <summary>
 	/// Vibrates.
@@ -275,41 +277,44 @@ public sealed class AlarmRingService : Service
 	/// </summary>
 	/// <param name="notification">The notification to show.</param>
 	/// <returns>True when the service may keep sounding; false when it only honoured the start.</returns>
-	private bool EnterForeground(Notification notification)
+	private bool EnterForeground(Notification notification) =>
+		OperatingSystem.IsAndroidVersionAtLeast(34)
+			? EnterForegroundWithType(notification)
+			: TryEnter(() => StartForeground(NotificationId, notification));
+
+	/// <summary>
+	/// Enters the foreground with the first type that Android, which checks it from version 14, accepts.
+	/// </summary>
+	/// <param name="notification">The notification to show.</param>
+	/// <returns>True when the service may keep sounding; false when it only honoured the start.</returns>
+	[SupportedOSPlatform("android34.0")]
+	private bool EnterForegroundWithType(Notification notification)
 	{
-		if (AndroidDevicePermissions.CanScheduleExactAlarms(this) && TryEnter(notification, isAlarm: true))
+		if (AndroidDevicePermissions.CanScheduleExactAlarms(this)
+			&& TryEnter(() => StartForeground(NotificationId, notification, ForegroundService.TypeSystemExempted)))
 		{
 			return true;
 		}
 
-		TryEnter(notification, isAlarm: false);
+		if (TryEnter(() => StartForeground(NotificationId, notification, ForegroundService.TypeMediaPlayback)))
+		{
+			return true;
+		}
+
+		TryEnter(() => StartForeground(NotificationId, notification, ForegroundService.TypeShortService));
 		return false;
 	}
 
 	/// <summary>
-	/// Makes one attempt to enter the foreground, as an alarm or with the type that needs no permission and lasts a few
-	/// minutes.
+	/// Makes one attempt to enter the foreground.
 	/// </summary>
-	/// <param name="notification">The notification.</param>
-	/// <param name="isAlarm">Whether to enter as an alarm.</param>
+	/// <param name="enter">Asks Android.</param>
 	/// <returns>True when Android accepted it.</returns>
-	private bool TryEnter(Notification notification, bool isAlarm)
+	private static bool TryEnter(Action enter)
 	{
 		try
 		{
-			if (!OperatingSystem.IsAndroidVersionAtLeast(34))
-			{
-				StartForeground(NotificationId, notification);
-			}
-			else if (isAlarm)
-			{
-				StartForeground(NotificationId, notification, ForegroundService.TypeSystemExempted);
-			}
-			else
-			{
-				StartForeground(NotificationId, notification, ForegroundService.TypeShortService);
-			}
-
+			enter();
 			return true;
 		}
 		catch (Java.Lang.SecurityException)
@@ -343,7 +348,8 @@ public sealed class AlarmRingService : Service
 	{
 		Silence();
 		startedAt = SystemClock.ElapsedRealtime();
-		player = CreatePlayer();
+		sound = new AlarmSound(this);
+		sound.Start();
 		vibrator = FindVibrator();
 		Vibrate();
 		handler = new Handler(Looper.MainLooper!); // Every app has a main looper.
@@ -366,48 +372,8 @@ public sealed class AlarmRingService : Service
 			return;
 		}
 
-		var volume = VolumeRamp.At(elapsed);
-		player?.SetVolume(volume, volume);
+		sound?.Continue(elapsed);
 		handler?.PostDelayed(Step, RampStepMillis);
-	}
-
-	/// <summary>
-	/// Prepares the phone's alarm sound, or its ringtone when that one cannot be read.
-	/// </summary>
-	/// <returns>The playing sound, or null when none can be played; the phone then only vibrates.</returns>
-	private MediaPlayer? CreatePlayer()
-	{
-		foreach (var type in new[] { RingtoneType.Alarm, RingtoneType.Ringtone, RingtoneType.Notification })
-		{
-			var sound = RingtoneManager.GetDefaultUri(type);
-			if (sound is null)
-			{
-				continue;
-			}
-
-			var candidate = new MediaPlayer();
-			try
-			{
-				using var attributes = new AudioAttributes.Builder();
-				attributes.SetUsage(AudioUsageKind.Alarm);
-				attributes.SetContentType(AudioContentType.Sonification);
-				candidate.SetAudioAttributes(attributes.Build());
-				candidate.SetDataSource(this, sound);
-				candidate.Looping = true;
-				candidate.Prepare();
-				var volume = VolumeRamp.At(TimeSpan.Zero);
-				candidate.SetVolume(volume, volume);
-				candidate.Start();
-				return candidate;
-			}
-			catch (Exception exception) when (exception is Java.IO.IOException or Java.Lang.IllegalStateException or Java.Lang.SecurityException
-				or Java.Lang.IllegalArgumentException)
-			{
-				candidate.Release();
-			}
-		}
-
-		return null;
 	}
 
 	/// <summary>
@@ -455,9 +421,8 @@ public sealed class AlarmRingService : Service
 	{
 		handler?.RemoveCallbacksAndMessages(null);
 		handler = null;
-		player?.Stop();
-		player?.Release();
-		player = null;
+		sound?.Stop();
+		sound = null;
 		vibrator?.Cancel();
 	}
 	#endregion

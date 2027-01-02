@@ -8,6 +8,7 @@ using Android.OS;
 using Android.Util;
 using Android.Views;
 using Android.Widget;
+using AndroidX.Core.Content;
 using Veyra.Mobile.Device;
 using Veyra.ViewModels.Device;
 
@@ -57,6 +58,11 @@ public sealed class AlarmRingActivity : Activity
 	/// Lets the sun pulse while an alarm sounds.
 	/// </summary>
 	private ObjectAnimator? pulse;
+
+	/// <summary>
+	/// The occurrence this screen already tried to let ring, so that a refused try is not repeated without end.
+	/// </summary>
+	private Guid? triedToRing;
 	#endregion
 
 	#region Protected Methods
@@ -67,6 +73,13 @@ public sealed class AlarmRingActivity : Activity
 		ShowOverLockScreen();
 		AlarmRingService.Changed += OnChanged;
 		Draw();
+	}
+
+	/// <inheritdoc />
+	protected override void OnResume()
+	{
+		base.OnResume();
+		TakeOverFromNotification();
 	}
 
 	/// <inheritdoc />
@@ -131,6 +144,31 @@ public sealed class AlarmRingActivity : Activity
 		ShowWords(alarm);
 		ShowChoices(alarm, isSounding: sounding is not null);
 		Pulse(isSounding: sounding is not null);
+	}
+
+	/// <summary>
+	/// Lets the alarm service ring an alarm that only a notification shows. The next notification of any app silences such
+	/// an alarm and leaves it vibrating. Android allows the start of the service while this screen shows. An alarm that is
+	/// too late to ring stays a notification, because the service would end it as missed under the person's hands.
+	/// </summary>
+	private void TakeOverFromNotification()
+	{
+		var ringer = HostServices.Get<AlarmRinger>();
+		if (ringer.Ringing is not null || Waiting(ringer) is not { } alarm || ringer.IsTooLate(alarm) || alarm.StableId == triedToRing)
+		{
+			return;
+		}
+
+		triedToRing = alarm.StableId;
+		try
+		{
+			ContextCompat.StartForegroundService(this, AlarmIntents.For(this, typeof(AlarmRingService), AlarmIntents.Ring, alarm.RequestCode, alarm.StableId));
+		}
+		catch (Java.Lang.RuntimeException exception)
+		{
+			// The notification stays and has its own Dismiss button.
+			Android.Util.Log.Warn(AlarmIntents.Tag, $"The alarm stays a notification: {exception.GetType().Name}.");
+		}
 	}
 
 	/// <summary>
