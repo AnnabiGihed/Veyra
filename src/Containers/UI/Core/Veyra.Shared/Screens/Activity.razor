@@ -2,6 +2,7 @@
 @inherits ScreenBase<ActivityViewModel>
 
 <ScreenFrame Model="Model" Title="@T("Nav.Activity")" EmptyText="@T("Activity.Empty")" AlwaysShowContent="true">
+	<GymCard />
 	@if (Model.Day is { } day)
 	{
 		<Panel Title="@T("Activity.Today")" Icon="directions_run" Tone="Tone.Activity">
@@ -72,7 +73,6 @@
 	}
 
 	<Panel Title="@T("Activity.Log")" Icon="add_circle" Tone="Tone.Activity">
-		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link vy-open-gym" href="activity/gym">@T("Gym.Open")</a>
 		<SelectField Label="@T("Activity.Kind")" @bind-Value="Model.Kind" Choices="Choices<ActivityKind>()" />
 		<NumberField Label="@T("Sleep.Duration")" @bind-Value="Model.Minutes" class="vy-log-minutes" />
 		<PresetChips Label="@T("Sleep.Duration")" Choices="@Counts("Common.Minutes", 15, 20, 30, 45, 60, 90)" @bind-Value="Model.Minutes" />

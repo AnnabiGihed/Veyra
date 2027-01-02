@@ -79,7 +79,7 @@ public sealed class GymRoutineTests : AppContext
 		Api.Answers[typeof(GymHistoryView)] = new GymHistoryView([new LastExerciseView(new DateOnly(2026, 12, 27), last, new DateTimeOffset(2026, 12, 27, 18, 0, 0, TimeSpan.Zero))], []);
 		var screen = Render<Gym>();
 
-		await ClickAsync(screen, ".vy-routines .vy-exercise-choice");
+		await ClickAsync(screen, "button.vy-start-routine");
 
 		await screen.WaitForAssertionAsync(() => Assert.Equal(2, screen.FindAll(".vy-exercise").Count));
 		Assert.Contains("8 reps × 70 kg", screen.Markup, StringComparison.Ordinal);
@@ -94,7 +94,7 @@ public sealed class GymRoutineTests : AppContext
 	public async Task Mark_ExerciseWithRest_CountsRest()
 	{
 		var screen = Render<Gym>();
-		await ClickAsync(screen, ".vy-routines .vy-exercise-choice");
+		await ClickAsync(screen, "button.vy-start-routine");
 		await ClickAsync(screen, "button.vy-finish-set");
 		await screen.WaitForAssertionAsync(() => Assert.Contains("1:30", screen.Find(".vy-rest-bar").TextContent, StringComparison.Ordinal));
 

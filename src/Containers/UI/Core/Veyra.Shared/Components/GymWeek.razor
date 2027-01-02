@@ -1,0 +1,41 @@
+@inherits WordedComponent
+
+@if (!IsComplete)
+{
+	<p class="vy-note vy-log-incomplete">@T("Gym.LogIncomplete")</p>
+	return;
+}
+
+<div class="vy-gym-week">
+	<ol class="vy-week-days" aria-hidden="true">
+		@foreach (var day in Days)
+		{
+			<li class="@ClassOf(day)" @key="day">
+				<small>@Words.Culture.DateTimeFormat.GetShortestDayName(day.DayOfWeek)</small>
+				<span>
+					@if (trained.Contains(day))
+					{
+						<RadzenIcon Icon="check" />
+					}
+					else
+					{
+						@day.Day
+					}
+				</span>
+			</li>
+		}
+	</ol>
+	@if (week.Visits.Count == 0)
+	{
+		<p class="vy-note">@T("Gym.NoWorkoutYet")</p>
+	}
+	else
+	{
+		<p><strong>@F("Gym.WeekCount", week.Visits.Count, week.TotalOf(ProgressFigure.Minutes))</strong></p>
+		<p class="vy-visually-hidden">@F("Gym.TrainedOn", string.Join(", ", trained.Order().Select(Day)))</p>
+	}
+	@if (weeksInRow > 1)
+	{
+		<p class="vy-tag vy-tag-success"><RadzenIcon Icon="local_fire_department" aria-hidden="true" />@F("Gym.WeeksInRow", weeksInRow)</p>
+	}
+</div>

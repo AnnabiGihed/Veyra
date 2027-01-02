@@ -1,11 +1,10 @@
 namespace Veyra.ViewModels.Screens;
 
-using System.Text.Json;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Drafts;
 using Veyra.ViewModels.Guides;
-using Veyra.ViewModels.Offline;
+using Veyra.ViewModels.Progress;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -17,7 +16,7 @@ using Veyra.ViewModels.Offline;
 /// <param name="drafts">Keeps the running workout.</param>
 /// <param name="submitter">Hands over the finished workout.</param>
 /// <param name="guides">What is known about the exercises.</param>
-public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, DraftSubmitter submitter, ExerciseGuides guides) : ScreenViewModel(services)
+public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, DraftSubmitter submitter, ExerciseGuides guides) : WorkoutScreenViewModel(services)
 {
 	#region Constants
 	/// <summary>
@@ -51,6 +50,11 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// The set the person opened, or <see langword="null"/> to show the first one that is not done.
 	/// </summary>
 	private (int Exercise, int Set)? opened;
+
+	/// <summary>
+	/// When each routine was last done; a routine that is not known to be done is missing.
+	/// </summary>
+	private IReadOnlyDictionary<Guid, DateOnly> lastDates = new Dictionary<Guid, DateOnly>();
 	#endregion
 
 	#region Properties
@@ -87,7 +91,7 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// <summary>
 	/// Gets the whole minutes since the workout was started.
 	/// </summary>
-	public int ElapsedMinutes => Draft is { } draft ? (int)Math.Min((Services.Clock.GetUtcNow() - draft.StartedAtUtc).TotalMinutes, int.MaxValue) : 0;
+	public int ElapsedMinutes => Draft?.ElapsedMinutesAt(Services.Clock.GetUtcNow()) ?? 0;
 
 	/// <summary>
 	/// Gets a value indicating whether the person is asked to confirm that the workout is thrown away.
@@ -98,9 +102,41 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// Gets the number of sets that are ticked.
 	/// </summary>
 	public int DoneSets => Draft?.Exercises.Sum(exercise => exercise.Sets.Count(set => set.IsDone)) ?? 0;
+
+	/// <summary>
+	/// Gets the number of sets of the running workout, ticked or not.
+	/// </summary>
+	public int PlannedSets => Draft?.Exercises.Sum(exercise => exercise.Sets.Count) ?? 0;
+
+	/// <summary>
+	/// Gets the routine whose turn it is, or <see langword="null"/> while there is nothing to choose between or workouts
+	/// could not be read.
+	/// </summary>
+	public GymRoutineView? Next { get; private set; }
+
+	/// <summary>
+	/// Gets or sets the routine that another screen asked to start, or <see langword="null"/>. It starts with the next load.
+	/// </summary>
+	public Guid? Requested { get; set; }
+
+	/// <summary>
+	/// Gets what the person did in the workout they just saved, or <see langword="null"/>.
+	/// </summary>
+	public WorkoutSummary? Summary { get; private set; }
 	#endregion
 
 	#region Running A Workout
+	/// <summary>
+	/// Finds when a routine was last done.
+	/// </summary>
+	/// <param name="routine">The routine.</param>
+	/// <returns>The date, or <see langword="null"/> when it is not known to be done.</returns>
+	public DateOnly? FindLastDate(GymRoutineView routine)
+	{
+		ArgumentNullException.ThrowIfNull(routine);
+		return lastDates.TryGetValue(routine.Id, out var date) ? date : null;
+	}
+
 	/// <summary>
 	/// Starts a workout without exercises.
 	/// </summary>
@@ -306,9 +342,23 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 
 		Minutes = null;
 		opened = null;
+		var visit = ToVisit(request, await HomeZoneAsync(cancellationToken).ConfigureAwait(false));
+		Summary = new WorkoutSummary(visit, [], 0);
 		await Services.Outbox.ReplayAsync(cancellationToken).ConfigureAwait(false);
 		await LoadAsync(cancellationToken).ConfigureAwait(false);
-		Say("Gym.Saved", isProblem: false);
+
+		// With workouts missing, a set could be called a new best although an earlier one was better.
+		Summary = IsLogComplete ? Log.Summarize(visit, Today) : Summary;
+		Notify();
+	}
+
+	/// <summary>
+	/// Closes the summary of the saved workout.
+	/// </summary>
+	public void CloseSummary()
+	{
+		Summary = null;
+		Notify();
 	}
 
 	/// <summary>
@@ -339,7 +389,11 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 		IsDiscarding = false;
 		opened = null;
 		Minutes = null;
-		await StoreAsync(state => state with { Workout = null }, cancellationToken).ConfigureAwait(false);
+		if (await StoreAsync(state => state with { Workout = null }, cancellationToken).ConfigureAwait(false) && !IsLogRead)
+		{
+			// The log was left out while the workout was running.
+			await LoadAsync(cancellationToken).ConfigureAwait(false);
+		}
 	}
 	#endregion
 
@@ -377,6 +431,8 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// <inheritdoc />
 	protected override async Task LoadCoreAsync(CancellationToken cancellationToken)
 	{
+		// The screen can show the week before the log is read, so the date comes first.
+		Today = await TodayAsync(cancellationToken).ConfigureAwait(false);
 		await submitter.SubmitAsync(cancellationToken).ConfigureAwait(false);
 		Draft = (await drafts.ReadAsync(cancellationToken).ConfigureAwait(false)).Workout;
 		list = await ReadAsync(Endpoints.GymExercises(), cancellationToken).ConfigureAwait(false) ?? list;
@@ -390,16 +446,40 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 		var past = history?.Sessions.Select(session => new PastWorkout(session.StartedAtUtc, session.Exercises ?? [])) ?? [];
 
 		// A workout whose answer got lost is both waiting and in the history until it is sent again.
-		Recent = [.. waiting.Concat(past).Where(workout => workout.Exercises.Count > 0).DistinctBy(workout => workout.StartedAtUtc).Take(ShownWorkouts)];
+		Recent = [.. waiting.Select(visit => new PastWorkout(visit.StartedAtUtc, visit.Exercises)).Concat(past).Where(workout => workout.Exercises.Count > 0).DistinctBy(workout => workout.StartedAtUtc).Take(ShownWorkouts)];
 		var waitingTimes = waiting.SelectMany(
 			workout => workout.Exercises,
-			(workout, exercise) => new LastExerciseView(DateOnly.FromDateTime(workout.StartedAtUtc.UtcDateTime), exercise, workout.StartedAtUtc));
+			(workout, exercise) => new LastExerciseView(workout.Date, exercise, workout.StartedAtUtc));
 		Chooser.Fill(list.Exercises, [.. waitingTimes, .. history?.Exercises ?? []]);
 		Routines = await ReadAsync(Endpoints.GymRoutines(), cancellationToken).ConfigureAwait(false) ?? Routines;
+		await StartRequestedAsync(cancellationToken).ConfigureAwait(false);
+		if (Draft is null)
+		{
+			await ReadProgressAsync(cancellationToken).ConfigureAwait(false);
+		}
 	}
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Reads the last year for the week and the order of the routines.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when it is read.</returns>
+	private async Task ReadProgressAsync(CancellationToken cancellationToken)
+	{
+		// Starting a workout does not wait for a year of history.
+		if (State == ScreenState.Loading)
+		{
+			ShowContent();
+		}
+
+		await ReadLogAsync(cancellationToken).ConfigureAwait(false);
+		var known = IsLogComplete ? Log : WorkoutLog.Empty;
+		lastDates = known.FindLastDates(Routines);
+		Next = Routines.Count > 1 && IsLogComplete ? known.FindNext(Routines) : null;
+	}
+
 	/// <summary>
 	/// Names the first reason why the server would refuse the workout.
 	/// </summary>
@@ -422,21 +502,26 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	}
 
 	/// <summary>
-	/// Reads the workouts that still wait to be sent, newest first.
+	/// Starts a routine that another screen asked for. A workout that is going on stays.
 	/// </summary>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>The workouts.</returns>
-	private async Task<List<PastWorkout>> ReadWaitingAsync(CancellationToken cancellationToken)
+	/// <returns>A task that completes when it is saved on the phone, or the reason why not is shown.</returns>
+	private async Task StartRequestedAsync(CancellationToken cancellationToken)
 	{
-		var actions = await PendingAsync(OfflineActionKind.LogSession, cancellationToken).ConfigureAwait(false);
-		return
-		[
-			.. actions
-				.Select(action => action.Body.Deserialize<LogSessionRequest>(ApiJson.Options))
-				.OfType<LogSessionRequest>()
-				.OrderByDescending(request => request.StartedAtUtc)
-				.Select(request => new PastWorkout(request.StartedAtUtc, request.Exercises ?? [])),
-		];
+		if (Requested is not { } routine || State == ScreenState.FeatureOff)
+		{
+			return;
+		}
+
+		Requested = null;
+		if (Routines.FirstOrDefault(known => known.Id == routine) is { } found)
+		{
+			await StartRoutineAsync(found, cancellationToken).ConfigureAwait(false);
+		}
+		else if (Draft is null && !HasProblem)
+		{
+			Say("Routine.Gone", isProblem: true);
+		}
 	}
 
 	/// <summary>
@@ -460,6 +545,7 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// <returns><see langword="true"/> when it is saved on the phone.</returns>
 	private Task<bool> StartAsync(IReadOnlyList<DraftExercise> exercises, CancellationToken cancellationToken)
 	{
+		Summary = null;
 		var workout = new WorkoutDraft(Guid.CreateVersion7(), Services.Clock.GetUtcNow(), exercises);
 		return StoreAsync(state => state.Workout is null ? state with { Workout = workout } : state, cancellationToken);
 	}

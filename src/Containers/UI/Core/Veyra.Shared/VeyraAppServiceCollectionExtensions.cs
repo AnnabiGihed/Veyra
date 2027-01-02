@@ -131,6 +131,8 @@ public static class VeyraAppServiceCollectionExtensions
 		services.AddTransient<GymViewModel>();
 		services.AddTransient<GymRoutineViewModel>();
 		services.AddTransient<ExercisesViewModel>();
+		services.AddTransient<GymCardViewModel>();
+		services.AddTransient<GymProgressViewModel>();
 		services.AddTransient<NightViewModel>();
 		services.AddTransient<SupplementsViewModel>();
 		services.AddTransient<ProfileViewModel>();

@@ -1,0 +1,25 @@
+@inherits WordedComponent
+
+<section class="vy-panel vy-tone-activity vy-result" role="status">
+	<div class="vy-panel-head">
+		<span class="vy-badge"><RadzenIcon Icon="emoji_events" aria-hidden="true" /></span>
+		<h2>@T("Gym.Saved")</h2>
+		<button type="button" class="vy-icon-button vy-close-result" aria-label="@T("Common.Close")" @onclick="Closed"><RadzenIcon Icon="close" aria-hidden="true" /></button>
+	</div>
+	@if (Summary.WorkoutsThisWeek > 0)
+	{
+		<p>@F("Gym.SummaryWeek", Summary.WorkoutsThisWeek)</p>
+	}
+	<FigureTiles Visits="[Summary.Visit]" />
+	@if (Summary.NewBests.Count > 0)
+	{
+		<h3>@T("Progress.NewBests")</h3>
+		<div class="vy-list vy-new-bests">
+			@foreach (var exercise in Summary.NewBests)
+			{
+				<p class="vy-item" @key="exercise.Key"><RadzenIcon Icon="trending_up" aria-hidden="true" /><span class="vy-item-text"><strong>@Chooser.NameOf(exercise.Key.Code, exercise.Name)</strong><small>@SetText.Of(Words, exercise.Best.Best)</small></span></p>
+			}
+		</div>
+	}
+	<a class="rz-button rz-light rz-shade-default vy-wide vy-button-link" href="activity/gym/progress">@T("Progress.See")</a>
+</section>

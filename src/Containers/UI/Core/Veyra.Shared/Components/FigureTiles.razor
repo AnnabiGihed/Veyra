@@ -1,0 +1,15 @@
+@inherits WordedComponent
+
+<ul class="vy-figures vy-progress-figures @(IsPeriod ? "vy-two" : null)">
+	@foreach (var figure in Shown)
+	{
+		<li @key="figure">
+			<small>@N(figure)</small>
+			<strong>@ProgressText.Of(Words, figure, Total.TotalOf(figure))</strong>
+			@if (Before is { } before)
+			{
+				<small>@F("Progress.Before", ProgressText.Of(Words, figure, before.TotalOf(figure)))</small>
+			}
+		</li>
+	}
+</ul>

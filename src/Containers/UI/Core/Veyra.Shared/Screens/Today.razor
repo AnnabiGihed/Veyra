@@ -47,6 +47,10 @@
 			{
 				<NightCard />
 			}
+			@if (day.Activity is not null)
+			{
+				<GymCard />
+			}
 			@if (day.NextReminder is { } reminder)
 			{
 				<p class="vy-item"><RadzenIcon Icon="notifications" aria-hidden="true" /><span class="vy-item-text">@F("Today.NextReminder", N(reminder.Category), Clock(reminder.AtUtc, Model.Zone))</span></p>

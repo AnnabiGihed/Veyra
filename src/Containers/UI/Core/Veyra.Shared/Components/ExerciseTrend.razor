@@ -1,0 +1,21 @@
+@inherits WordedComponent
+
+<div class="vy-trend">
+	<button type="button" class="vy-exercise-choice vy-open-exercise" aria-expanded="@(isOpen ? "true" : "false")" @onclick="Toggle">
+		<ExerciseThumbnail Code="@Exercise.Key.Code" />
+		<span class="vy-item-text"><strong>@Name</strong><small>@F("Progress.Best", SetText.Of(Words, Exercise.Best.Best))</small></span>
+		<RadzenIcon Icon="expand_more" aria-hidden="true" />
+	</button>
+	@if (isOpen)
+	{
+		var latest = Exercise.ListLatest(ShownVisits);
+		var position = Math.Min(chosen ?? int.MaxValue, latest.Count - 1);
+		var shown = latest[position].Time;
+		<p class="vy-chart-value"><strong>@SetText.Of(Words, shown.Best)</strong><small>@Day(shown.Visit.Date)</small></p>
+		<BarChart Label="@T("Progress.BestSets")" Bars="BarsOf(latest)" Chosen="position" ChosenChanged="@(index => chosen = index)" />
+		<p class="vy-note">@T("Progress.BestSets")</p>
+		<p class="vy-item-text"><small>@Day(shown.Visit.Date)</small>@ProgressText.SetsOf(Words, shown.Sets)</p>
+		<p class="vy-item-text"><small>@T("Progress.Record")</small><strong>@SetText.Of(Words, Exercise.Best.Best), @Exercise.Best.Visit.Date.ToString("d MMMM yyyy", Words.Culture)</strong></p>
+		<p class="vy-item-text"><small>@T("Progress.Visits")</small><strong>@Exercise.Times.Count</strong></p>
+	}
+</div>

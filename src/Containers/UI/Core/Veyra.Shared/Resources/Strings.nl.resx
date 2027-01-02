@@ -1030,14 +1030,11 @@
   <data name="Presets.Supplements" xml:space="preserve"><value>Vitamine D|Vitamine C|Vitamine B12|Multivitamine|Magnesium|IJzer|Omega 3|Creatine</value></data>
   <data name="Presets.Doses" xml:space="preserve"><value>1 tablet|2 tabletten|1 capsule|1 zakje|1 druppel|5 ml</value></data>
   <data name="Gym.Title" xml:space="preserve"><value>Fitness</value></data>
-  <data name="Gym.Open" xml:space="preserve"><value>Fitnesstrainingen en schema's</value></data>
   <data name="Gym.Summary" xml:space="preserve"><value>Oefeningen: {0}, sets: {1}</value></data>
   <data name="Gym.Start" xml:space="preserve"><value>Nieuwe training</value></data>
-  <data name="Gym.StartNote" xml:space="preserve"><value>Kies hieronder een kant-en-klare training, herhaal je laatste of begin leeg. Het werkt ook zonder verbinding.</value></data>
   <data name="Gym.StartEmpty" xml:space="preserve"><value>Leeg beginnen</value></data>
   <data name="Gym.Repeat" xml:space="preserve"><value>Training herhalen</value></data>
   <data name="Gym.Ready" xml:space="preserve"><value>Kant-en-klare trainingen</value></data>
-  <data name="Gym.Running" xml:space="preserve"><value>Al {0} min bezig. Sets gedaan: {1}</value></data>
   <data name="Gym.SetNumber" xml:space="preserve"><value>Set {0}</value></data>
   <data name="Gym.SetDone" xml:space="preserve"><value>Set gedaan</value></data>
   <data name="Gym.AddSet" xml:space="preserve"><value>Set toevoegen</value></data>
@@ -1181,4 +1178,46 @@
   <data name="Enum.ExerciseEquipment.Kettlebell" xml:space="preserve"><value>Kettlebell</value></data>
   <data name="Enum.ExerciseEquipment.CardioMachine" xml:space="preserve"><value>Cardiotoestel</value></data>
   <data name="Enum.ExerciseEquipment.Other" xml:space="preserve"><value>Iets anders</value></data>
+  <data name="Gym.ThisWeek" xml:space="preserve"><value>Deze week</value></data>
+  <data name="Gym.WeekCount" xml:space="preserve"><value>Trainingen: {0}, {1} min</value></data>
+  <data name="Gym.NoWorkoutYet" xml:space="preserve"><value>Deze week nog geen training.</value></data>
+  <data name="Gym.TrainedOn" xml:space="preserve"><value>Getraind op: {0}</value></data>
+  <data name="Gym.WeeksInRow" xml:space="preserve"><value>Weken op rij: {0}</value></data>
+  <data name="Gym.CardRunning" xml:space="preserve"><value>Je training loopt: {0} min.</value></data>
+  <data name="Gym.Continue" xml:space="preserve"><value>Verder met de training</value></data>
+  <data name="Gym.StartNamed" xml:space="preserve"><value>Start: {0}</value></data>
+  <data name="Gym.StartShort" xml:space="preserve"><value>Start</value></data>
+  <data name="Gym.SetsDone" xml:space="preserve"><value>Sets gedaan: {0} van {1}</value></data>
+  <data name="Gym.LastTime" xml:space="preserve"><value>Vorige keer, {0}: {1}</value></data>
+  <data name="Gym.SummaryWeek" xml:space="preserve"><value>Training nummer {0} van deze week.</value></data>
+  <data name="Routine.Make" xml:space="preserve"><value>Maak een schema</value></data>
+  <data name="Routine.LastDone" xml:space="preserve"><value>Laatst gedaan: {0}</value></data>
+  <data name="Routine.NextUp" xml:space="preserve"><value>Aan de beurt</value></data>
+  <data name="Progress.Title" xml:space="preserve"><value>Vooruitgang</value></data>
+  <data name="Progress.See" xml:space="preserve"><value>Bekijk je vooruitgang</value></data>
+  <data name="Progress.Empty" xml:space="preserve"><value>Bewaar je eerste training en je vooruitgang verschijnt hier.</value></data>
+  <data name="Progress.Overview" xml:space="preserve"><value>Week na week, maand na maand</value></data>
+  <data name="Progress.Span" xml:space="preserve"><value>Vergelijk</value></data>
+  <data name="Progress.Figure" xml:space="preserve"><value>Wat de balken tonen</value></data>
+  <data name="Progress.Before" xml:space="preserve"><value>Ervoor: {0}</value></data>
+  <data name="Progress.StillGoing" xml:space="preserve"><value>Deze periode is nog niet voorbij.</value></data>
+  <data name="Progress.Visits" xml:space="preserve"><value>Trainingen</value></data>
+  <data name="Progress.NoVisits" xml:space="preserve"><value>Geen training in deze periode.</value></data>
+  <data name="Progress.OnlyDuration" xml:space="preserve"><value>Alleen de duur is genoteerd.</value></data>
+  <data name="Progress.Areas" xml:space="preserve"><value>Wat je trainde</value></data>
+  <data name="Progress.AreasNote" xml:space="preserve"><value>Sets per lichaamsdeel in deze periode.</value></data>
+  <data name="Progress.OwnExercises" xml:space="preserve"><value>Eigen oefeningen</value></data>
+  <data name="Progress.Exercises" xml:space="preserve"><value>Elke oefening</value></data>
+  <data name="Progress.Best" xml:space="preserve"><value>Beste: {0}</value></data>
+  <data name="Progress.BestSets" xml:space="preserve"><value>Beste set van elke training</value></data>
+  <data name="Progress.Record" xml:space="preserve"><value>Je beste set</value></data>
+  <data name="Progress.NewBests" xml:space="preserve"><value>Nieuwe records</value></data>
+  <data name="Progress.ShowAll" xml:space="preserve"><value>Toon alles ({0})</value></data>
+  <data name="Enum.ProgressSpan.Week" xml:space="preserve"><value>Weken</value></data>
+  <data name="Enum.ProgressSpan.Month" xml:space="preserve"><value>Maanden</value></data>
+  <data name="Enum.ProgressFigure.Workouts" xml:space="preserve"><value>Trainingen</value></data>
+  <data name="Enum.ProgressFigure.Minutes" xml:space="preserve"><value>Tijd</value></data>
+  <data name="Enum.ProgressFigure.Sets" xml:space="preserve"><value>Sets</value></data>
+  <data name="Enum.ProgressFigure.Weight" xml:space="preserve"><value>Verplaatst gewicht</value></data>
+  <data name="Gym.LogIncomplete" xml:space="preserve"><value>Een deel van je trainingen kon niet worden gelezen. Open dit scherm opnieuw als je online bent.</value></data>
 </root>
