@@ -1,0 +1,11 @@
+<div class="vy-chart" role="group" aria-label="@Label">
+	@for (var position = 0; position < Bars.Count; position++)
+	{
+		var index = position;
+		var bar = Bars[index];
+		<button type="button" class="vy-chart-bar" @key="index" aria-pressed="@(index == Chosen ? "true" : "false")" aria-label="@bar.Text" title="@bar.Text" @onclick="() => ChosenChanged.InvokeAsync(index)">
+			<span><i style="height: @HeightOf(bar)%"></i></span>
+			<small>@bar.Label</small>
+		</button>
+	}
+</div>

@@ -12,6 +12,13 @@ using Veyra.ViewModels.Screens;
 /// </summary>
 public partial class Gym
 {
+	#region Constants
+	/// <summary>
+	/// The address of this screen.
+	/// </summary>
+	private const string GymPath = "activity/gym";
+	#endregion
+
 	#region Injected Services
 	/// <summary>
 	/// Gets or sets the way to the screen of a new routine.
@@ -20,11 +27,46 @@ public partial class Gym
 	private NavigationManager Navigation { get; set; } = default!; // Set by the renderer before use.
 	#endregion
 
+	#region Parameters
+	/// <summary>
+	/// Gets or sets the routine that another screen asked to start, or <see langword="null"/>.
+	/// </summary>
+	[Parameter]
+	public Guid? Routine { get; set; }
+	#endregion
+
 	#region Fields
 	/// <summary>
 	/// Tells whether the person is choosing exercises for the running workout.
 	/// </summary>
 	private bool isAdding;
+	#endregion
+
+	#region Lifecycle Methods
+	/// <inheritdoc />
+	protected override async Task OnInitializedAsync()
+	{
+		if (Routine is null)
+		{
+			await base.OnInitializedAsync();
+			return;
+		}
+
+		Model.Requested = Routine;
+		await base.OnInitializedAsync();
+
+		// Going back to this address later must not start the routine a second time.
+		Navigation.NavigateTo(GymPath, replace: true);
+	}
+	#endregion
+
+	#region Public Methods
+	/// <summary>
+	/// Gives the address that starts a routine.
+	/// </summary>
+	/// <param name="routine">The identifier of the routine.</param>
+	/// <returns>The address within the app.</returns>
+	public static string StartPathOf(Guid routine) => $"{GymPath}/start/{routine}";
 	#endregion
 
 	#region Event Handlers

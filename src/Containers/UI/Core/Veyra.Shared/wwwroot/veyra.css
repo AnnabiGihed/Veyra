@@ -454,6 +454,62 @@ html:root .rzi { width: auto; height: auto; line-height: 1; }
 .vy-muscle-main { fill: var(--vy-tone-activity); fill-opacity: 1; background: var(--vy-tone-activity); }
 .vy-muscle-supporting { fill: var(--vy-tone-activity); fill-opacity: .45; background: color-mix(in srgb, var(--vy-tone-activity) 45%, transparent); }
 
+/* The gym at a glance: the days of this week, and each routine as a card that starts it. */
+.vy-gym-week { display: flex; flex-direction: column; align-items: flex-start; gap: .625rem; }
+.vy-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; width: 100%; margin: 0; padding: 0; list-style: none; }
+.vy-week-days li { display: flex; flex-direction: column; align-items: center; gap: .25rem; color: var(--vy-muted); font-variant-numeric: tabular-nums; }
+.vy-week-days small { font-size: .8125rem; }
+.vy-week-days span { display: grid; place-items: center; width: 2.25rem; max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--vy-raised); font-size: .875rem; font-weight: 600; }
+.vy-week-days .rzi { font-size: 1.25rem; }
+.vy-week-days .vy-is-today { color: var(--vy-ink); }
+.vy-week-days .vy-is-today span { box-shadow: 0 0 0 2px var(--vy-tone); }
+.vy-week-days .vy-trained span { background: var(--vy-tone); color: var(--vy-surface); }
+.vy-week-days .vy-trained.vy-is-today span { box-shadow: 0 0 0 2px var(--vy-surface), 0 0 0 4px var(--vy-tone); }
+a.vy-preset { display: inline-flex; align-items: center; gap: .25rem; text-decoration: none; }
+.vy-routine { display: flex; flex-direction: column; gap: .625rem; padding: .875rem; border-radius: var(--vy-radius-small); background: var(--vy-raised); }
+.vy-routine.vy-next { box-shadow: inset 0 0 0 2px var(--vy-tone); }
+.vy-routine .vy-row { flex-wrap: nowrap; }
+.vy-routine .vy-item-text { flex: 1; }
+.vy-routine .vy-tag { flex: none; }
+.vy-routine h3 { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.vy-routine-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.vy-routine-foot .rz-button { flex: 1 0 7rem; max-width: 100%; }
+.vy-routine-drawings { display: flex; gap: .25rem; }
+.vy-routine-drawings .vy-drawing { width: 2.75rem; height: 2.75rem; background: var(--vy-surface); }
+.vy-start-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.vy-start-actions > .rz-button { flex: 1 1 9rem; width: auto; }
+a.vy-icon-button { text-decoration: none; }
+.vy-result h3 { margin: 0; font-size: 1rem; }
+
+/* The running workout: how far it is stays in sight while the exercises scroll under it. */
+.vy-running { position: sticky; z-index: 3; top: env(safe-area-inset-top, 0px); --vy-tone: var(--vy-tone-activity); --vy-tone-soft: var(--vy-tone-activity-soft); display: flex; flex-direction: column; gap: .5rem; margin: 0 -1rem; padding: .625rem 1rem; background: var(--vy-page); }
+.vy-running p { display: flex; justify-content: space-between; gap: .75rem; margin: 0; font-variant-numeric: tabular-nums; }
+.vy-exercise > .vy-row > .vy-item-text { flex: 1; padding: 0 .75rem; }
+.vy-exercise .vy-field:has(.vy-rest) { flex-direction: row; align-items: center; justify-content: space-between; gap: .75rem; }
+.vy-exercise .vy-rest { width: auto; min-width: 7rem; }
+.vy-thumbnail-button { flex: none; padding: 0; border: 0; border-radius: var(--vy-radius-small); background: none; cursor: pointer; }
+
+/* A few bars to compare. The whole column is the target, and the chosen one is the strongest. */
+.vy-chart { display: flex; align-items: stretch; gap: 2px; height: 10rem; }
+.vy-chart-bar { flex: 1; display: flex; flex-direction: column; gap: .25rem; min-width: 0; padding: 0; border: 0; border-radius: .375rem; background: none; color: var(--vy-muted); font: inherit; cursor: pointer; }
+.vy-chart-bar > span { flex: 1; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--vy-line); }
+.vy-chart-bar i { width: min(1.5rem, 80%); border-radius: .25rem .25rem 0 0; background: color-mix(in srgb, var(--vy-tone) 45%, var(--vy-surface)); }
+.vy-chart-bar[aria-pressed="true"] i { background: var(--vy-tone); }
+.vy-chart-bar[aria-pressed="true"] { color: var(--vy-ink); }
+.vy-chart-bar[aria-pressed="true"] > span { background: var(--vy-tone-soft); border-radius: .375rem .375rem 0 0; }
+.vy-chart-bar:focus-visible, .vy-thumbnail-button:focus-visible { outline: 3px solid var(--vy-accent); outline-offset: 2px; }
+.vy-chart-bar small { height: 1rem; font-size: .75rem; line-height: 1rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vy-chart-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin: 0; }
+.vy-chart-value strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.vy-chart-value small { color: var(--vy-muted); font-size: .9375rem; }
+.vy-progress-figures li { display: flex; flex-direction: column; }
+.vy-progress-figures strong { font-size: 1.125rem; white-space: nowrap; }
+.vy-progress-figures small { color: var(--vy-muted); font-size: .8125rem; }
+.vy-progress-figures.vy-two { display: grid; grid-template-columns: 1fr 1fr; }
+.vy-areas .vy-bars > div { grid-template-columns: minmax(0, 8rem) 1fr 2rem; }
+.vy-areas .vy-bars > div > :last-child { text-align: right; }
+.vy-trend { display: flex; flex-direction: column; gap: .625rem; }
+
 /* Stays in reach of the thumb while the workout scrolls: the rest between sets, and a question about unsaved changes. */
 .vy-rest-bar, .vy-ask { position: sticky; z-index: 5; bottom: calc(5.5rem + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem 1rem; border-radius: var(--vy-radius); background: var(--vy-surface); box-shadow: 0 2px 16px rgba(29, 26, 51, .3); }
 /* The button that saves a routine is never further away than a thumb, however long the routine is. */

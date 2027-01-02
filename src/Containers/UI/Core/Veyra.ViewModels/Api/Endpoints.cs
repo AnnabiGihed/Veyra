@@ -598,6 +598,14 @@ public static class Endpoints
 	public static ApiRequest<SessionView> LogSession(LogSessionRequest body) => new(HttpMethod.Post, "activity/sessions", body);
 
 	/// <summary>
+	/// Lists the activities done in a period of at most 92 days.
+	/// </summary>
+	/// <param name="first">The first day.</param>
+	/// <param name="last">The last day.</param>
+	/// <returns>The request.</returns>
+	public static ApiRequest<IReadOnlyList<SessionView>> Sessions(DateOnly first, DateOnly last) => new(HttpMethod.Get, $"activity/sessions?from={Iso(first)}&to={Iso(last)}");
+
+	/// <summary>
 	/// Reads the gym exercises and ready workouts to choose from.
 	/// </summary>
 	/// <returns>The request.</returns>

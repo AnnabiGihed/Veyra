@@ -254,6 +254,37 @@ See [ADR-0025][exercise-guides].
   offline. An exercise that only a newer server knows has no guide.
 - The rest timer runs on the Gym screen. It does not vibrate while another
   screen is open or the app is in the background.
+- Today and Activity show a Gym card. It starts the routine whose turn it is,
+  continues a running workout, or leads to making a first routine.
+- The address `/activity/gym/start/{routine}` starts a routine. A workout that
+  is already running stays.
+- The server does not store which routine a workout came from. The app counts a
+  workout for the routine with the most exercises in common, when at least half
+  of all exercises of both are shared. The routine you did not do for the
+  longest time is up next.
+
+## Gym progress
+
+The Progress screen at `/activity/gym/progress` works out everything on the
+phone. It reads the stored sessions of five calendar quarters and adds the
+workouts that still wait to be sent.
+
+- It compares twelve weeks, from Monday to Sunday, or twelve calendar months:
+  workouts, time, sets and weight moved. The weight moved is the weight times
+  the repetitions.
+- Each visit lists its exercises and sets. A period also shows the sets for each
+  part of the body.
+- Each exercise shows its best set of the five quarters, and bars compare the
+  best sets of its last twelve visits. The heaviest, longest or furthest set is
+  the best, depending on the exercise. Over the same distance the shortest time
+  wins.
+- After a workout, the Gym screen shows the totals and the new bests. The first
+  time you do an exercise is not a new best. Records go back as far as the five
+  quarters.
+- The Gym card and the Gym screen read the same five quarters.
+- A quarter that was read once is there without a connection. When a quarter
+  cannot be read, the app says so. It then hides the week, the next routine,
+  the last dates, the new bests and the Progress screen.
 
 ## Open workouts and nights
 

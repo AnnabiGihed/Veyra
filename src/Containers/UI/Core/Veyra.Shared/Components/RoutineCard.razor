@@ -1,0 +1,36 @@
+@inherits WordedComponent
+
+<div class="vy-routine @(IsNext ? "vy-next" : null)">
+	<div class="vy-row">
+		<div class="vy-item-text">
+			<h3>@Routine.Name</h3>
+			@if (LastDone is { } date)
+			{
+				<small>@F("Routine.LastDone", Day(date))</small>
+			}
+		</div>
+		@if (IsNext)
+		{
+			<span class="vy-tag vy-tag-success">@T("Routine.NextUp")</span>
+		}
+		<a class="vy-icon-button vy-edit-routine" href="@GymRoutine.PathOf(Routine.Id)" aria-label="@F("Common.EditNamed", Routine.Name)"><RadzenIcon Icon="edit" aria-hidden="true" /></a>
+	</div>
+	@if (Routine.Note is { } note)
+	{
+		<p>@note</p>
+	}
+	<p class="vy-note">@string.Join(", ", Routine.Exercises.Select(exercise => Chooser.NameOf(exercise.Code, exercise.Name)))</p>
+	<div class="vy-routine-foot">
+		<div class="vy-routine-drawings" aria-hidden="true">
+			@foreach (var exercise in Routine.Exercises.Take(ShownDrawings))
+			{
+				<ExerciseThumbnail Code="@exercise.Code" />
+			}
+			@if (Routine.Exercises.Count > ShownDrawings)
+			{
+				<span class="vy-drawing vy-drawing-none">+@(Routine.Exercises.Count - ShownDrawings)</span>
+			}
+		</div>
+		<RadzenButton class="vy-start-routine" Text="@T("Gym.StartShort")" Icon="play_arrow" ButtonStyle="@(IsPrimary ? ButtonStyle.Primary : ButtonStyle.Light)" aria-label="@F("Gym.StartNamed", Routine.Name)" Click="Started" />
+	</div>
+</div>

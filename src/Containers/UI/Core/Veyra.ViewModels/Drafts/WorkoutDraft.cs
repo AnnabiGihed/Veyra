@@ -34,6 +34,13 @@ public sealed record WorkoutDraft(Guid OperationId, DateTimeOffset StartedAtUtc,
 
 	#region Public Methods
 	/// <summary>
+	/// Counts the whole minutes since the start.
+	/// </summary>
+	/// <param name="now">The current time.</param>
+	/// <returns>The minutes, also for a workout that was forgotten for years.</returns>
+	public int ElapsedMinutesAt(DateTimeOffset now) => (int)Math.Min((now - StartedAtUtc).TotalMinutes, int.MaxValue);
+
+	/// <summary>
 	/// Changes one exercise.
 	/// </summary>
 	/// <param name="index">The position of the exercise.</param>

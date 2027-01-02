@@ -4,6 +4,14 @@
 
 ### Added
 
+- Start a gym routine from Today or Activity with one tap. A new Gym card shows
+  the routine whose turn it is, your other routines, a running workout and the
+  days you trained this week.
+- Follow your gym progress on the new Progress screen: twelve weeks or months
+  compared by workouts, time, sets and weight moved, every visit with its sets,
+  the parts of the body you trained and the best set of each exercise over time.
+- After each gym workout you see its totals, your new bests and the number of
+  workouts this week.
 - Save your own gym routines and start one with a tap. A routine keeps your
   exercises, sets, rest times and a note, and takes over the weights of the
   last time. Save a ready or earlier workout as a routine, reorder its
@@ -52,6 +60,9 @@
 
 ### Changed
 
+- The Gym screen shows your routines first, each with its drawings, the day you
+  last did it and a start button. A running workout shows how many sets are done
+  and what you did the last time.
 - Create a gym routine faster. Choose all its exercises at once from a list with
   search and filters, or start from a ready workout. Each exercise takes one
   line, and its sets open as a table in which you type weights and repetitions.

@@ -1030,14 +1030,11 @@
   <data name="Presets.Supplements" xml:space="preserve"><value>Vitamine D|Vitamine C|Vitamine B12|Multivitamine|Magnésium|Fer|Oméga-3|Créatine</value></data>
   <data name="Presets.Doses" xml:space="preserve"><value>1 comprimé|2 comprimés|1 gélule|1 sachet|1 goutte|5 ml</value></data>
   <data name="Gym.Title" xml:space="preserve"><value>Salle de sport</value></data>
-  <data name="Gym.Open" xml:space="preserve"><value>Séances et programmes en salle</value></data>
   <data name="Gym.Summary" xml:space="preserve"><value>Exercices : {0}, séries : {1}</value></data>
   <data name="Gym.Start" xml:space="preserve"><value>Nouvelle séance</value></data>
-  <data name="Gym.StartNote" xml:space="preserve"><value>Choisissez une séance prête ci-dessous, répétez la dernière ou commencez sans exercice. Cela marche aussi sans connexion.</value></data>
-  <data name="Gym.StartEmpty" xml:space="preserve"><value>Commencer sans exercice</value></data>
+  <data name="Gym.StartEmpty" xml:space="preserve"><value>Séance libre</value></data>
   <data name="Gym.Repeat" xml:space="preserve"><value>Répéter une séance</value></data>
   <data name="Gym.Ready" xml:space="preserve"><value>Séances prêtes</value></data>
-  <data name="Gym.Running" xml:space="preserve"><value>En cours depuis {0} min. Séries faites : {1}</value></data>
   <data name="Gym.SetNumber" xml:space="preserve"><value>Série {0}</value></data>
   <data name="Gym.SetDone" xml:space="preserve"><value>Série faite</value></data>
   <data name="Gym.AddSet" xml:space="preserve"><value>Ajouter une série</value></data>
@@ -1181,4 +1178,46 @@
   <data name="Enum.ExerciseEquipment.Kettlebell" xml:space="preserve"><value>Kettlebell</value></data>
   <data name="Enum.ExerciseEquipment.CardioMachine" xml:space="preserve"><value>Machine de cardio</value></data>
   <data name="Enum.ExerciseEquipment.Other" xml:space="preserve"><value>Autre</value></data>
+  <data name="Gym.ThisWeek" xml:space="preserve"><value>Cette semaine</value></data>
+  <data name="Gym.WeekCount" xml:space="preserve"><value>Séances : {0}, {1} min</value></data>
+  <data name="Gym.NoWorkoutYet" xml:space="preserve"><value>Pas encore de séance cette semaine.</value></data>
+  <data name="Gym.TrainedOn" xml:space="preserve"><value>Jours d’entraînement : {0}</value></data>
+  <data name="Gym.WeeksInRow" xml:space="preserve"><value>Semaines d’affilée : {0}</value></data>
+  <data name="Gym.CardRunning" xml:space="preserve"><value>Votre séance est en cours : {0} min.</value></data>
+  <data name="Gym.Continue" xml:space="preserve"><value>Continuer la séance</value></data>
+  <data name="Gym.StartNamed" xml:space="preserve"><value>Démarrer : {0}</value></data>
+  <data name="Gym.StartShort" xml:space="preserve"><value>Démarrer</value></data>
+  <data name="Gym.SetsDone" xml:space="preserve"><value>Séries faites : {0} sur {1}</value></data>
+  <data name="Gym.LastTime" xml:space="preserve"><value>Dernière fois, {0} : {1}</value></data>
+  <data name="Gym.SummaryWeek" xml:space="preserve"><value>Séance numéro {0} de cette semaine.</value></data>
+  <data name="Routine.Make" xml:space="preserve"><value>Créer un programme</value></data>
+  <data name="Routine.LastDone" xml:space="preserve"><value>Dernière fois : {0}</value></data>
+  <data name="Routine.NextUp" xml:space="preserve"><value>À suivre</value></data>
+  <data name="Progress.Title" xml:space="preserve"><value>Progrès</value></data>
+  <data name="Progress.See" xml:space="preserve"><value>Voir vos progrès</value></data>
+  <data name="Progress.Empty" xml:space="preserve"><value>Enregistrez votre première séance et vos progrès apparaîtront ici.</value></data>
+  <data name="Progress.Overview" xml:space="preserve"><value>Semaine après semaine, mois après mois</value></data>
+  <data name="Progress.Span" xml:space="preserve"><value>Comparer</value></data>
+  <data name="Progress.Figure" xml:space="preserve"><value>Ce que montrent les barres</value></data>
+  <data name="Progress.Before" xml:space="preserve"><value>Avant : {0}</value></data>
+  <data name="Progress.StillGoing" xml:space="preserve"><value>Cette période n’est pas encore terminée.</value></data>
+  <data name="Progress.Visits" xml:space="preserve"><value>Séances</value></data>
+  <data name="Progress.NoVisits" xml:space="preserve"><value>Aucune séance dans cette période.</value></data>
+  <data name="Progress.OnlyDuration" xml:space="preserve"><value>Seule la durée a été enregistrée.</value></data>
+  <data name="Progress.Areas" xml:space="preserve"><value>Ce que vous avez travaillé</value></data>
+  <data name="Progress.AreasNote" xml:space="preserve"><value>Séries par partie du corps dans cette période.</value></data>
+  <data name="Progress.OwnExercises" xml:space="preserve"><value>Vos exercices</value></data>
+  <data name="Progress.Exercises" xml:space="preserve"><value>Chaque exercice</value></data>
+  <data name="Progress.Best" xml:space="preserve"><value>Record : {0}</value></data>
+  <data name="Progress.BestSets" xml:space="preserve"><value>Meilleure série de chaque séance</value></data>
+  <data name="Progress.Record" xml:space="preserve"><value>Votre meilleure série</value></data>
+  <data name="Progress.NewBests" xml:space="preserve"><value>Nouveaux records</value></data>
+  <data name="Progress.ShowAll" xml:space="preserve"><value>Tout afficher ({0})</value></data>
+  <data name="Enum.ProgressSpan.Week" xml:space="preserve"><value>Semaines</value></data>
+  <data name="Enum.ProgressSpan.Month" xml:space="preserve"><value>Mois</value></data>
+  <data name="Enum.ProgressFigure.Workouts" xml:space="preserve"><value>Séances</value></data>
+  <data name="Enum.ProgressFigure.Minutes" xml:space="preserve"><value>Durée</value></data>
+  <data name="Enum.ProgressFigure.Sets" xml:space="preserve"><value>Séries</value></data>
+  <data name="Enum.ProgressFigure.Weight" xml:space="preserve"><value>Poids soulevé</value></data>
+  <data name="Gym.LogIncomplete" xml:space="preserve"><value>Certaines de vos séances n’ont pas pu être lues. Rouvrez cet écran lorsque vous êtes en ligne.</value></data>
 </root>

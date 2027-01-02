@@ -1,10 +1,14 @@
 @page "/activity/gym"
+@page "/activity/gym/start/{Routine:guid}"
 @inherits ScreenBase<GymViewModel>
 
 <ScreenFrame Model="Model" Title="@T("Gym.Title")" Parent="activity" ShowsContentOnFailure="true" AlwaysShowContent="true">
 	@if (Model.Draft is { } draft)
 	{
-		<p class="vy-note">@F("Gym.Running", Model.ElapsedMinutes, Model.DoneSets)</p>
+		<div class="vy-running">
+			<p><strong>@F("Gym.SetsDone", Model.DoneSets, Model.PlannedSets)</strong><span>@F("Common.Minutes", Model.ElapsedMinutes)</span></p>
+			<progress class="vy-progress-line" value="@Model.DoneSets" max="@Math.Max(Model.PlannedSets, 1)" aria-hidden="true"></progress>
+		</div>
 		@for (var position = 0; position < draft.Exercises.Count; position++)
 		{
 			var index = position;
@@ -12,11 +16,17 @@
 			var name = Model.Chooser.NameOf(exercise.Code, exercise.Name);
 			<section class="vy-panel vy-tone-activity vy-exercise" @key="index">
 				<div class="vy-row">
-					<h2>@name</h2>
-					@if (exercise.Code is { } code)
+					@if (exercise.Code is { } listed)
 					{
-						<button type="button" class="vy-icon-button vy-explain" aria-label="@F("Guide.Open", name)" @onclick="() => Explain(code)"><RadzenIcon Icon="info" aria-hidden="true" /></button>
+						<button type="button" class="vy-thumbnail-button vy-explain" aria-label="@F("Guide.Open", name)" @onclick="() => Explain(listed)"><ExerciseThumbnail Code="@listed" /></button>
 					}
+					<div class="vy-item-text">
+						<h2>@name</h2>
+						@if (Model.Chooser.FindLast(exercise.Code, exercise.Name, exercise.Measure) is { } last)
+						{
+							<small class="vy-last-time">@F("Gym.LastTime", Day(last.Date), ProgressText.SetsOf(Words, last.Exercise.Sets))</small>
+						}
+					</div>
 					<RadzenButton class="vy-quiet vy-remove-exercise" Icon="delete" ButtonStyle="ButtonStyle.Light" aria-label="@F("Common.RemoveNamed", name)" Click="() => Model.RemoveAsync(index, Cancel)" />
 				</div>
 				@for (var place = 0; place < exercise.Sets.Count; place++)
@@ -58,35 +68,29 @@
 	}
 	else if (!Model.IsDemo)
 	{
+		@if (Model.Summary is { } summary)
+		{
+			<WorkoutResult Summary="summary" Chooser="Model.Chooser" Closed="Model.CloseSummary" />
+		}
 		<Panel Title="@T("Routine.Mine")" Icon="event_repeat" Tone="Tone.Activity" Class="vy-routines">
 			@if (Model.Routines.Count == 0)
 			{
 				<p class="vy-note">@T("Routine.NoneYet")</p>
 			}
-			<div class="vy-list vy-exercises">
-				@foreach (var routine in Model.Routines)
-				{
-					<div class="vy-exercise-row" @key="routine.Id">
-						<button type="button" class="vy-exercise-choice" @onclick="() => Model.StartRoutineAsync(routine, Cancel)">
-							<RadzenIcon Icon="play_arrow" aria-hidden="true" />
-							<span class="vy-item-text">
-								<strong>@routine.Name</strong>
-								<small>@string.Join(", ", routine.Exercises.Select(exercise => Model.Chooser.NameOf(exercise.Code, exercise.Name)))</small>
-								@if (routine.Note is { } note)
-								{
-									<small>@note</small>
-								}
-							</span>
-						</button>
-						<a class="vy-icon-button vy-edit-routine" href="@GymRoutine.PathOf(routine.Id)" aria-label="@F("Common.EditNamed", routine.Name)"><RadzenIcon Icon="edit" aria-hidden="true" /></a>
-					</div>
-				}
+			@foreach (var routine in Model.Routines)
+			{
+				<RoutineCard @key="routine.Id" Routine="routine" Chooser="Model.Chooser" IsNext="routine == Model.Next" IsPrimary="Model.Next is null || routine == Model.Next" LastDone="Model.FindLastDate(routine)" Started="() => Model.StartRoutineAsync(routine, Cancel)" />
+			}
+			<div class="vy-start-actions">
+				<a class="rz-button @(Model.Routines.Count == 0 ? "rz-primary" : "rz-light") rz-shade-default vy-wide vy-button-link vy-new-routine" href="activity/gym/routines/new"><RadzenIcon Icon="add" aria-hidden="true" />@T(Model.Routines.Count == 0 ? "Routine.Make" : "Routine.New")</a>
+				<RadzenButton class="vy-start-empty vy-wide" Text="@T("Gym.StartEmpty")" Icon="play_arrow" ButtonStyle="ButtonStyle.Light" Click="() => Model.StartEmptyAsync(Cancel)" />
 			</div>
-			<a class="rz-button rz-light rz-shade-default vy-wide vy-button-link vy-new-routine" href="activity/gym/routines/new"><RadzenIcon Icon="add" aria-hidden="true" />@T("Routine.New")</a>
 		</Panel>
-		<Panel Title="@T("Gym.Start")" Icon="fitness_center" Tone="Tone.Activity">
-			<p class="vy-note">@T("Gym.StartNote")</p>
-			<RadzenButton class="vy-start-empty vy-wide" Text="@T("Gym.StartEmpty")" Icon="add" Click="() => Model.StartEmptyAsync(Cancel)" />
+		<Panel Title="@T("Gym.ThisWeek")" Icon="local_fire_department" Tone="Tone.Activity" Class="vy-this-week" Path="activity/gym/progress" LinkText="@T("Progress.Title")">
+			@if (Model.IsLogRead)
+			{
+				<GymWeek Log="Model.Log" Today="Model.Today" IsComplete="Model.IsLogComplete" />
+			}
 		</Panel>
 		@if (Model.Recent.Count > 0)
 		{
@@ -107,7 +111,7 @@
 		}
 		@if (Model.Workouts.Count > 0)
 		{
-			<Panel Title="@T("Gym.Ready")" Icon="format_list_bulleted" Tone="Tone.Activity" Class="vy-ready">
+			<Fold Title="@T("Gym.Ready")" Icon="format_list_bulleted" Class="vy-ready" IsOpen="Model.Routines.Count == 0">
 				<div class="vy-list vy-exercises">
 					@foreach (var workout in Model.Workouts)
 					{
@@ -120,7 +124,7 @@
 						</div>
 					}
 				</div>
-			</Panel>
+			</Fold>
 		}
 		<a class="vy-link vy-browse" href="activity/gym/exercises"><span>@T("Guide.Browse")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
 	}

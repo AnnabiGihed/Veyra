@@ -1,0 +1,32 @@
+@inherits ScreenBase<GymCardViewModel>
+
+@if (!Model.IsDemo && Model.State == ScreenState.Ready)
+{
+	<Panel Title="@T("Gym.Title")" Icon="fitness_center" Tone="Tone.Activity" Class="vy-gym-card" Path="activity/gym" LinkText="@T("Common.Open")">
+		@if (Model.Running is not null)
+		{
+			<p>@F("Gym.CardRunning", Model.ElapsedMinutes)</p>
+			<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link vy-continue" href="activity/gym"><RadzenIcon Icon="play_arrow" aria-hidden="true" />@T("Gym.Continue")</a>
+		}
+		else
+		{
+			<GymWeek Log="Model.Log" Today="Model.Today" IsComplete="Model.IsLogComplete" />
+			@if (Model.Next is { } next)
+			{
+				<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link vy-start-next" href="@Gym.StartPathOf(next.Id)"><RadzenIcon Icon="play_arrow" aria-hidden="true" />@F("Gym.StartNamed", next.Name)</a>
+				<div class="vy-chips">
+					@foreach (var routine in Model.Others.Take(ShownOthers))
+					{
+						<a class="vy-preset vy-start-other" @key="routine.Id" href="@Gym.StartPathOf(routine.Id)" aria-label="@F("Gym.StartNamed", routine.Name)"><RadzenIcon Icon="play_arrow" aria-hidden="true" />@routine.Name</a>
+					}
+					<a class="vy-preset vy-another-routine" href="activity/gym/routines/new"><RadzenIcon Icon="add" aria-hidden="true" />@T("Routine.New")</a>
+				</div>
+			}
+			else
+			{
+				<p class="vy-note">@T("Routine.NoneYet")</p>
+				<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link vy-first-routine" href="activity/gym/routines/new"><RadzenIcon Icon="add" aria-hidden="true" />@T("Routine.Make")</a>
+			}
+		}
+	</Panel>
+}

@@ -1,0 +1,79 @@
+@page "/activity/gym/progress"
+@inherits ScreenBase<GymProgressViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Progress.Title")" Parent="activity/gym" EmptyText="@T("Progress.Empty")">
+	<Empty>
+		<a class="rz-button rz-primary rz-shade-default vy-wide vy-button-link" href="activity/gym">@T("Gym.Start")</a>
+	</Empty>
+	<ChildContent>
+		@if (!Model.IsLogComplete)
+		{
+			<p class="vy-note vy-log-incomplete">@T("Gym.LogIncomplete")</p>
+			return;
+		}
+		<Panel Title="@T("Progress.Overview")" Icon="bar_chart" Tone="Tone.Activity" Class="vy-periods">
+			<PresetChips Label="@T("Progress.Span")" Class="vy-spans" Choices="Choices<ProgressSpan>()" Value="Model.Span" ValueChanged="@((ProgressSpan span) => Model.Show(span))" />
+			<PresetChips Label="@T("Progress.Figure")" Class="vy-shown-figure" Choices="Choices<ProgressFigure>()" @bind-Value="Model.Figure" />
+			<p class="vy-chart-value"><strong>@Value(Model.Chosen)</strong><small>@ProgressText.NameOf(Words, Model.Span, Model.Chosen)</small></p>
+			<BarChart Label="@N(Model.Figure)" Bars="PeriodBars" Chosen="Model.ChosenIndex" ChosenChanged="Model.Choose" />
+			<FigureTiles IsPeriod="true" Visits="Model.Chosen.Visits" Before="Model.Before" />
+			@if (Model.Chosen.Last > Model.Today)
+			{
+				<p class="vy-note">@T("Progress.StillGoing")</p>
+			}
+		</Panel>
+		<Panel Title="@T("Progress.Visits")" Icon="event_available" Tone="Tone.Activity" Class="vy-visits">
+			<p class="vy-note">@ProgressText.NameOf(Words, Model.Span, Model.Chosen)</p>
+			@if (Model.Chosen.Visits.Count == 0)
+			{
+				<p class="vy-empty">@T("Progress.NoVisits")</p>
+			}
+			@foreach (var visit in Model.Chosen.Visits)
+			{
+				<Fold @key="visit.StartedAtUtc" Title="@Describe(visit)">
+					@if (visit.Exercises.Count == 0)
+					{
+						<p class="vy-note">@T("Progress.OnlyDuration")</p>
+					}
+					else
+					{
+						<FigureTiles Visits="[visit]" />
+						<div class="vy-list">
+							@foreach (var exercise in visit.Exercises)
+							{
+								<p class="vy-item-text"><strong>@Model.Chooser.NameOf(exercise.Code, exercise.Name)</strong><small>@ProgressText.SetsOf(Words, exercise.Sets)</small></p>
+							}
+						</div>
+					}
+				</Fold>
+			}
+		</Panel>
+		@if (Model.Areas.Count > 0)
+		{
+			<Panel Title="@T("Progress.Areas")" Icon="accessibility_new" Tone="Tone.Activity" Class="vy-areas">
+				<p class="vy-note">@T("Progress.AreasNote")</p>
+				<div class="vy-bars">
+					@foreach (var (area, sets) in Model.Areas)
+					{
+						<div @key="area"><span>@(area is { } part ? N(part) : T("Progress.OwnExercises"))</span><progress value="@sets" max="@Model.Areas[0].Sets" aria-hidden="true"></progress><span>@sets</span></div>
+					}
+				</div>
+			</Panel>
+		}
+		@if (Model.Exercises.Count > 0)
+		{
+			<Panel Title="@T("Progress.Exercises")" Icon="trending_up" Tone="Tone.Activity" Class="vy-each-exercise">
+				<div class="vy-list">
+					@foreach (var exercise in Model.Exercises.Take(showsAll ? int.MaxValue : FirstExercises))
+					{
+						<ExerciseTrend @key="exercise.Key" Exercise="exercise" Name="@Model.Chooser.NameOf(exercise.Key.Code, exercise.Name)" />
+					}
+				</div>
+				@if (!showsAll && Model.Exercises.Count > FirstExercises)
+				{
+					<RadzenButton class="vy-show-all vy-wide" Text="@F("Progress.ShowAll", Model.Exercises.Count)" ButtonStyle="ButtonStyle.Light" Click="() => showsAll = true" />
+				}
+			</Panel>
+		}
+	</ChildContent>
+</ScreenFrame>
