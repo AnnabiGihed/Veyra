@@ -4,7 +4,10 @@ using System.Net;
 using System.Text.Json;
 using Veyra.ApiService.Tests.Features.Health;
 using Veyra.ApiService.Tests.Infrastructure;
+using Veyra.Application.Features.Activity;
+using Veyra.Application.Features.Health;
 using Veyra.Application.Features.HealthConnect;
+using Veyra.Application.Features.Hydration;
 using Veyra.Domain.Features.Privacy;
 
 /// <summary>
@@ -42,6 +45,56 @@ public sealed class HealthConnectTests(PostgresServer server)
 
 		Assert.Equal(new ImportTally(3, 0, 1), first);
 		Assert.Equal(new ImportTally(0, 3, 1), again);
+	}
+
+	/// <summary>
+	/// Verifies that a workout the person logged and a watch recorded counts once for the day and the water target, while both
+	/// records stay stored. The second case starts on the watch before midnight and in the app after it.
+	/// </summary>
+	/// <param name="loggedTime">The time the logged workout starts.</param>
+	/// <param name="watchDay">The day the watch starts, relative to today.</param>
+	/// <param name="watchTime">The time the watch starts.</param>
+	/// <returns>A task that completes when the test finished.</returns>
+	[Theory]
+	[InlineData("12:00", -1, "11:58")]
+	[InlineData("00:02", -2, "23:59")]
+	public async Task Import_WorkoutAlreadyLogged_CountsOnce(string loggedTime, int watchDay, string watchTime)
+	{
+		using var client = await HealthApi.CreateProfiledAsync(server.Api);
+		using var changed = await client.SendAsync(HttpMethod.Put, "account/preferences", new { language = "English", timeZoneId = "Etc/UTC" });
+		Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+		await client.SendAsync<JsonElement>(HttpMethod.Put, "privacy/consents/HealthConnectImport", new { textVersion = PrivacySettings.CurrentTextVersion });
+		await client.EnableAsync("HealthConnect", "Activity", "Hydration");
+		var proposal = await client.PostAsync<TargetProposalView>("health/targets/proposals", body: null);
+		await client.PostAsync<TargetView>($"health/targets/proposals/{proposal.Target?.Id}/confirm", body: null);
+		var day = HealthApi.Date(-1);
+		var resting = await client.GetAsync<HydrationDayView>($"hydration/days/{day}");
+		var logged = await client.PostAsync<SessionView>("activity/sessions", new
+		{
+			kind = "Strength",
+			minutes = 30,
+			startedAtUtc = $"{day}T{loggedTime}:00Z",
+			source = "Manual",
+			operationId = Guid.CreateVersion7(),
+			recordedAtUtc = DateTimeOffset.UtcNow,
+		});
+		var before = await client.GetAsync<HydrationDayView>($"hydration/days/{day}");
+
+		var tally = await client.PostAsync<ImportTally>("health-connect/imports", new
+		{
+			weights = Array.Empty<object>(),
+			sleep = Array.Empty<object>(),
+			activities = new[] { new { kind = "Other", minutes = 35, startedAtUtc = $"{HealthApi.Date(watchDay)}T{watchTime}:00Z", sourceId = "watch-1" } },
+			steps = Array.Empty<object>(),
+		});
+
+		Assert.Equal(1, tally.Imported);
+		var view = await client.GetAsync<ActivityDayView>($"activity/days/{day}");
+		Assert.Equal(logged.Id, Assert.Single(view.Done).Id);
+		var after = await client.GetAsync<HydrationDayView>($"hydration/days/{day}");
+		Assert.True(before.Target.TargetMl > resting.Target.TargetMl);
+		Assert.Equal(before.Target.TargetMl, after.Target.TargetMl);
+		Assert.Equal(2, (await client.GetAsync<IReadOnlyList<SessionView>>($"activity/sessions?from={HealthApi.Date(-2)}&to={day}")).Count);
 	}
 
 	/// <summary>

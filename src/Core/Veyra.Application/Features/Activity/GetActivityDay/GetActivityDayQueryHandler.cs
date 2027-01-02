@@ -62,7 +62,7 @@ public sealed class GetActivityDayQueryHandler(
 		return new ActivityDayView(
 			request.Date,
 			planned.Select(ActivityPlanView.From).ToList(),
-			sessions.Where(session => session.Date == request.Date).Select(session => SessionView.From(session, policy)).ToList(),
+			CountedSessions.From(sessions).Where(session => session.Date == request.Date).Select(session => SessionView.From(session, policy)).ToList(),
 			pause is null ? null : PauseView.From(pause),
 			count is null ? null : new StepsView(count.Date, count.Steps, count.Source),
 			await AdviseAsync(request.Date, planned, cancellationToken).ConfigureAwait(false),

@@ -6,6 +6,7 @@ using Veyra.Application.Features.Health;
 using Veyra.Application.Features.Privacy;
 using Veyra.Application.Features.Shared;
 using Veyra.Domain.Features.Accounts;
+using Veyra.Domain.Features.Activity;
 using Veyra.Domain.Features.Health;
 using Veyra.Domain.Features.Hydration;
 using Veyra.Domain.Features.Privacy;
@@ -94,7 +95,7 @@ public sealed class HydrationTargetReader(
 	}
 
 	/// <summary>
-	/// Adds up the exercise of a day, only while activity tracking is on.
+	/// Adds up the exercise of a day, only while activity tracking is on. A workout that a watch recorded too counts once.
 	/// </summary>
 	/// <param name="accountId">The account.</param>
 	/// <param name="date">The day.</param>
@@ -108,8 +109,8 @@ public sealed class HydrationTargetReader(
 			return 0;
 		}
 
-		var sessions = await activity.ListSessionsAsync(accountId, date, date, cancellationToken).ConfigureAwait(false);
-		return sessions.Sum(session => session.Minutes);
+		var sessions = await activity.ListSessionsAsync(accountId, date.AddDays(-1), date.AddDays(1), cancellationToken).ConfigureAwait(false);
+		return CountedSessions.From(sessions).Where(session => session.Date == date).Sum(session => session.Minutes);
 	}
 	#endregion
 }

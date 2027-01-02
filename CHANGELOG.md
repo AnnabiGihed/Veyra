@@ -71,6 +71,9 @@
 
 ### Fixed
 
+- A workout that you log and that your watch records too counts once in the day
+  and in the water target. Your own entry is the one that counts. Both records
+  stay in `GET /api/v1/activity/sessions` and in the export.
 - "Find shops near me" finds your position. The app asks every location source
   of the phone at once. Before, it waited for one source that may never answer.
 - "Find shops near me" uses a recent position when the phone has one. When it
