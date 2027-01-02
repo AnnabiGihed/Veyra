@@ -1,2 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- The language in "exercise-texts.fr.json" would otherwise move the file to a satellite assembly. -->
+    <EmbeddedResource Include="Guides/*.json" WithCulture="false" />
+  </ItemGroup>
 </Project>

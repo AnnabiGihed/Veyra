@@ -74,6 +74,23 @@ public interface IActivityRepository
 	Task<IReadOnlyList<DailySteps>> ListStepsAsync(AccountId accountId, DateOnly day, CancellationToken cancellationToken);
 
 	/// <summary>
+	/// Lists the gym routines.
+	/// </summary>
+	/// <param name="accountId">The account.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>The routines, the oldest first.</returns>
+	Task<IReadOnlyList<GymRoutine>> ListRoutinesAsync(AccountId accountId, CancellationToken cancellationToken);
+
+	/// <summary>
+	/// Finds one gym routine.
+	/// </summary>
+	/// <param name="accountId">The account.</param>
+	/// <param name="id">The routine.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>The tracked routine, or null when it is not one of this account.</returns>
+	Task<GymRoutine?> FindRoutineAsync(AccountId accountId, GymRoutineId id, CancellationToken cancellationToken);
+
+	/// <summary>
 	/// Stages a slot.
 	/// </summary>
 	/// <param name="plan">The slot.</param>
@@ -98,6 +115,12 @@ public interface IActivityRepository
 	void Add(DailySteps steps);
 
 	/// <summary>
+	/// Stages a gym routine.
+	/// </summary>
+	/// <param name="routine">The routine.</param>
+	void Add(GymRoutine routine);
+
+	/// <summary>
 	/// Stages the removal of a slot.
 	/// </summary>
 	/// <param name="plan">The slot.</param>
@@ -108,5 +131,11 @@ public interface IActivityRepository
 	/// </summary>
 	/// <param name="session">The session.</param>
 	void Remove(ActivitySession session);
+
+	/// <summary>
+	/// Stages the removal of a gym routine.
+	/// </summary>
+	/// <param name="routine">The routine.</param>
+	void Remove(GymRoutine routine);
 	#endregion
 }

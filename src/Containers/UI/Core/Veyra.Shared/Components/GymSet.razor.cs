@@ -105,7 +105,7 @@ public sealed partial class GymSet
 	public EventCallback<ExerciseSet> Changed { get; set; }
 
 	/// <summary>
-	/// Gets or sets the callback for a tick.
+	/// Gets or sets the callback for a tick. Without it, the set is only planned and cannot be ticked.
 	/// </summary>
 	[Parameter]
 	public EventCallback<bool> Marked { get; set; }

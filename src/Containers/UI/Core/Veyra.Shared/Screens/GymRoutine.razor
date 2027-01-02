@@ -1,0 +1,75 @@
+@page "/activity/gym/routines/new"
+@page "/activity/gym/routines/{Id:guid}"
+@inherits ScreenBase<GymRoutineViewModel>
+
+<NavigationLock OnBeforeInternalNavigation="GuardChanges" />
+<ScreenFrame Model="Model" Title="@T(Id is null ? "Routine.New" : "Routine.Title")" Parent="activity/gym" EmptyText="@T("Routine.Gone")">
+	@if (Model.Form is { } form)
+	{
+		<Panel Title="@T("Routine.About")" Icon="event_repeat" Tone="Tone.Activity">
+			<label class="vy-field">@T("Common.Name")<input type="text" maxlength="@GymRoutineRequest.MaximumNameLength" class="vy-routine-name" value="@form.Name" @onchange="@(change => Model.Rename(change.Value?.ToString()))" /></label>
+			<PresetChips Label="@T("Common.Name")" Choices="@Names("Routine.Names")" Value="form.Name" ValueChanged="@((string name) => Model.Rename(name))" />
+			<label class="vy-field">@T("Routine.Note")<textarea rows="2" maxlength="@GymRoutineRequest.MaximumNoteLength" class="vy-routine-note" value="@form.Note" @onchange="@(change => Model.Annotate(change.Value?.ToString()))"></textarea></label>
+		</Panel>
+		@for (var position = 0; position < form.Exercises.Count; position++)
+		{
+			var index = position;
+			var exercise = form.Exercises[index];
+			var name = Model.Chooser.NameOf(exercise.Code, exercise.Name);
+			<section class="vy-panel vy-tone-activity vy-exercise" @key="index">
+				<div class="vy-row">
+					<h2>@name</h2>
+					@if (exercise.Code is { } code)
+					{
+						<button type="button" class="vy-icon-button vy-explain" aria-label="@F("Guide.Open", name)" @onclick="() => Explain(code)"><RadzenIcon Icon="info" aria-hidden="true" /></button>
+					}
+					@if (index > 0)
+					{
+						<button type="button" class="vy-icon-button vy-move-up" aria-label="@F("Routine.MoveUp", name)" @onclick="() => Model.MoveUp(index)"><RadzenIcon Icon="arrow_upward" aria-hidden="true" /></button>
+					}
+					<RadzenButton class="vy-quiet vy-remove-exercise" Icon="delete" ButtonStyle="ButtonStyle.Light" aria-label="@F("Common.RemoveNamed", name)" Click="() => Model.Remove(index)" />
+				</div>
+				@for (var place = 0; place < exercise.Sets.Count; place++)
+				{
+					var set = place;
+					<GymSet @key="set" Set="exercise.Sets[set]" Measure="exercise.Measure" Number="set + 1" IsOpen="Model.IsOpen(index, set)"
+							Changed="@(values => Model.Change(index, current => current.ChangeSet(set, values)))"
+							Opened="() => Model.Toggle(index, set)"
+							Removed="() => Model.RemoveSet(index, set)" />
+				}
+				<RadzenButton class="vy-add-set" Text="@T("Gym.AddSet")" Icon="add" ButtonStyle="ButtonStyle.Light" Disabled="exercise.Sets.Count is 0 or >= PlannedExercise.MaximumSets" Click="() => Model.Change(index, current => current.AddSet())" />
+				<RestField Value="exercise.RestSeconds" ValueChanged="@(rest => Model.Change(index, current => current with { RestSeconds = rest }))" />
+			</section>
+		}
+		<Fold Title="@T("Gym.AddExercise")" Icon="add_circle" Class="vy-add-exercise" IsOpen="form.Exercises.Count == 0">
+			<ExercisePicker Chooser="Model.Chooser" Picked="Model.Add" OwnPicked="Model.AddOwn" Explained="Explain" />
+		</Fold>
+		<RadzenButton class="vy-save vy-wide" Text="@T("Routine.Save")" Icon="check" Disabled="Model.IsBusy" Click="SaveAsync" />
+		@if (form.Id is not null)
+		{
+			<RadzenButton class="vy-duplicate vy-wide" Text="@T("Routine.Duplicate")" Icon="content_copy" ButtonStyle="ButtonStyle.Light" Disabled="Model.IsBusy" Click="() => Model.DuplicateAsync(Cancel)" />
+			@if (Model.IsDeleting)
+			{
+				<p role="alert"><strong>@T("Routine.DeleteQuestion")</strong></p>
+				<RadzenButton class="vy-yes vy-wide" Text="@T("Routine.Delete")" ButtonStyle="ButtonStyle.Danger" Disabled="Model.IsBusy" Click="DeleteAsync" />
+				<RadzenButton class="vy-no vy-wide" Text="@T("Routine.Keep")" ButtonStyle="ButtonStyle.Light" Click="Model.KeepRoutine" />
+			}
+			else
+			{
+				<RadzenButton class="vy-delete vy-wide vy-quiet" Text="@T("Routine.Delete")" ButtonStyle="ButtonStyle.Light" Click="Model.AskDelete" />
+			}
+		}
+	}
+</ScreenFrame>
+@if (leavingTo is not null)
+{
+	<BackAction Do="Stay" />
+	<div class="vy-ask" role="alertdialog" aria-label="@T("Routine.LeaveQuestion")">
+		<p><strong>@T("Routine.LeaveQuestion")</strong></p>
+		<div class="vy-actions">
+			<RadzenButton class="vy-stay" Text="@T("Routine.Stay")" Click="Stay" />
+			<RadzenButton class="vy-leave" Text="@T("Routine.Leave")" ButtonStyle="ButtonStyle.Danger" Click="Leave" />
+		</div>
+	</div>
+}
+<ExerciseGuide Chooser="Model.Chooser" Closed="() => Explain(null)" />

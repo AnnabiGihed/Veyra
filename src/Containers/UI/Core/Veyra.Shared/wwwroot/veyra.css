@@ -376,3 +376,47 @@ html:root .rzi { width: auto; height: auto; line-height: 1; }
 .vy-exercise-choice { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 3rem; padding-left: 0; padding-right: 0; border: 0; background: none; color: var(--vy-ink); font: inherit; text-align: left; cursor: pointer; }
 .vy-list > .vy-exercise-choice { border-top: 1px solid var(--vy-line); }
 .vy-list > .vy-exercise-choice:first-child { border-top: 0; }
+.vy-exercise-row { display: flex; align-items: center; gap: .5rem; border-top: 1px solid var(--vy-line); }
+.vy-exercise-row:first-child { border-top: 0; }
+.vy-exercise-row .vy-exercise-choice { flex: 1; justify-content: flex-start; min-width: 0; padding-top: .5rem; padding-bottom: .5rem; }
+.vy-exercise-row a.vy-icon-button { text-decoration: none; }
+.vy-exercise > .vy-row { flex-wrap: nowrap; gap: 0; }
+.vy-exercise > .vy-row > h2 { flex: 1; min-width: 0; }
+.vy-exercise > .vy-row > .rz-button { flex: none; }
+
+/* Drawings of exercises. Each file is a mask, so that the lines take the colour of the text in light and dark. */
+.vy-drawing { position: relative; display: block; flex: none; width: 3.5rem; height: 3.5rem; border-radius: var(--vy-radius-small); background: var(--vy-raised); }
+.vy-drawing > i { position: absolute; inset: 6%; background: var(--vy-ink); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.vy-drawing-none { display: grid; place-items: center; color: var(--vy-muted); }
+.vy-drawing-moving { width: 100%; height: auto; max-width: 22rem; margin: 0 auto 1rem; aspect-ratio: 1; }
+.vy-drawing-moving > i { animation: vy-pose 2.4s steps(1, end) infinite; }
+.vy-drawing-moving > i:last-child { animation-delay: -1.2s; }
+@keyframes vy-pose { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+	.vy-drawing-moving { display: flex; aspect-ratio: 2; }
+	.vy-drawing-moving > i { position: static; flex: 1; margin: 3%; animation: none; }
+}
+
+/* The guide covers the screen it was opened from. */
+.vy-guide { position: fixed; z-index: 30; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--vy-page); color: var(--vy-ink); }
+.vy-guide-page { max-width: 40rem; margin: 0 auto; padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+.vy-guide h3 { margin: 1.25rem 0 .5rem; font-size: 1.0625rem; }
+.vy-guide-steps { margin: 0; padding-left: 1.5rem; }
+.vy-guide-steps li { padding: .25rem 0; }
+.vy-guide-tip { display: flex; gap: .75rem; padding: .875rem 1rem; border-radius: var(--vy-radius-small); background: var(--vy-tone-activity-soft); }
+.vy-guide-muscles { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.vy-guide-muscles dl { flex: 1; min-width: 9rem; margin: 0; }
+.vy-guide-muscles dt { display: flex; align-items: center; gap: .5rem; color: var(--vy-muted); font-size: .9375rem; }
+.vy-guide-muscles dt i { width: .875rem; height: .875rem; border-radius: 50%; }
+.vy-guide-muscles dd { margin: 0 0 .75rem; font-weight: 600; }
+.vy-body-map { width: 13rem; height: auto; }
+.vy-body { fill: var(--vy-line); }
+.vy-muscle { fill: var(--vy-field-line); fill-opacity: .35; stroke: var(--vy-page); stroke-width: .75; }
+.vy-muscle-main { fill: var(--vy-tone-activity); fill-opacity: 1; background: var(--vy-tone-activity); }
+.vy-muscle-supporting { fill: var(--vy-tone-activity); fill-opacity: .45; background: color-mix(in srgb, var(--vy-tone-activity) 45%, transparent); }
+
+/* Stays in reach of the thumb while the workout scrolls: the rest between sets, and a question about unsaved changes. */
+.vy-rest-bar, .vy-ask { position: sticky; z-index: 5; bottom: calc(5.5rem + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem 1rem; border-radius: var(--vy-radius); background: var(--vy-surface); box-shadow: 0 2px 16px rgba(29, 26, 51, .3); }
+.vy-rest-bar strong { flex: 1; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.vy-rest-over { background: var(--vy-success-soft); }
+.vy-ask p { flex-basis: 100%; margin: 0; }

@@ -89,7 +89,8 @@ an EU OVH VPS for hosting.
   reminders for preparation, travel, workout and post-workout actions,
   weather-aware alternatives, one reschedule suggestion, rest and sick or
   injury pause. Support manual logs, estimated energy and opted-in Health
-  Connect imports for supported activity, steps and weight.
+  Connect imports for supported activity, steps and weight. Save gym routines
+  and explain every exercise ([ADR-0025][exercise-guides]).
 
 ## Pantry, shopping and administration
 
@@ -131,4 +132,5 @@ an EU OVH VPS for hosting.
   sizing are release dependencies. The previous calendar
   estimate predates the expanded scope and requires re-estimation.
 
+[exercise-guides]: ../adr/0025-release-general-exercise-guides-with-open-drawings.md
 [open-records]: ../adr/0024-keep-workouts-and-nights-on-the-phone-until-they-end.md

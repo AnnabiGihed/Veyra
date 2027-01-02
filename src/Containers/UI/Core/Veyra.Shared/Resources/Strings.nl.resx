@@ -1089,4 +1089,86 @@
   <data name="Night.NotYet" xml:space="preserve"><value>Dat tijdstip is nog niet geweest sinds je naar bed ging.</value></data>
   <data name="Night.AlreadyLogged" xml:space="preserve"><value>Je hebt voor die ochtend al een nacht toegevoegd. Verwijder die eerst in het slaaplogboek.</value></data>
   <data name="Settings.Draft" xml:space="preserve"><value>Je hebt een training of nacht die niet is afgerond. Die gaat verloren.</value></data>
+  <data name="Guide.Title" xml:space="preserve"><value>Oefeningen en toestellen</value></data>
+  <data name="Guide.Subtitle" xml:space="preserve"><value>Wat het is, hoe je het doet en wat het traint.</value></data>
+  <data name="Guide.Find" xml:space="preserve"><value>Zoek een oefening</value></data>
+  <data name="Guide.Browse" xml:space="preserve"><value>Oefeningen en toestellen opzoeken</value></data>
+  <data name="Guide.Open" xml:space="preserve"><value>Zo doe je het: {0}</value></data>
+  <data name="Guide.How" xml:space="preserve"><value>Zo doe je het</value></data>
+  <data name="Guide.Muscles" xml:space="preserve"><value>Wat het traint</value></data>
+  <data name="Guide.BodyMap" xml:space="preserve"><value>Lichaam van voor en van achter met de getrainde spieren gekleurd</value></data>
+  <data name="Guide.Main" xml:space="preserve"><value>Vooral</value></data>
+  <data name="Guide.Supporting" xml:space="preserve"><value>Ook</value></data>
+  <data name="Guide.Last" xml:space="preserve"><value>Je laatste keer</value></data>
+  <data name="Guide.General" xml:space="preserve"><value>Algemene informatie, niet nagekeken door een professional. Stop als iets pijn doet en vraag het personeel van de sportzaal als je twijfelt.</value></data>
+  <data name="Guide.CreditWorkoutGuide" xml:space="preserve"><value>Tekeningen: Workout Guide van Bryl Lim, CC BY-SA 4.0, aangepast.</value></data>
+  <data name="Guide.CreditEverkinetic" xml:space="preserve"><value>Tekeningen: Everkinetic, CC BY-SA 4.0, aangepast.</value></data>
+  <data name="Guide.Missing" xml:space="preserve"><value>Deze versie heeft geen uitleg voor deze oefening. Werk de app bij.</value></data>
+  <data name="Gym.Equipment" xml:space="preserve"><value>Materiaal</value></data>
+  <data name="Gym.AnyEquipment" xml:space="preserve"><value>Al het materiaal</value></data>
+  <data name="Gym.NoneFound" xml:space="preserve"><value>Geen oefening gevonden. Probeer een ander woord of ander materiaal.</value></data>
+  <data name="Gym.Rest" xml:space="preserve"><value>Rust na elke set</value></data>
+  <data name="Gym.RestLeft" xml:space="preserve"><value>Rust: {0}</value></data>
+  <data name="Gym.RestLonger" xml:space="preserve"><value>+15 s</value></data>
+  <data name="Gym.RestSkip" xml:space="preserve"><value>Overslaan</value></data>
+  <data name="Gym.RestOver" xml:space="preserve"><value>Rust voorbij. Volgende set!</value></data>
+  <data name="Routine.Mine" xml:space="preserve"><value>Mijn schema’s</value></data>
+  <data name="Routine.NoneYet" xml:space="preserve"><value>Bewaar de trainingen die je vaak doet en start ze hier met één tik.</value></data>
+  <data name="Routine.New" xml:space="preserve"><value>Nieuw schema</value></data>
+  <data name="Routine.Title" xml:space="preserve"><value>Gymschema</value></data>
+  <data name="Routine.About" xml:space="preserve"><value>Naam en notitie</value></data>
+  <data name="Routine.Names" xml:space="preserve"><value>Push|Pull|Benen|Bovenlichaam|Onderlichaam|Hele lichaam</value></data>
+  <data name="Routine.Note" xml:space="preserve"><value>Notitie voor jezelf</value></data>
+  <data name="Routine.Gone" xml:space="preserve"><value>Dit schema bestaat niet meer.</value></data>
+  <data name="Routine.MoveUp" xml:space="preserve"><value>Naar boven: {0}</value></data>
+  <data name="Routine.Save" xml:space="preserve"><value>Schema bewaren</value></data>
+  <data name="Routine.SaveNamed" xml:space="preserve"><value>Bewaren als schema: {0}</value></data>
+  <data name="Routine.PastName" xml:space="preserve"><value>Training van {0}</value></data>
+  <data name="Routine.Duplicate" xml:space="preserve"><value>Kopie maken</value></data>
+  <data name="Routine.CopyName" xml:space="preserve"><value>Kopie van {0}</value></data>
+  <data name="Routine.Copied" xml:space="preserve"><value>Gekopieerd. Je wijzigt nu de kopie.</value></data>
+  <data name="Routine.Delete" xml:space="preserve"><value>Schema verwijderen</value></data>
+  <data name="Routine.DeleteQuestion" xml:space="preserve"><value>Dit schema verwijderen? Je trainingen blijven bewaard.</value></data>
+  <data name="Routine.Keep" xml:space="preserve"><value>Behouden</value></data>
+  <data name="Routine.NoExercise" xml:space="preserve"><value>Voeg eerst minstens één oefening toe.</value></data>
+  <data name="Routine.SetInvalid" xml:space="preserve"><value>Een oefening heeft geen set of een set is niet volledig ingevuld. Kijk de cijfers na.</value></data>
+  <data name="Routine.LeaveQuestion" xml:space="preserve"><value>Weggaan zonder je wijzigingen te bewaren?</value></data>
+  <data name="Routine.Stay" xml:space="preserve"><value>Verder bewerken</value></data>
+  <data name="Routine.Leave" xml:space="preserve"><value>Weggaan</value></data>
+  <data name="Error.Activity.Exercise.Unknown" xml:space="preserve"><value>Een oefening staat niet meer in de lijst. Verwijder ze of werk de app bij.</value></data>
+  <data name="Error.Activity.Routine.Invalid" xml:space="preserve"><value>Het schema kan zo niet bewaard worden. Kijk de naam en de sets na.</value></data>
+  <data name="Error.Activity.Routine.Limit" xml:space="preserve"><value>Je hebt 30 schema’s, meer kan niet. Verwijder er eerst een.</value></data>
+  <data name="Error.Activity.Routine.NotFound" xml:space="preserve"><value>Dit schema bestaat niet meer.</value></data>
+  <data name="Error.Activity.Routine.VersionMismatch" xml:space="preserve"><value>Dit schema is op een ander toestel gewijzigd. Er is niets bewaard. Ga terug en open het opnieuw.</value></data>
+  <data name="Credits.Drawings" xml:space="preserve"><value>Tekeningen van oefeningen: Workout Guide van Bryl Lim en Everkinetic, onder Creative Commons Naamsvermelding-GelijkDelen 4.0. We kozen twee tekeningen per beweging, maakten de bestanden kleiner en pasten de kleuren aan.</value></data>
+  <data name="Enum.Muscle.Chest" xml:space="preserve"><value>Borst</value></data>
+  <data name="Enum.Muscle.FrontShoulders" xml:space="preserve"><value>Voorkant schouders</value></data>
+  <data name="Enum.Muscle.SideShoulders" xml:space="preserve"><value>Zijkant schouders</value></data>
+  <data name="Enum.Muscle.RearShoulders" xml:space="preserve"><value>Achterkant schouders</value></data>
+  <data name="Enum.Muscle.Triceps" xml:space="preserve"><value>Triceps</value></data>
+  <data name="Enum.Muscle.Biceps" xml:space="preserve"><value>Biceps</value></data>
+  <data name="Enum.Muscle.Forearms" xml:space="preserve"><value>Onderarmen en grip</value></data>
+  <data name="Enum.Muscle.Lats" xml:space="preserve"><value>Brede rugspier</value></data>
+  <data name="Enum.Muscle.UpperBack" xml:space="preserve"><value>Bovenrug</value></data>
+  <data name="Enum.Muscle.LowerBack" xml:space="preserve"><value>Onderrug</value></data>
+  <data name="Enum.Muscle.Abs" xml:space="preserve"><value>Buikspieren</value></data>
+  <data name="Enum.Muscle.Obliques" xml:space="preserve"><value>Schuine buikspieren</value></data>
+  <data name="Enum.Muscle.Glutes" xml:space="preserve"><value>Bilspieren</value></data>
+  <data name="Enum.Muscle.Hamstrings" xml:space="preserve"><value>Hamstrings</value></data>
+  <data name="Enum.Muscle.Quads" xml:space="preserve"><value>Quadriceps</value></data>
+  <data name="Enum.Muscle.Adductors" xml:space="preserve"><value>Binnenkant dijen</value></data>
+  <data name="Enum.Muscle.HipAbductors" xml:space="preserve"><value>Buitenkant heupen</value></data>
+  <data name="Enum.Muscle.HipFlexors" xml:space="preserve"><value>Heupbuigers</value></data>
+  <data name="Enum.Muscle.Calves" xml:space="preserve"><value>Kuiten</value></data>
+  <data name="Enum.Muscle.Heart" xml:space="preserve"><value>Hart en conditie</value></data>
+  <data name="Enum.ExerciseEquipment.Barbell" xml:space="preserve"><value>Barbell</value></data>
+  <data name="Enum.ExerciseEquipment.Dumbbells" xml:space="preserve"><value>Dumbbells</value></data>
+  <data name="Enum.ExerciseEquipment.Cable" xml:space="preserve"><value>Kabel</value></data>
+  <data name="Enum.ExerciseEquipment.Machine" xml:space="preserve"><value>Toestel</value></data>
+  <data name="Enum.ExerciseEquipment.Bodyweight" xml:space="preserve"><value>Zonder materiaal</value></data>
+  <data name="Enum.ExerciseEquipment.PullUpBar" xml:space="preserve"><value>Optrekstang</value></data>
+  <data name="Enum.ExerciseEquipment.Band" xml:space="preserve"><value>Elastische band</value></data>
+  <data name="Enum.ExerciseEquipment.Kettlebell" xml:space="preserve"><value>Kettlebell</value></data>
+  <data name="Enum.ExerciseEquipment.CardioMachine" xml:space="preserve"><value>Cardiotoestel</value></data>
+  <data name="Enum.ExerciseEquipment.Other" xml:space="preserve"><value>Iets anders</value></data>
 </root>

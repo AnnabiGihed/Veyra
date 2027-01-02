@@ -6,18 +6,22 @@ using Veyra.ApiService.Features.Shared;
 using Veyra.Application.Features.Activity;
 using Veyra.Application.Features.Activity.AcceptReschedule;
 using Veyra.Application.Features.Activity.CreateActivityPlan;
+using Veyra.Application.Features.Activity.CreateGymRoutine;
 using Veyra.Application.Features.Activity.DeleteActivityPlan;
+using Veyra.Application.Features.Activity.DeleteGymRoutine;
 using Veyra.Application.Features.Activity.DeleteSession;
 using Veyra.Application.Features.Activity.EndPause;
 using Veyra.Application.Features.Activity.GetActivityDay;
 using Veyra.Application.Features.Activity.GetExerciseList;
 using Veyra.Application.Features.Activity.GetGymHistory;
 using Veyra.Application.Features.Activity.ListActivityPlans;
+using Veyra.Application.Features.Activity.ListGymRoutines;
 using Veyra.Application.Features.Activity.ListSessions;
 using Veyra.Application.Features.Activity.LogSession;
 using Veyra.Application.Features.Activity.SaveSteps;
 using Veyra.Application.Features.Activity.StartPause;
 using Veyra.Application.Features.Activity.UpdateActivityPlan;
+using Veyra.Application.Features.Activity.UpdateGymRoutine;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -133,6 +137,66 @@ public sealed class ActivityController(ISender sender) : VeyraController(sender)
 	[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
 	public async Task<IActionResult> GetGymHistoryAsync(CancellationToken cancellationToken) =>
 		HandleResult(await Sender.Send(new GetGymHistoryQuery(), cancellationToken).ConfigureAwait(false));
+
+	/// <summary>
+	/// List gym routines.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>200 with the saved routines, the oldest first; 403 while activity tracking is off.</returns>
+	[HttpGet("gym-routines")]
+	[EndpointName("listGymRoutines")]
+	[EndpointSummary("List gym routines")]
+	[ProducesResponseType<IReadOnlyList<GymRoutineView>>(StatusCodes.Status200OK)]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+	public async Task<IActionResult> ListGymRoutinesAsync(CancellationToken cancellationToken) =>
+		HandleResult(await Sender.Send(new ListGymRoutinesQuery(), cancellationToken).ConfigureAwait(false));
+
+	/// <summary>
+	/// Save a new gym routine.
+	/// </summary>
+	/// <param name="request">The name, note and exercises of the routine.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>200 with the new routine; 400 <c>Activity.Routine.Invalid</c>, <c>Activity.Routine.Limit</c>, <c>Activity.Exercise.Unknown</c> or for values that break the input rules; 403 while activity tracking is off.</returns>
+	[HttpPost("gym-routines")]
+	[EndpointName("createGymRoutine")]
+	[EndpointSummary("Save a new gym routine")]
+	[ProducesResponseType<GymRoutineView>(StatusCodes.Status200OK)]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+	public async Task<IActionResult> CreateGymRoutineAsync(GymRoutineRequest request, CancellationToken cancellationToken) =>
+		HandleResult(await Sender.Send(new CreateGymRoutineCommand(request.ToContent()), cancellationToken).ConfigureAwait(false));
+
+	/// <summary>
+	/// Change a gym routine.
+	/// </summary>
+	/// <param name="id">The routine.</param>
+	/// <param name="request">The new content and the version that was read.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>200 with the changed routine; 400 <c>Activity.Routine.Invalid</c>, <c>Activity.Exercise.Unknown</c> or for values that break the input rules; 403 while activity tracking is off; 404 <c>Activity.Routine.NotFound</c>; 409 <c>Activity.Routine.VersionMismatch</c>.</returns>
+	[HttpPut("gym-routines/{id:guid}")]
+	[EndpointName("updateGymRoutine")]
+	[EndpointSummary("Change a gym routine")]
+	[ProducesResponseType<GymRoutineView>(StatusCodes.Status200OK)]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+	public async Task<IActionResult> UpdateGymRoutineAsync(Guid id, UpdateGymRoutineRequest request, CancellationToken cancellationToken) =>
+		HandleResult(await Sender.Send(new UpdateGymRoutineCommand(id, request.Routine.ToContent(), request.ExpectedVersion), cancellationToken).ConfigureAwait(false));
+
+	/// <summary>
+	/// Delete a gym routine.
+	/// </summary>
+	/// <param name="id">The routine.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>204 once the routine is deleted, while its workouts stay; 403 while activity tracking is off; 404 <c>Activity.Routine.NotFound</c>; 409 <c>Persistence.Concurrency</c> when it was changed at the same moment.</returns>
+	[HttpDelete("gym-routines/{id:guid}")]
+	[EndpointName("deleteGymRoutine")]
+	[EndpointSummary("Delete a gym routine")]
+	[ProducesResponseType(StatusCodes.Status204NoContent)]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+	[ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+	public async Task<IActionResult> DeleteGymRoutineAsync(Guid id, CancellationToken cancellationToken) =>
+		HandleEmptyResult(await Sender.Send(new DeleteGymRoutineCommand(id), cancellationToken).ConfigureAwait(false));
 
 	/// <summary>
 	/// List done activities.

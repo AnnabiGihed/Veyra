@@ -870,6 +870,435 @@
         ]
       }
     },
+    "/api/v1/activity/gym-routines": {
+      "get": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "List gym routines.",
+        "operationId": "listGymRoutines",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GymRoutineView"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "Save a new gym routine.",
+        "operationId": "createGymRoutine",
+        "requestBody": {
+          "description": "The name, note and exercises of the routine.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GymRoutineRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GymRoutineRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GymRoutineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GymRoutineView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/activity/gym-routines/{id}": {
+      "put": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "Change a gym routine.",
+        "operationId": "updateGymRoutine",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The routine.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The new content and the version that was read.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGymRoutineRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGymRoutineRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGymRoutineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GymRoutineView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "Delete a gym routine.",
+        "operationId": "deleteGymRoutine",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The routine.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/activity/pauses": {
       "post": {
         "tags": [
@@ -23886,6 +24315,83 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : What the person did in the gym lately, to repeat it or go on from it."
       },
+      "GymRoutineRequest": {
+        "required": [
+          "name",
+          "exercises"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string",
+            "description": "Gets the name."
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets the reminder for the workout."
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedExercise"
+            },
+            "description": "Gets the exercises, in order."
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Carries what a person filled in for a gym routine."
+      },
+      "GymRoutineView": {
+        "required": [
+          "id",
+          "name",
+          "note",
+          "exercises",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The identifier of the routine.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name."
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The reminder for the workout, or null."
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutineExercise"
+            },
+            "description": "The exercises, in order, each with the time its sets were planned."
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The version for the next change.",
+            "format": "int32"
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : A gym routine as the apps see it."
+      },
       "HealthBatch": {
         "required": [
           "weights",
@@ -24703,7 +25209,8 @@
       "LastExerciseView": {
         "required": [
           "date",
-          "exercise"
+          "exercise",
+          "startedAtUtc"
         ],
         "type": "object",
         "properties": {
@@ -24715,6 +25222,11 @@
           "exercise": {
             "description": "The exercise with its sets.",
             "$ref": "#/components/schemas/DoneExercise"
+          },
+          "startedAtUtc": {
+            "type": "string",
+            "description": "When the session of that exercise began.",
+            "format": "date-time"
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : The last time an exercise was done."
@@ -26827,6 +27339,54 @@
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : A planned dose with what happened to it."
       },
+      "PlannedExercise": {
+        "required": [
+          "code",
+          "name",
+          "measure",
+          "sets",
+          "restSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The stable code in the exercise list, or null for an own exercise."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name the person gave, or null for an exercise from the list."
+          },
+          "measure": {
+            "description": "What its sets count.",
+            "$ref": "#/components/schemas/ExerciseMeasure"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseSet"
+            },
+            "description": "The planned sets, in order."
+          },
+          "restSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The rest after each set in seconds, or null for none.",
+            "format": "int32"
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : One exercise of a gym routine as the person plans it: the sets to do and the rest between them."
+      },
       "PlannedTask": {
         "required": [
           "taskId",
@@ -28187,6 +28747,60 @@
           "Other"
         ],
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Groups routine tasks. Values are stored, so new ones are only appended."
+      },
+      "RoutineExercise": {
+        "required": [
+          "code",
+          "name",
+          "measure",
+          "sets",
+          "restSeconds",
+          "changedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The stable code in the exercise list, or null for an own exercise."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name the person gave, or null for an exercise from the list."
+          },
+          "measure": {
+            "description": "What its sets count.",
+            "$ref": "#/components/schemas/ExerciseMeasure"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseSet"
+            },
+            "description": "The planned sets, in order."
+          },
+          "restSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The rest after each set in seconds, or null for none.",
+            "format": "int32"
+          },
+          "changedAtUtc": {
+            "type": "string",
+            "description": "When the sets or their measure last changed.",
+            "format": "date-time"
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : One stored exercise of a gym routine. It remembers when its sets were planned, so that a weight lifted after\n              that can replace the planned one."
       },
       "RoutinePlacement": {
         "enum": [
@@ -31645,6 +32259,29 @@
           }
         },
         "description": "Author      : Gihed Annabi\nDate        : 12-2026\nPurpose     : Changes the amount of an entry."
+      },
+      "UpdateGymRoutineRequest": {
+        "required": [
+          "routine",
+          "expectedVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "routine": {
+            "description": "Gets the new content.",
+            "$ref": "#/components/schemas/GymRoutineRequest"
+          },
+          "expectedVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets the version that was read.",
+            "format": "int32"
+          }
+        },
+        "description": "Author      : Gihed Annabi\nDate        : 01-2027\nPurpose     : Carries a changed gym routine."
       },
       "UpdateSupplementRequest": {
         "required": [

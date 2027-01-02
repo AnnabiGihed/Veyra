@@ -50,6 +50,13 @@ public sealed record DraftExercise(string? Code, string? Name, ExerciseMeasure M
 	private const int UsualCarryMeters = 20;
 	#endregion
 
+	#region Properties
+	/// <summary>
+	/// Gets the rest after each set in seconds, or <see langword="null"/> for none.
+	/// </summary>
+	public int? RestSeconds { get; init; }
+	#endregion
+
 	#region Factory Methods
 	/// <summary>
 	/// Prepares an exercise with the sets of the last time, or with usual sets when there was none.
@@ -107,6 +114,12 @@ public sealed record DraftExercise(string? Code, string? Name, ExerciseMeasure M
 	/// <param name="index">The position of the set.</param>
 	/// <returns>The changed exercise.</returns>
 	public DraftExercise RemoveSet(int index) => this with { Sets = [.. Sets.Where((_, position) => position != index)] };
+
+	/// <summary>
+	/// Takes the sets as a plan, ticked or not, as far as a routine has room for them.
+	/// </summary>
+	/// <returns>The exercise for a routine.</returns>
+	public PlannedExercise ToPlanned() => new(Code, Name, Measure, [.. Sets.Take(PlannedExercise.MaximumSets).Select(set => set.Values)], RestSeconds);
 
 	/// <summary>
 	/// Keeps what was done.

@@ -261,6 +261,17 @@ public abstract class ScreenViewModel(ScreenServices services)
 	}
 
 	/// <summary>
+	/// Says that the content could not be read and offers to try again, for a screen whose kept copy does not answer
+	/// what it asks.
+	/// </summary>
+	protected void Fail()
+	{
+		State = ScreenState.Failed;
+		Message = Describe(ApiError.Unreachable());
+		IsProblem = true;
+	}
+
+	/// <summary>
 	/// Removes the last message after a change that needs no words, so that an old problem does not stay on the screen.
 	/// </summary>
 	protected void ClearMessage()

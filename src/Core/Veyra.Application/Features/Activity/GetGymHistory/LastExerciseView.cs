@@ -9,4 +9,5 @@ using Veyra.Domain.Features.Activity;
 /// </summary>
 /// <param name="Date">The local date.</param>
 /// <param name="Exercise">The exercise with its sets.</param>
-public sealed record LastExerciseView(DateOnly Date, DoneExercise Exercise);
+/// <param name="StartedAtUtc">When the session of that exercise began.</param>
+public sealed record LastExerciseView(DateOnly Date, DoneExercise Exercise, DateTimeOffset StartedAtUtc);

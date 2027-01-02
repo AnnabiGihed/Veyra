@@ -17,7 +17,7 @@ partial class VeyraDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101203657_AddGymExercises";
+    public override string LastMigrationId => "20270102004304_AddGymRoutines";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -356,6 +356,38 @@ partial class VeyraDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("daily_steps", "tracking");
+            });
+
+        modelBuilder.Entity("Veyra.Domain.Features.Activity.GymRoutine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Exercises")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AccountId");
+
+                b.ToTable("gym_routines", "tracking");
             });
 
         modelBuilder.Entity("Veyra.Domain.Features.Catalog.Food", b =>
@@ -1999,6 +2031,15 @@ partial class VeyraDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("Veyra.Domain.Features.Activity.DailySteps", b =>
+            {
+                b.HasOne("Veyra.Domain.Features.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Veyra.Domain.Features.Activity.GymRoutine", b =>
             {
                 b.HasOne("Veyra.Domain.Features.Accounts.Account", null)
                     .WithMany()

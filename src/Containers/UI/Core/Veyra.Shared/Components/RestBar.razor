@@ -1,0 +1,16 @@
+@inherits WordedComponent
+
+<div class="vy-rest-bar @(Remaining == 0 ? "vy-rest-over" : null)" role="timer">
+	<RadzenIcon Icon="timer" aria-hidden="true" />
+	@if (Remaining > 0)
+	{
+		<strong>@F("Gym.RestLeft", SetText.Duration(Remaining))</strong>
+		<RadzenButton class="vy-rest-longer" Text="@T("Gym.RestLonger")" ButtonStyle="ButtonStyle.Light" Click="Extended" />
+		<RadzenButton class="vy-rest-end" Text="@T("Gym.RestSkip")" Click="Ended" />
+	}
+	else
+	{
+		<strong role="status">@T("Gym.RestOver")</strong>
+		<RadzenButton class="vy-rest-end" Text="@T("Common.Close")" Click="Ended" />
+	}
+</div>

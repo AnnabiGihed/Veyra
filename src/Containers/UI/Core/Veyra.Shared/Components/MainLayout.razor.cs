@@ -70,6 +70,16 @@ public sealed partial class MainLayout : IDisposable
 	private readonly ScreenTrail trail = new();
 
 	/// <summary>
+	/// The address Back is going to. A screen with unsaved changes can hold that navigation, and then stays on the trail.
+	/// </summary>
+	private string? goingBackTo;
+
+	/// <summary>
+	/// The section that was chosen in the navigation. Its trail starts when the screen has changed, for the same reason.
+	/// </summary>
+	private string? openingSection;
+
+	/// <summary>
 	/// Tells whether the side menu is open on a narrow window; a wide one always shows it.
 	/// </summary>
 	private bool isMenuOpen;
@@ -138,6 +148,18 @@ public sealed partial class MainLayout : IDisposable
 	private void OnLocationChanged(object? sender, LocationChangedEventArgs arguments)
 	{
 		isMenuOpen = false;
+		if (string.Equals(goingBackTo, CurrentPath, StringComparison.Ordinal))
+		{
+			trail.Leave();
+		}
+
+		if (string.Equals(openingSection, CurrentPath, StringComparison.Ordinal))
+		{
+			trail.Restart();
+		}
+
+		goingBackTo = null;
+		openingSection = null;
 		trail.Follow(CurrentPath);
 		_ = InvokeAsync(StateHasChanged);
 	}
@@ -150,13 +172,14 @@ public sealed partial class MainLayout : IDisposable
 	private void Open(Destination destination)
 	{
 		isMenuOpen = false;
-		trail.Restart();
 		if (string.Equals(destination.Path, CurrentPath, StringComparison.Ordinal))
 		{
+			trail.Restart();
 			trail.Follow(destination.Path);
 			return;
 		}
 
+		openingSection = destination.Path;
 		Navigation.NavigateTo(destination.Path);
 	}
 
@@ -168,7 +191,8 @@ public sealed partial class MainLayout : IDisposable
 		var section = Array.Find(Destinations, IsCurrent)?.Path ?? string.Empty;
 		if (trail.FindPrevious(section) is { } previous)
 		{
-			trail.Leave();
+			goingBackTo = previous;
+			openingSection = null;
 			Navigation.NavigateTo(previous, replace: true);
 			return;
 		}

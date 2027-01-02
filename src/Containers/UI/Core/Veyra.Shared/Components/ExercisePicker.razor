@@ -1,0 +1,44 @@
+@inherits WordedComponent
+
+<label class="vy-field">@T("Gym.Search")<input type="search" maxlength="80" class="vy-exercise-search" @bind="Chooser.Term" @bind:event="oninput" /></label>
+@if (string.IsNullOrWhiteSpace(Chooser.Term))
+{
+	<ChoiceChips Label="@T("Gym.Area")" @bind-Value="Chooser.Area" Choices="Choices<BodyArea>()" />
+}
+<SelectField Class="vy-equipment" Label="@T("Gym.Equipment")" @bind-Value="Chooser.Equipment" Choices="Equipments" />
+@{
+	var found = Chooser.FindExercises();
+}
+<div class="vy-list vy-exercises">
+	@foreach (var choice in found)
+	{
+		<div class="vy-exercise-row" @key="choice.Code">
+			<button type="button" class="vy-exercise-choice" @onclick="() => Picked.InvokeAsync(choice)">
+				@if (Guides.FindFacts(choice.Code)?.Drawing is { } drawing)
+				{
+					<ExerciseDrawing Name="@drawing" />
+				}
+				else
+				{
+					<span class="vy-drawing vy-drawing-none"><RadzenIcon Icon="fitness_center" aria-hidden="true" /></span>
+				}
+				<span class="vy-item-text"><strong>@choice.Name</strong><small>@DescribeMuscles(choice)</small></span>
+			</button>
+			@if (Explained.HasDelegate)
+			{
+				<button type="button" class="vy-icon-button vy-explain" aria-label="@F("Guide.Open", choice.Name)" @onclick="() => Explained.InvokeAsync(choice.Code)"><RadzenIcon Icon="info" aria-hidden="true" /></button>
+			}
+		</div>
+	}
+</div>
+@if (found.Count == 0)
+{
+	<p class="vy-empty">@T("Gym.NoneFound")</p>
+}
+@if (OwnPicked.HasDelegate)
+{
+	<p class="vy-note">@T("Gym.OwnNote")</p>
+	<label class="vy-field">@T("Gym.OwnName")<input type="text" maxlength="80" class="vy-own-name" @bind="Chooser.OwnName" /></label>
+	<SelectField Label="@T("Gym.Measure")" @bind-Value="Chooser.OwnMeasure" Choices="Choices<ExerciseMeasure>()" />
+	<RadzenButton class="vy-add-own vy-wide" Text="@T("Gym.AddOwn")" ButtonStyle="ButtonStyle.Light" Click="OwnPicked" />
+}

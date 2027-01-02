@@ -59,6 +59,18 @@ public sealed class ActivityRepository(VeyraDbContext dbContext) : IActivityRepo
 			.ConfigureAwait(false);
 
 	/// <inheritdoc />
+	public async Task<IReadOnlyList<GymRoutine>> ListRoutinesAsync(AccountId accountId, CancellationToken cancellationToken) =>
+		await dbContext.Set<GymRoutine>().AsNoTracking()
+			.Where(row => row.AccountId == accountId)
+			.OrderBy(row => row.Id)
+			.ToListAsync(cancellationToken)
+			.ConfigureAwait(false);
+
+	/// <inheritdoc />
+	public Task<GymRoutine?> FindRoutineAsync(AccountId accountId, GymRoutineId id, CancellationToken cancellationToken) =>
+		dbContext.Set<GymRoutine>().FirstOrDefaultAsync(row => row.AccountId == accountId && row.Id == id, cancellationToken);
+
+	/// <inheritdoc />
 	public void Add(ActivityPlan plan) =>
 		dbContext.Add(plan);
 
@@ -75,11 +87,19 @@ public sealed class ActivityRepository(VeyraDbContext dbContext) : IActivityRepo
 		dbContext.Add(steps);
 
 	/// <inheritdoc />
+	public void Add(GymRoutine routine) =>
+		dbContext.Add(routine);
+
+	/// <inheritdoc />
 	public void Remove(ActivityPlan plan) =>
 		dbContext.Remove(plan);
 
 	/// <inheritdoc />
 	public void Remove(ActivitySession session) =>
 		dbContext.Remove(session);
+
+	/// <inheritdoc />
+	public void Remove(GymRoutine routine) =>
+		dbContext.Remove(routine);
 	#endregion
 }
