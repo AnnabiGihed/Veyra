@@ -503,10 +503,9 @@ a.vy-icon-button { text-decoration: none; }
 .vy-chart-value strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .vy-chart-value small { color: var(--vy-muted); font-size: .9375rem; }
 .vy-progress-figures li { display: flex; flex-direction: column; }
-.vy-progress-figures strong { font-size: 1.125rem; }
+.vy-progress-figures strong { font-size: 1.125rem; white-space: nowrap; }
 .vy-progress-figures small { color: var(--vy-muted); font-size: .8125rem; }
 .vy-progress-figures.vy-two { display: grid; grid-template-columns: 1fr 1fr; }
-.vy-progress-figures strong { white-space: nowrap; }
 .vy-areas .vy-bars > div { grid-template-columns: minmax(0, 8rem) 1fr 2rem; }
 .vy-areas .vy-bars > div > :last-child { text-align: right; }
 .vy-trend { display: flex; flex-direction: column; gap: .625rem; }
