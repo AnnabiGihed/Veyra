@@ -68,6 +68,13 @@ public sealed partial class NumberField<TValue>
 	public bool IsSavedOnChange { get; set; }
 
 	/// <summary>
+	/// Gets or sets a value indicating whether the field belongs to something that is not filled in completely, which a
+	/// screen reader then says.
+	/// </summary>
+	[Parameter]
+	public bool IsIncomplete { get; set; }
+
+	/// <summary>
 	/// Gets or sets further attributes of the input, such as a class or whether it is disabled.
 	/// </summary>
 	[Parameter(CaptureUnmatchedValues = true)]

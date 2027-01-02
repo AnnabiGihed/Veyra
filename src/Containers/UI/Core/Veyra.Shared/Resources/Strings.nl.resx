@@ -1030,7 +1030,7 @@
   <data name="Presets.Supplements" xml:space="preserve"><value>Vitamine D|Vitamine C|Vitamine B12|Multivitamine|Magnesium|IJzer|Omega 3|Creatine</value></data>
   <data name="Presets.Doses" xml:space="preserve"><value>1 tablet|2 tabletten|1 capsule|1 zakje|1 druppel|5 ml</value></data>
   <data name="Gym.Title" xml:space="preserve"><value>Fitness</value></data>
-  <data name="Gym.Open" xml:space="preserve"><value>Fitnesstraining noteren</value></data>
+  <data name="Gym.Open" xml:space="preserve"><value>Fitnesstrainingen en schema's</value></data>
   <data name="Gym.Summary" xml:space="preserve"><value>Oefeningen: {0}, sets: {1}</value></data>
   <data name="Gym.Start" xml:space="preserve"><value>Nieuwe training</value></data>
   <data name="Gym.StartNote" xml:space="preserve"><value>Kies hieronder een kant-en-klare training, herhaal je laatste of begin leeg. Het werkt ook zonder verbinding.</value></data>
@@ -1042,7 +1042,6 @@
   <data name="Gym.SetDone" xml:space="preserve"><value>Set gedaan</value></data>
   <data name="Gym.AddSet" xml:space="preserve"><value>Set toevoegen</value></data>
   <data name="Gym.AllDone" xml:space="preserve"><value>Alles gedaan</value></data>
-  <data name="Gym.AddExercise" xml:space="preserve"><value>Oefening toevoegen</value></data>
   <data name="Gym.Search" xml:space="preserve"><value>Zoek in alle oefeningen</value></data>
   <data name="Gym.Area" xml:space="preserve"><value>Lichaamsdeel</value></data>
   <data name="Gym.OwnNote" xml:space="preserve"><value>Staat de oefening er niet bij? Voeg je eigen oefening toe.</value></data>
@@ -1135,6 +1134,17 @@
   <data name="Routine.LeaveQuestion" xml:space="preserve"><value>Weggaan zonder je wijzigingen te bewaren?</value></data>
   <data name="Routine.Stay" xml:space="preserve"><value>Verder bewerken</value></data>
   <data name="Routine.Leave" xml:space="preserve"><value>Weggaan</value></data>
+  <data name="Gym.AddExercises" xml:space="preserve"><value>Oefeningen toevoegen</value></data>
+  <data name="Gym.AddChosen" xml:space="preserve"><value>Selectie toevoegen ({0})</value></data>
+  <data name="Gym.AnyArea" xml:space="preserve"><value>Alles</value></data>
+  <data name="Gym.Set" xml:space="preserve"><value>Set</value></data>
+  <data name="Routine.AddNote" xml:space="preserve"><value>Notitie toevoegen</value></data>
+  <data name="Routine.EmptyTitle" xml:space="preserve"><value>Welke oefeningen?</value></data>
+  <data name="Routine.EmptyNote" xml:space="preserve"><value>Kies alle oefeningen van deze training in één keer. Stel daarna per oefening de sets, gewichten en rust in.</value></data>
+  <data name="Routine.FromReady" xml:space="preserve"><value>Of begin met een kant-en-klare training:</value></data>
+  <data name="Routine.Sets" xml:space="preserve"><value>Sets: {0}</value></data>
+  <data name="Routine.MoveDown" xml:space="preserve"><value>Naar beneden: {0}</value></data>
+  <data name="Routine.CopyOrDelete" xml:space="preserve"><value>Kopiëren of verwijderen</value></data>
   <data name="Error.Activity.Exercise.Unknown" xml:space="preserve"><value>Een oefening staat niet meer in de lijst. Verwijder ze of werk de app bij.</value></data>
   <data name="Error.Activity.Routine.Invalid" xml:space="preserve"><value>Het schema kan zo niet bewaard worden. Kijk de naam en de sets na.</value></data>
   <data name="Error.Activity.Routine.Limit" xml:space="preserve"><value>Je hebt 30 schema’s, meer kan niet. Verwijder er eerst een.</value></data>

@@ -117,7 +117,7 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	public Task StartReadyAsync(WorkoutView workout, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(workout);
-		return StartAsync(PrepareReady(workout), cancellationToken);
+		return StartAsync(Chooser.PrepareReady(workout), cancellationToken);
 	}
 
 	/// <summary>
@@ -157,34 +157,20 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	}
 
 	/// <summary>
-	/// Adds a listed exercise with the sets of the last time.
+	/// Adds exercises to the running workout, as many as it has room for.
 	/// </summary>
-	/// <param name="exercise">The exercise.</param>
+	/// <param name="exercises">The exercises, in order.</param>
 	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when it is saved on the phone.</returns>
-	public Task AddAsync(ExerciseView exercise, CancellationToken cancellationToken)
+	/// <returns>A task that completes when they are saved on the phone.</returns>
+	public async Task AddAsync(IReadOnlyList<DraftExercise> exercises, CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(exercise);
-		Chooser.Term = string.Empty;
-		return AddAsync(Chooser.Prepare(exercise), cancellationToken);
-	}
-
-	/// <summary>
-	/// Adds an exercise that is not listed.
-	/// </summary>
-	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when it is saved on the phone.</returns>
-	public async Task AddOwnAsync(CancellationToken cancellationToken)
-	{
-		if (Chooser.PrepareOwn() is not { } exercise)
+		ArgumentNullException.ThrowIfNull(exercises);
+		var room = WorkoutDraft.MaximumExercises - (Draft?.Exercises.Count ?? 0);
+		await UpdateAsync(workout => workout with { Exercises = [.. workout.Exercises, .. exercises.Take(room)] }, cancellationToken).ConfigureAwait(false);
+		if (exercises.Count > room)
 		{
-			Say("Common.NameMissing", isProblem: true);
-			return;
+			Say("Gym.TooMany", isProblem: true);
 		}
-
-		await AddAsync(exercise, cancellationToken).ConfigureAwait(false);
-		Chooser.OwnName = string.Empty;
-		Notify();
 	}
 
 	/// <summary>
@@ -367,7 +353,7 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	public Task<Guid?> SaveReadyAsync(WorkoutView workout, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(workout);
-		return SaveRoutineAsync(workout.Name, PrepareReady(workout).Select(exercise => exercise.ToPlanned()), cancellationToken);
+		return SaveRoutineAsync(workout.Name, Chooser.PrepareReady(workout).Select(exercise => exercise.ToPlanned()), cancellationToken);
 	}
 
 	/// <summary>
@@ -454,20 +440,6 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	}
 
 	/// <summary>
-	/// Prepares the exercises of a ready workout that are still listed, with the sets of the last time.
-	/// </summary>
-	/// <param name="workout">The ready workout.</param>
-	/// <returns>The exercises with no set done.</returns>
-	private List<DraftExercise> PrepareReady(WorkoutView workout) =>
-	[
-		.. workout.Exercises
-			.Select(Chooser.Find)
-			.OfType<ExerciseView>()
-			.Where(exercise => Enum.IsDefined(exercise.Measure))
-			.Select(Chooser.Prepare),
-	];
-
-	/// <summary>
 	/// Saves a new routine.
 	/// </summary>
 	/// <param name="name">The name.</param>
@@ -490,23 +462,6 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	{
 		var workout = new WorkoutDraft(Guid.CreateVersion7(), Services.Clock.GetUtcNow(), exercises);
 		return StoreAsync(state => state.Workout is null ? state with { Workout = workout } : state, cancellationToken);
-	}
-
-	/// <summary>
-	/// Adds an exercise to the running workout.
-	/// </summary>
-	/// <param name="exercise">The exercise.</param>
-	/// <param name="cancellationToken">A token to cancel the operation.</param>
-	/// <returns>A task that completes when it is saved on the phone.</returns>
-	private async Task AddAsync(DraftExercise exercise, CancellationToken cancellationToken)
-	{
-		if (Draft?.Exercises.Count >= WorkoutDraft.MaximumExercises)
-		{
-			Say("Gym.TooMany", isProblem: true);
-			return;
-		}
-
-		await UpdateAsync(workout => workout with { Exercises = [.. workout.Exercises, exercise] }, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>

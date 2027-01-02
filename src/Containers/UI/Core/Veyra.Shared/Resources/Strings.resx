@@ -1030,7 +1030,7 @@
   <data name="Presets.Supplements" xml:space="preserve"><value>Vitamin D|Vitamin C|Vitamin B12|Multivitamin|Magnesium|Iron|Omega-3|Creatine</value></data>
   <data name="Presets.Doses" xml:space="preserve"><value>1 tablet|2 tablets|1 capsule|1 sachet|1 drop|5 ml</value></data>
   <data name="Gym.Title" xml:space="preserve"><value>Gym</value></data>
-  <data name="Gym.Open" xml:space="preserve"><value>Log a gym workout</value></data>
+  <data name="Gym.Open" xml:space="preserve"><value>Gym workouts and routines</value></data>
   <data name="Gym.Summary" xml:space="preserve"><value>Exercises: {0}, sets: {1}</value></data>
   <data name="Gym.Start" xml:space="preserve"><value>New workout</value></data>
   <data name="Gym.StartNote" xml:space="preserve"><value>Choose a ready workout below, repeat your last one, or start empty. It also works without a connection.</value></data>
@@ -1042,7 +1042,6 @@
   <data name="Gym.SetDone" xml:space="preserve"><value>Set done</value></data>
   <data name="Gym.AddSet" xml:space="preserve"><value>Add a set</value></data>
   <data name="Gym.AllDone" xml:space="preserve"><value>All done</value></data>
-  <data name="Gym.AddExercise" xml:space="preserve"><value>Add an exercise</value></data>
   <data name="Gym.Search" xml:space="preserve"><value>Search all exercises</value></data>
   <data name="Gym.Area" xml:space="preserve"><value>Part of the body</value></data>
   <data name="Gym.OwnNote" xml:space="preserve"><value>Is it not in the list? Add your own.</value></data>
@@ -1135,6 +1134,17 @@
   <data name="Routine.LeaveQuestion" xml:space="preserve"><value>Leave without saving your changes?</value></data>
   <data name="Routine.Stay" xml:space="preserve"><value>Keep editing</value></data>
   <data name="Routine.Leave" xml:space="preserve"><value>Leave</value></data>
+  <data name="Gym.AddExercises" xml:space="preserve"><value>Add exercises</value></data>
+  <data name="Gym.AddChosen" xml:space="preserve"><value>Add selection ({0})</value></data>
+  <data name="Gym.AnyArea" xml:space="preserve"><value>All</value></data>
+  <data name="Gym.Set" xml:space="preserve"><value>Set</value></data>
+  <data name="Routine.AddNote" xml:space="preserve"><value>Add a note</value></data>
+  <data name="Routine.EmptyTitle" xml:space="preserve"><value>Which exercises?</value></data>
+  <data name="Routine.EmptyNote" xml:space="preserve"><value>Choose all exercises of this workout at once. Then set the sets, weights and rest of each one.</value></data>
+  <data name="Routine.FromReady" xml:space="preserve"><value>Or start from a ready workout:</value></data>
+  <data name="Routine.Sets" xml:space="preserve"><value>Sets: {0}</value></data>
+  <data name="Routine.MoveDown" xml:space="preserve"><value>Move down: {0}</value></data>
+  <data name="Routine.CopyOrDelete" xml:space="preserve"><value>Copy or delete</value></data>
   <data name="Error.Activity.Exercise.Unknown" xml:space="preserve"><value>An exercise is no longer in the list. Remove it or update the app.</value></data>
   <data name="Error.Activity.Routine.Invalid" xml:space="preserve"><value>The routine cannot be saved like this. Check the name and the sets.</value></data>
   <data name="Error.Activity.Routine.Limit" xml:space="preserve"><value>You have 30 routines, which is the most possible. Delete one first.</value></data>

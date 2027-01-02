@@ -8,6 +8,7 @@ using Veyra.Shared.Screens;
 using Veyra.Shared.Tests.Fakes;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
+using Veyra.ViewModels.Drafts;
 using Veyra.ViewModels.Platform;
 using Veyra.ViewModels.Screens;
 using Veyra.ViewModels.Storage;
@@ -145,22 +146,22 @@ public sealed class GymRoutineTests : AppContext
 
 	#region Editing Tests
 	/// <summary>
-	/// A new routine needs a name and an exercise before it is sent, and then returns to the gym.
+	/// A new routine offers saving once it has an exercise, needs a name before it is sent, and then returns to the gym.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
 	public async Task Save_NewRoutine_ExplainsWhatIsMissingThenSends()
 	{
 		var screen = Render<GymRoutine>();
+		await ClickAsync(screen, "button.vy-add-exercise");
+		Assert.Empty(screen.FindAll("button.vy-save"));
+		await ClickAsync(screen, ".vy-selection .vy-exercise-choice");
+		await ClickAsync(screen, "button.vy-add-chosen");
 		await ClickAsync(screen, "button.vy-save");
 		await screen.WaitForAssertionAsync(() => Assert.Contains("Enter a name.", screen.Markup, StringComparison.Ordinal));
-		await screen.InvokeAsync(() => screen.Find("input.vy-routine-name").ChangeAsync(" Mine "));
-		await ClickAsync(screen, "button.vy-save");
-		await screen.WaitForAssertionAsync(() => Assert.NotEmpty(screen.FindAll("[role=alert]")));
 		Assert.Empty(Api.Bodies);
 
-		await screen.InvokeAsync(() => screen.Find("input.vy-exercise-search").InputAsync("squat"));
-		await ClickAsync(screen, ".vy-add-exercise .vy-exercise-choice");
+		await screen.InvokeAsync(() => screen.Find("input.vy-routine-name").ChangeAsync(" Mine "));
 		await ClickAsync(screen, "button.vy-save");
 
 		await screen.WaitForAssertionAsync(() => Assert.EndsWith("activity/gym", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal));
@@ -175,7 +176,8 @@ public sealed class GymRoutineTests : AppContext
 	public async Task Save_ChangedRoutine_SendsVersionAndOrder()
 	{
 		var screen = RenderSaved();
-		await ClickAsync(screen, "button.vy-move-up");
+		await ClickAsync(screen, "button.vy-open-exercise");
+		await ClickAsync(screen, "button.vy-move-down");
 		await ClickAsync(screen, "button.vy-save");
 
 		await screen.WaitForAssertionAsync(() => Assert.NotEmpty(Api.Bodies));
@@ -203,17 +205,175 @@ public sealed class GymRoutineTests : AppContext
 	}
 
 	/// <summary>
-	/// Removing the last set of an exercise removes the exercise, because a plan without sets cannot be saved.
+	/// The last set of an exercise stays, because a plan without sets cannot be saved; the exercise has its own button.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
 	[Fact]
-	public async Task RemoveSet_LastOne_RemovesExercise()
+	public async Task RemoveSet_LastOne_IsNotOffered()
 	{
 		var screen = RenderSaved();
+		await ClickAsync(screen, "button.vy-open-exercise");
 		await ClickAsync(screen, "button.vy-remove-set");
-		await screen.WaitForAssertionAsync(() => Assert.Equal(2, screen.FindAll(".vy-exercise").Count));
-		await ClickAsync(screen, "button.vy-remove-set");
-		await screen.WaitForAssertionAsync(() => Assert.Equal("Plank", Assert.Single(screen.FindAll(".vy-exercise h2")).TextContent));
+		await screen.WaitForAssertionAsync(() => Assert.True(Assert.Single(screen.FindAll("button.vy-remove-set")).HasAttribute("disabled")));
+
+		await ClickAsync(screen, "button.vy-remove-exercise");
+		await screen.WaitForAssertionAsync(() => Assert.Equal("Plank", Assert.Single(screen.FindAll(".vy-exercise h2 strong")).TextContent));
+	}
+
+	/// <summary>
+	/// Several exercises are chosen at once and added in the order they were tapped; a second tap takes one back.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Add_SeveralChosen_KeepsOrderOfTaps()
+	{
+		var screen = Render<GymRoutine>();
+		await ClickAsync(screen, "button.vy-add-exercise");
+		await ClickAsync(screen, ".vy-selection .vy-exercise-row:nth-child(1) .vy-exercise-choice");
+		await ClickAsync(screen, ".vy-selection .vy-exercise-row:nth-child(2) .vy-exercise-choice");
+		await ClickAsync(screen, ".vy-selection .vy-exercise-row:nth-child(1) .vy-exercise-choice");
+		await ClickAsync(screen, ".vy-selection .vy-exercise-row:nth-child(1) .vy-exercise-choice");
+		await screen.WaitForAssertionAsync(() => Assert.Equal(["2", "1"], screen.FindAll(".vy-tick").Select(tick => tick.TextContent), StringComparer.Ordinal));
+		await ClickAsync(screen, "button.vy-add-chosen");
+
+		await screen.WaitForAssertionAsync(() => Assert.Equal(["Squat", "Plank"], screen.FindAll(".vy-exercise h2 strong").Select(name => name.TextContent), StringComparer.Ordinal));
+		Assert.Empty(screen.FindAll(".vy-selection"));
+		Assert.Empty(screen.FindAll(".vy-plan"));
+	}
+
+	/// <summary>
+	/// Back and Escape close the selection, stay on the routine and add nothing.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Add_BackOrEscape_AddsNothing()
+	{
+		var screen = Render<GymRoutine>();
+		await ClickAsync(screen, "button.vy-add-exercise");
+		await ClickAsync(screen, ".vy-selection .vy-exercise-choice");
+		await screen.InvokeAsync(back.Press);
+		await screen.WaitForAssertionAsync(() => Assert.Empty(screen.FindAll(".vy-selection")));
+
+		await ClickAsync(screen, "button.vy-add-exercise");
+		await screen.InvokeAsync(() => screen.Find(".vy-selection").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" }));
+		await screen.WaitForAssertionAsync(() => Assert.Empty(screen.FindAll(".vy-selection")));
+		Assert.Empty(screen.FindAll(".vy-exercise"));
+		Assert.Equal(0, back.Answers);
+	}
+
+	/// <summary>
+	/// A new routine can start from a ready workout, which also names it.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task UseReady_NewRoutine_TakesExercisesAndName()
+	{
+		var screen = Render<GymRoutine>();
+		await ClickAsync(screen, ".vy-from-ready button");
+		await ClickAsync(screen, "button.vy-save");
+
+		await screen.WaitForAssertionAsync(() => Assert.NotEmpty(Api.Bodies));
+		var request = Assert.IsType<GymRoutineRequest>(Assert.Single(Api.Bodies));
+		Assert.Equal("Full legs", request.Name);
+		Assert.Equal("back-squat", Assert.Single(request.Exercises).Code);
+	}
+
+	/// <summary>
+	/// A closed exercise shows its plan in one line, in which equal sets appear once.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Render_ClosedExercise_SummarizesPlan()
+	{
+		var screen = RenderSaved();
+
+		var plan = await screen.WaitForElementAsync(".vy-open-exercise small");
+
+		Assert.Equal("Sets: 2 \u00b7 8 reps × 60 kg \u00b7 Rest: 1:30", plan.TextContent);
+	}
+
+	/// <summary>
+	/// A number typed in the first set also changes the equal sets after it.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Change_FirstWeight_ChangesEqualSets()
+	{
+		var screen = RenderSaved();
+		await ClickAsync(screen, "button.vy-open-exercise");
+		await screen.InvokeAsync(() => screen.Find("input.vy-weight").ChangeAsync("62.5"));
+		await ClickAsync(screen, "button.vy-save");
+
+		await screen.WaitForAssertionAsync(() => Assert.NotEmpty(Api.Bodies));
+		var update = Assert.IsType<UpdateGymRoutineRequest>(Assert.Single(Api.Bodies));
+		Assert.All(update.Routine.Exercises[0].Sets, set => Assert.Equal(new ExerciseSet(8, 62.5m), set));
+	}
+
+	/// <summary>
+	/// An empty number is explained when saving, and the exercise it belongs to opens.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Save_EmptyNumber_OpensItsExercise()
+	{
+		var screen = RenderSaved();
+		await ClickAsync(screen, "button.vy-open-exercise");
+		await screen.InvokeAsync(() => screen.Find("input.vy-reps").ChangeAsync(string.Empty));
+		await ClickAsync(screen, "button.vy-open-exercise");
+		await screen.WaitForAssertionAsync(() => Assert.Empty(screen.FindAll(".vy-plan")));
+		await ClickAsync(screen, "button.vy-save");
+
+		await screen.WaitForAssertionAsync(() => Assert.NotEmpty(screen.FindAll(".vy-plan-missing input[aria-invalid=true]")));
+		Assert.Contains("not filled in completely", screen.Markup, StringComparison.Ordinal);
+		Assert.Empty(Api.Bodies);
+	}
+
+	/// <summary>
+	/// The note has a field only when there is one or the person asks for it.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Note_None_AppearsWhenAsked()
+	{
+		var screen = Render<GymRoutine>();
+		await screen.WaitForElementAsync("button.vy-add-note");
+		Assert.Empty(screen.FindAll(".vy-routine-note"));
+		await ClickAsync(screen, "button.vy-add-note");
+		await screen.WaitForElementAsync(".vy-routine-note");
+	}
+
+	/// <summary>
+	/// A routine takes as many exercises as the server accepts and says that the others were left out.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Add_MoreThanLimit_AddsWhatFits()
+	{
+		var model = Services.GetRequiredService<GymRoutineViewModel>();
+		await model.LoadAsync(default);
+
+		model.Add([.. Enumerable.Repeat(model.Chooser.Prepare(Plank), WorkoutDraft.MaximumExercises + 1)]);
+
+		Assert.Equal(WorkoutDraft.MaximumExercises, model.Form?.Exercises.Count);
+		Assert.True(model.IsProblem);
+	}
+
+	/// <summary>
+	/// The open exercise stays open at its new place when it or its neighbour moves.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Move_OpenExercise_StaysOpen()
+	{
+		var model = Services.GetRequiredService<GymRoutineViewModel>();
+		model.RoutineId = Saved.Id;
+		await model.LoadAsync(default);
+		model.Toggle(0);
+
+		model.MoveDown(0);
+		Assert.True(model.IsOpen(1));
+		model.MoveDown(0);
+		Assert.True(model.IsOpen(0));
 	}
 
 	/// <summary>
@@ -315,7 +475,8 @@ public sealed class GymRoutineTests : AppContext
 	{
 		var navigation = Services.GetRequiredService<NavigationManager>();
 		var screen = RenderSaved();
-		await ClickAsync(screen, "button.vy-move-up");
+		await ClickAsync(screen, "button.vy-open-exercise");
+		await ClickAsync(screen, "button.vy-add-set");
 
 		await screen.InvokeAsync(() => navigation.NavigateTo("water"));
 		await screen.WaitForElementAsync("[role=alertdialog]");

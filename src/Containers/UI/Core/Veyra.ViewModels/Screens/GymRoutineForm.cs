@@ -78,7 +78,17 @@ public sealed class GymRoutineForm
 			return "Routine.NoExercise";
 		}
 
-		return Exercises.All(exercise => exercise.Sets.Count > 0 && exercise.Sets.All(set => set.Values.Fits(exercise.Measure))) ? null : "Routine.SetInvalid";
+		return FindInvalidExercise() is null ? null : "Routine.SetInvalid";
+	}
+
+	/// <summary>
+	/// Finds the first exercise without a set or with a set that is not filled in completely.
+	/// </summary>
+	/// <returns>Its position, or <see langword="null"/>.</returns>
+	public int? FindInvalidExercise()
+	{
+		var position = Exercises.ToList().FindIndex(exercise => exercise.Sets.Count == 0 || !exercise.Sets.All(set => set.Values.Fits(exercise.Measure)));
+		return position < 0 ? null : position;
 	}
 
 	/// <summary>

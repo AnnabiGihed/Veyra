@@ -31,6 +31,7 @@ public sealed partial class MainLayout : IDisposable
 		new("pantry", "Nav.Pantry", "kitchen", IsInBar: false, IsInDemo: false),
 		new("health", "Nav.Health", "favorite", IsInBar: false, IsInDemo: false),
 		new("activity", "Nav.Activity", "directions_walk", IsInBar: false, IsInDemo: false),
+		new("activity/gym", "Gym.Title", "fitness_center", IsInBar: false, IsInDemo: false),
 		new("supplements", "Nav.Supplements", "medication", IsInBar: false, IsInDemo: false),
 		new("profile", "Nav.Profile", "person", IsInBar: false, IsInDemo: false),
 		new("settings", "Nav.Settings", "settings", IsInBar: false, IsInDemo: false),
@@ -106,6 +107,12 @@ public sealed partial class MainLayout : IDisposable
 	/// </summary>
 	private IEnumerable<Destination> Offered =>
 		Destinations.Where(destination => destination.IsInDemo || Sessions.State != SessionState.Demo);
+
+	/// <summary>
+	/// Gets the section the screen shown belongs to, or <see langword="null"/>. The longest address wins, so that the gym is
+	/// a section of its own within the activity.
+	/// </summary>
+	private Destination? CurrentSection => Destinations.Where(Covers).MaxBy(destination => destination.Path.Length);
 
 	/// <summary>
 	/// Gets the address shown, without its query.
@@ -188,7 +195,7 @@ public sealed partial class MainLayout : IDisposable
 	/// </summary>
 	private void GoBack()
 	{
-		var section = Array.Find(Destinations, IsCurrent)?.Path ?? string.Empty;
+		var section = CurrentSection?.Path ?? string.Empty;
 		if (trail.FindPrevious(section) is { } previous)
 		{
 			goingBackTo = previous;
@@ -235,14 +242,22 @@ public sealed partial class MainLayout : IDisposable
 
 	#region Private Helpers
 	/// <summary>
-	/// Tells whether the screen shown belongs to a section.
+	/// Tells whether a section is marked as the one shown.
 	/// </summary>
 	/// <param name="destination">The section.</param>
-	/// <returns><see langword="true"/> when the first segment of the address is the section or one of its parts.</returns>
-	private bool IsCurrent(Destination destination)
+	/// <returns><see langword="true"/> for one section at most.</returns>
+	private bool IsCurrent(Destination destination) => destination == CurrentSection;
+
+	/// <summary>
+	/// Tells whether the address shown lies within a section.
+	/// </summary>
+	/// <param name="destination">The section.</param>
+	/// <returns><see langword="true"/> when the address is the section, a screen under it or one of its parts.</returns>
+	private bool Covers(Destination destination)
 	{
 		var first = CurrentPath.Split('/')[0];
-		return string.Equals(first, destination.Path, StringComparison.OrdinalIgnoreCase)
+		return string.Equals(CurrentPath, destination.Path, StringComparison.OrdinalIgnoreCase)
+			|| (destination.Path.Length > 0 && CurrentPath.StartsWith($"{destination.Path}/", StringComparison.OrdinalIgnoreCase))
 			|| destination.Children.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(first, StringComparer.OrdinalIgnoreCase);
 	}
 	#endregion

@@ -2,6 +2,8 @@ namespace Veyra.Shared.Screens;
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Veyra.Shared.Components;
+using Veyra.ViewModels.Drafts;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -35,6 +37,16 @@ public partial class GymRoutine
 
 	#region Fields
 	/// <summary>
+	/// Tells whether the person is choosing exercises for the routine.
+	/// </summary>
+	private bool isAdding;
+
+	/// <summary>
+	/// Tells whether the person asked for the field of the note, which stays hidden while there is none.
+	/// </summary>
+	private bool isNoting;
+
+	/// <summary>
 	/// The address the person wanted to go to without saving, while they are asked.
 	/// </summary>
 	private string? leavingTo;
@@ -64,6 +76,16 @@ public partial class GymRoutine
 	#endregion
 
 	#region Event Handlers
+	/// <summary>
+	/// Adds the chosen exercises to the routine.
+	/// </summary>
+	/// <param name="exercises">The exercises, in order.</param>
+	private void Add(IReadOnlyList<DraftExercise> exercises)
+	{
+		isAdding = false;
+		Model.Add(exercises);
+	}
+
 	/// <summary>
 	/// Opens or closes the guide of an exercise.
 	/// </summary>
@@ -124,6 +146,20 @@ public partial class GymRoutine
 			isLeaving = true;
 			Navigation.NavigateTo(target, replace: true);
 		}
+	}
+	#endregion
+
+	#region Private Helpers
+	/// <summary>
+	/// Writes the plan of an exercise in one line: how many sets, what they are and the rest.
+	/// </summary>
+	/// <param name="exercise">The exercise.</param>
+	/// <returns>The line, in which equal sets appear once.</returns>
+	private string Summarize(DraftExercise exercise)
+	{
+		var sets = exercise.Sets.Select(set => SetText.Of(Words, set.Values)).Where(text => text.Length > 0).Distinct(StringComparer.Ordinal);
+		var rest = SetText.Duration(exercise.RestSeconds) is { } duration ? F("Gym.RestLeft", duration) : null;
+		return string.Join(" \u00b7 ", new[] { F("Routine.Sets", exercise.Sets.Count), string.Join(", ", sets), rest }.Where(part => !string.IsNullOrEmpty(part)));
 	}
 	#endregion
 }

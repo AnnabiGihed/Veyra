@@ -1,6 +1,6 @@
 @typeparam TValue
 
-<label class="vy-field">@Label<input @attributes="Attributes" type="text" inputmode="@(IsWhole ? "numeric" : "decimal")" value="@text" aria-invalid="@(isInvalid ? "true" : null)" @onchange="ChangeAsync" />@if (Note is not null)
+<label class="vy-field">@Label<input @attributes="Attributes" type="text" inputmode="@(IsWhole ? "numeric" : "decimal")" value="@text" aria-invalid="@(isInvalid || IsIncomplete ? "true" : null)" @onchange="ChangeAsync" />@if (Note is not null)
 {
 	<small>@Note</small>
 }</label>

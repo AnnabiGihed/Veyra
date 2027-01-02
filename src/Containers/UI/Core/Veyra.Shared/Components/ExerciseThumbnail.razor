@@ -1,0 +1,8 @@
+@if (Guides.FindFacts(Code)?.Drawing is { } drawing)
+{
+	<ExerciseDrawing Name="@drawing" />
+}
+else
+{
+	<span class="vy-drawing vy-drawing-none"><RadzenIcon Icon="fitness_center" aria-hidden="true" /></span>
+}

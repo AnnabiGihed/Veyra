@@ -1,0 +1,23 @@
+@inherits WordedComponent
+
+<BackAction Do="Closed" />
+<div class="vy-guide vy-selection vy-tone-activity" role="dialog" aria-modal="true" aria-label="@T("Gym.AddExercises")" @onkeydown="OnKeyDownAsync">
+	<div class="vy-guide-page">
+		<div class="vy-row">
+			<h2>@T("Gym.AddExercises")</h2>
+			<button type="button" class="vy-icon-button vy-selection-close" aria-label="@T("Common.Close")" @ref="closeButton" @onclick="Closed"><RadzenIcon Icon="close" aria-hidden="true" /></button>
+		</div>
+		<ExercisePicker Chooser="Chooser" Chosen="chosen" Picked="Toggle" Explained="Explained" />
+		<Fold Title="@T("Gym.OwnNote")" Icon="edit" Class="vy-own">
+			<label class="vy-field">@T("Gym.OwnName")<input type="text" maxlength="80" class="vy-own-name" @bind="Chooser.OwnName" @bind:event="oninput" /></label>
+			<SelectField Label="@T("Gym.Measure")" @bind-Value="Chooser.OwnMeasure" Choices="Choices<ExerciseMeasure>()" />
+			<RadzenButton class="vy-add-own vy-wide" Text="@T("Gym.AddOwn")" ButtonStyle="ButtonStyle.Light" Disabled="string.IsNullOrWhiteSpace(Chooser.OwnName)" Click="AddAsync" />
+		</Fold>
+	</div>
+	@if (chosen.Count > 0)
+	{
+		<div class="vy-selection-bar">
+			<RadzenButton class="vy-add-chosen vy-wide" Text="@F("Gym.AddChosen", chosen.Count)" Icon="add" Click="AddAsync" />
+		</div>
+	}
+</div>

@@ -2,6 +2,7 @@ namespace Veyra.Shared.Screens;
 
 using Microsoft.AspNetCore.Components;
 using Veyra.ViewModels.Api.Contracts;
+using Veyra.ViewModels.Drafts;
 using Veyra.ViewModels.Screens;
 
 /// <summary>
@@ -19,7 +20,25 @@ public partial class Gym
 	private NavigationManager Navigation { get; set; } = default!; // Set by the renderer before use.
 	#endregion
 
+	#region Fields
+	/// <summary>
+	/// Tells whether the person is choosing exercises for the running workout.
+	/// </summary>
+	private bool isAdding;
+	#endregion
+
 	#region Event Handlers
+	/// <summary>
+	/// Adds the chosen exercises to the running workout.
+	/// </summary>
+	/// <param name="exercises">The exercises, in order.</param>
+	/// <returns>A task that completes when they are saved on the phone.</returns>
+	private Task AddAsync(IReadOnlyList<DraftExercise> exercises)
+	{
+		isAdding = false;
+		return Model.AddAsync(exercises, Cancel);
+	}
+
 	/// <summary>
 	/// Opens or closes the guide of an exercise.
 	/// </summary>
