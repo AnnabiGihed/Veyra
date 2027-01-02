@@ -83,6 +83,15 @@
 
 ### Fixed
 
+- An alarm on a locked phone no longer stops sounding while the phone keeps
+  vibrating. When Android shows the alarm as a notification first, the alarm
+  screen takes over the sound as soon as it opens.
+- An alarm starts sooner after the phone slept, so that Android does not refuse
+  its sound.
+- An alarm plays a sound of Veyra when the phone has no alarm sound or cannot
+  play it.
+- An alarm raises an alarm volume below half to half while it rings, and puts
+  it back afterwards.
 - A workout that you log and that your watch records too counts once in the day
   and in the water target. Your own entry is the one that counts. Both records
   stay in `GET /api/v1/activity/sessions` and in the export.

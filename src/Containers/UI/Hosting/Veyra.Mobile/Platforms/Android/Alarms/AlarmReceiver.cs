@@ -10,17 +10,18 @@ using Veyra.ViewModels.Device;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 12-2026
-/// Purpose     : Receives an alarm when its time comes: records the delivery, then starts the ringing service or posts the
-///               fallback notification.
+/// Purpose     : Receives an alarm when its time comes: starts the ringing service or posts the fallback notification, then
+///               records the delivery.
 /// </summary>
 [BroadcastReceiver(Enabled = true, Exported = false, DirectBootAware = true)]
 public sealed class AlarmReceiver : BroadcastReceiver
 {
 	#region Static Instances
 	/// <summary>
-	/// How long the delivery record may delay the sound.
+	/// How long taking the person's language may delay the sound. Android lets an app start the ringing service for only
+	/// about ten seconds after the alarm, and starting the app has to fit in as well.
 	/// </summary>
-	private static readonly TimeSpan RecordLimit = TimeSpan.FromSeconds(3);
+	private static readonly TimeSpan LanguageLimit = TimeSpan.FromSeconds(1);
 	#endregion
 
 	#region Public Methods
@@ -95,25 +96,26 @@ public sealed class AlarmReceiver : BroadcastReceiver
 			}
 		}
 
-		// A delivery can also end an alarm as missed, which the app has to learn.
+		// Recorded only now, so that it cannot delay the sound. A delivery can also end an alarm as missed.
 		await HostServices.Get<AlarmJournal>().FlushAsync(CancellationToken.None).ConfigureAwait(false);
 	}
 
 	/// <summary>
-	/// Records the delivery and takes the person's language, without ever delaying the sound for long.
+	/// Takes the person's language, without ever delaying the sound for long.
 	/// </summary>
 	/// <param name="context">The context.</param>
 	/// <returns>A task that completes when the alarm can sound.</returns>
 	private static async Task PrepareAsync(Context context)
 	{
-		using var limit = new CancellationTokenSource(RecordLimit);
+		if (!DeviceEventReceiver.IsUnlocked(context))
+		{
+			return;
+		}
+
+		using var limit = new CancellationTokenSource(LanguageLimit);
 		try
 		{
-			await HostServices.Get<AlarmJournal>().FlushAsync(limit.Token).WaitAsync(RecordLimit).ConfigureAwait(false);
-			if (DeviceEventReceiver.IsUnlocked(context))
-			{
-				await HostServices.Get<DeviceRestore>().ApplyLanguageAsync(limit.Token).ConfigureAwait(false);
-			}
+			await HostServices.Get<DeviceRestore>().ApplyLanguageAsync(limit.Token).WaitAsync(LanguageLimit, CancellationToken.None).ConfigureAwait(false);
 		}
 
 		// Nothing may keep the alarm from sounding.

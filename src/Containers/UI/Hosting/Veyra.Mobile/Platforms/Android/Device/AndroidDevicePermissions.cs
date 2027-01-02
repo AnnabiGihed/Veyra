@@ -108,7 +108,8 @@ public sealed class AndroidDevicePermissions : IDevicePermissions
 	}
 
 	/// <summary>
-	/// Says whether an alarm would make no sound.
+	/// Says whether an alarm might make no sound. A ringing alarm raises a volume of zero, but its fallback notification
+	/// cannot.
 	/// </summary>
 	/// <param name="context">The context.</param>
 	/// <returns>True when the alarm volume is zero or total silence is on.</returns>

@@ -12,7 +12,7 @@ public sealed record AlarmPermissions(bool CanScheduleExactAlarms, bool CanUseFu
 {
 	#region Properties
 	/// <summary>
-	/// Gets a value indicating whether an alarm would make no sound: the alarm volume is zero or total silence is on.
+	/// Gets a value indicating whether an alarm might make no sound: the alarm volume is zero or total silence is on.
 	/// </summary>
 	public bool IsSilenced { get; init; }
 	#endregion

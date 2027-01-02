@@ -2,6 +2,7 @@ namespace Veyra.Mobile;
 
 using Android.App;
 using Android.Runtime;
+using Veyra.Mobile.Alarms;
 
 /// <summary>
 /// Author      : Gihed Annabi
@@ -25,6 +26,14 @@ public sealed class MainApplication : MauiApplication
 	#endregion
 
 	#region Overrides
+	/// <inheritdoc />
+	public override void OnCreate()
+	{
+		// Nothing rings yet, so a raised volume is left over from an alarm that Android ended together with the app.
+		new AlarmStreamVolume(this).Restore();
+		base.OnCreate();
+	}
+
 	/// <inheritdoc />
 	protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
 	#endregion

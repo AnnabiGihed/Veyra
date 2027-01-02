@@ -93,6 +93,21 @@ public sealed class DeviceRulesTests
 		Assert.Equal(expected, VolumeRamp.At(TimeSpan.FromSeconds(seconds)), 3);
 
 	/// <summary>
+	/// A volume under half is raised to half, and a louder one is left alone.
+	/// </summary>
+	/// <param name="current">The volume of the phone.</param>
+	/// <param name="highest">The highest volume.</param>
+	/// <param name="expected">The volume to raise to, or null.</param>
+	[Theory]
+	[InlineData(0, 7, 4)]
+	[InlineData(3, 7, 4)]
+	[InlineData(4, 7, null)]
+	[InlineData(7, 15, 8)]
+	[InlineData(15, 15, null)]
+	public void RaiseTo_AlarmVolume_IsAtLeastHalf(int current, int highest, int? expected) =>
+		Assert.Equal(expected, AlarmVolume.RaiseTo(current, highest));
+
+	/// <summary>
 	/// Every language has its own words.
 	/// </summary>
 	[Fact]

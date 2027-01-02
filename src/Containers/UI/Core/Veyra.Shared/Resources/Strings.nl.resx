@@ -657,7 +657,7 @@
   <data name="Enum.AlarmWarning.AlarmMissed" xml:space="preserve"><value>Een geplande wekker is niet afgegaan.</value></data>
   <data name="Enum.AlarmWarning.RestoreRequired" xml:space="preserve"><value>De wekkers moeten worden hersteld. Open de app online.</value></data>
   <data name="Enum.AlarmWarning.UpdateRequired" xml:space="preserve"><value>Werk de app bij. Ze kan de nieuwe wekkergegevens niet lezen.</value></data>
-  <data name="Enum.AlarmWarning.SoundOff" xml:space="preserve"><value>Het wekkervolume staat uit of volledige stilte staat aan. Je zou een wekker niet horen.</value></data>
+  <data name="Enum.AlarmWarning.SoundOff" xml:space="preserve"><value>Het wekkervolume staat uit of volledige stilte staat aan. Je hoort een wekker misschien niet.</value></data>
   <data name="Enum.AlarmWarning.ExactAlarmsOff" xml:space="preserve"><value>Exacte alarmen zijn niet toegestaan. Wekkers komen te laat, alleen als melding.</value></data>
   <data name="Shopping.Substituted" xml:space="preserve"><value>{0} wordt gekocht in plaats van {1}.</value></data>
   <data name="Shopping.UndoReplace" xml:space="preserve"><value>Terug naar {0}</value></data>

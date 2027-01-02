@@ -15,6 +15,10 @@ in December 2026. The emulator run did not cover these checks:
 - Health Connect
 - comparing button and gesture navigation
 
+A second emulator run in January 2027 covered only the sound: a locked phone
+with exact alarms off, another notification while the alarm rings, no alarm
+sound on the phone, and the raised volume after Snooze and Dismiss.
+
 ## Before you start
 
 - Install the signed Android package (APK) on the phone. The
@@ -42,9 +46,12 @@ later on at least one of them, and an older version on another.
 1. Turn off "Alarms and reminders" for Veyra in the Android settings. One
    notification appears after the wake time. On the emulator it came one to
    three minutes late. It repeats the alarm sound and has a Dismiss button.
-   Opening the notification shade silences it.
+   Opening the notification shade, or another notification, silences it. Keep
+   the phone unlocked and in use for this check.
+1. Repeat the previous check with the phone locked, and send another
+   notification to the phone. The alarm screen opens and keeps sounding.
 1. Repeat the previous check and tap the notification. The alarm screen opens
-   and offers only Dismiss.
+   and rings, with Snooze and Dismiss.
 1. Repeat it once more and ignore the notification. After about 10 minutes, or
    a little later, the notification disappears. The app reports the alarm as
    missed the next time it runs.
@@ -61,6 +68,10 @@ later on at least one of them, and an older version on another.
    missed notice appears.
 1. Force-stop the app in the Android settings while an alarm rings. Open the
    app 30 minutes later. It reports the alarm as missed.
+1. Set the alarm volume to its lowest step and let an alarm ring. The volume
+   rises to half, and returns to the lowest step after Dismiss.
+1. Choose no alarm sound in the phone settings and let an alarm ring. The sound
+   of Veyra plays.
 1. Set the alarm volume to zero, and then try total silence. The Alarms screen
    warns in both cases. Skip the zero volume on a phone that does not allow it.
 1. Change the time zone of the phone. The app does not move the wake time

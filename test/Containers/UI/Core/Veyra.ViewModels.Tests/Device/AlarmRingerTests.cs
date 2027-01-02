@@ -97,6 +97,21 @@ public sealed class AlarmRingerTests : IDisposable
 	}
 
 	/// <summary>
+	/// Verifies that an alarm may still ring until the end of the late window and not after it.
+	/// </summary>
+	[Fact]
+	public void IsTooLate_AroundTheLateWindow_ChangesAfterItsEnd()
+	{
+		Arm(1, id);
+		var alarm = Assert.Single(book.All());
+
+		clock.SetUtcNow(alarm.NextRingUtc + AlarmBook.LateLimit);
+		Assert.False(ringer.IsTooLate(alarm));
+		clock.Advance(TimeSpan.FromSeconds(1));
+		Assert.True(ringer.IsTooLate(alarm));
+	}
+
+	/// <summary>
 	/// Verifies that the backup rings when the alarm itself never arrived.
 	/// </summary>
 	[Fact]
