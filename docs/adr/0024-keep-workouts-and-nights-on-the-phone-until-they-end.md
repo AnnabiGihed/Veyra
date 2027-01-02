@@ -60,8 +60,8 @@ send each as one action at the end.
 - Another device of the same account does not see the open record and keeps its
   reminders.
 - A search inside the exercises of all sessions is slower than with a table.
-- A workout that a watch also records counts twice, because nothing compares
-  the two sessions yet.
+- A watch may record the same workout. The server counts it once only when the
+  logged time covers at least half of it. Otherwise it counts twice.
 
 ## Alternatives considered
 

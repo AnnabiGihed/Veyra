@@ -162,6 +162,12 @@ before a release.
 The Health Connect import needs Android 14 or later. It reads at most the
 30 days before the user first allowed it, unless Android allows more.
 
+When an activity that the user logged covers at least half of an imported one,
+both are the same workout. The day and the water target then count the logged
+one only. Both records stay stored, listed at
+`GET /api/v1/activity/sessions` and exported. Two logged activities always both
+count. A workout logged at another time than it happened is not recognized.
+
 ## Session on the phone
 
 - Only a refused refresh token (401) ends the session. After any other failure

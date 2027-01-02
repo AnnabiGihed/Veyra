@@ -1,0 +1,93 @@
+name: SonarQube Cloud
+
+# Sends the code and the test coverage to SonarQube Cloud. It builds the solution a second time, because the scanner
+# switches off "warnings as errors" in the build it records, and the .NET quality gate depends on that setting.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: sonarqube-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  analyze:
+    name: Analyze the code and its coverage
+    # The variable stays unset until the owner added the token and switched off the automatic analysis, which refuses a
+    # second analysis next to it. A pull request from a fork or from Dependabot never receives the token.
+    if: >-
+      vars.SONAR_ANALYSIS == 'true'
+      && github.actor != 'dependabot[bot]'
+      && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The full history tells SonarQube Cloud who changed which line, and when.
+          fetch-depth: 0
+
+      - name: Install the .NET SDK from global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # The Android build needs it, and so does the scanner.
+      - name: Install Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install the MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Restore
+        env:
+          NuGetPackageSourceCredentials_pivot: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet tool restore
+          dotnet restore Veyra.slnx -p:Configuration=Release
+
+      - name: Install the Android SDK packages the build needs
+        run: >
+          dotnet build src/Containers/UI/Hosting/Veyra.Mobile/Veyra.Mobile.csproj -c Release --no-restore
+          -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True
+
+      # The Android platform code runs on a phone only, so no test on this runner can cover it.
+      - name: Start the analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner begin /k:"AnnabiGihed_Veyra" /o:"annabigihed" \
+            /d:sonar.host.url="https://sonarcloud.io" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.cs.opencover.reportsPaths="TestResults/*/coverage.opencover.xml" \
+            /d:sonar.exclusions="**/Migrations/**,**/*.Designer.cs" \
+            /d:sonar.coverage.exclusions="src/Containers/UI/Hosting/Veyra.Mobile/Platforms/**"
+
+      - name: Build
+        run: dotnet build Veyra.slnx --configuration Release --no-restore
+
+      # The PostgreSQL tests start their own containers with the runner's Docker.
+      - name: Test with coverage
+        run: >
+          dotnet test Veyra.slnx --configuration Release --no-build --results-directory TestResults
+          --collect "XPlat Code Coverage;Format=opencover"
+
+      - name: Send the analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"

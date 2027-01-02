@@ -47,6 +47,24 @@ dotnet test test/Containers/API/Veyra.ApiService.Tests --filter OpenApiContractT
 Remove-Item Env:VEYRA_UPDATE_CONTRACT
 ```
 
+## Show the test coverage in SonarQube Cloud
+
+The automatic analysis of SonarQube Cloud runs no tests, so it reports 0.0%
+coverage. The [analysis workflow](../../.github/workflows/sonarqube.yml) runs
+the tests and sends the coverage. It is skipped until an administrator of the
+repository sets it up once:
+
+1. In SonarQube Cloud, open the Veyra project, then **Administration** >
+   **Analysis Method**, and switch **Automatic Analysis** off. The two kinds of
+   analysis cannot run together.
+1. Create an analysis token in your SonarQube Cloud account.
+1. In the GitHub repository settings, add the token as the Actions secret
+   `SONAR_TOKEN`.
+1. Add the Actions variable `SONAR_ANALYSIS` with the value `true`.
+1. After the first successful run, make the SonarQube Cloud check required on
+   `main`. It then blocks a merge that adds bugs, weak security or duplicated
+   code. It does not ask for a minimum coverage.
+
 ## Before implementing a feature
 
 1. Read the [release scope](../reference/release-scope.md) and the

@@ -42,3 +42,7 @@ deviations in `.editorconfig` until March 14, 2027:
   spacing. This extends [ADR-0014](docs/adr/0014-preserve-pivot-region-spacing.md).
 - CA1716 no longer checks namespaces, because the `Shared` folders produce a
   name that it rejects.
+
+The [SonarQube Cloud analysis](.github/workflows/sonarqube.yml) leaves the
+Android platform code of `Veyra.Mobile` out of the coverage, because that code
+runs on a phone only.
