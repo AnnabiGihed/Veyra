@@ -1,0 +1,35 @@
+@inherits WordedComponent
+
+@{
+	var columns = SetColumn.Of(Exercise.Measure);
+}
+<div class="vy-plan" style="--vy-columns: @columns.Count" role="table" aria-label="@Name">
+	<div class="vy-plan-row vy-plan-head" role="row">
+		<span role="columnheader">@T("Gym.Set")</span>
+		@foreach (var column in columns)
+		{
+			<span role="columnheader" @key="column.Class">@T(column.LabelKey)</span>
+		}
+		<span role="columnheader" aria-label="@T("Common.Remove")"></span>
+	</div>
+	@for (var position = 0; position < Exercise.Sets.Count; position++)
+	{
+		var index = position;
+		var values = Exercise.Sets[index].Values;
+		var title = F("Gym.SetNumber", index + 1);
+		var isComplete = values.Fits(Exercise.Measure);
+		<div class="vy-plan-row @(isComplete ? null : "vy-plan-missing")" role="row" @key="index">
+			<strong role="rowheader" aria-label="@title">@(index + 1)</strong>
+			@foreach (var column in columns)
+			{
+				<div role="cell" @key="column.Class">
+					<NumberField Label="" Value="column.Read(values)" ValueChanged="@((decimal? value) => ChangeAsync(index, column.Write(values, value)))" class="@column.Class" IsIncomplete="!isComplete" aria-label="@($"{title}: {T(column.LabelKey)}")" />
+				</div>
+			}
+			<div role="cell">
+				<button type="button" class="vy-icon-button vy-remove-set" disabled="@(Exercise.Sets.Count == 1)" aria-label="@F("Common.RemoveNamed", title)" @onclick="() => Changed.InvokeAsync(Exercise.RemoveSet(index))"><RadzenIcon Icon="close" aria-hidden="true" /></button>
+			</div>
+		</div>
+	}
+</div>
+<RadzenButton class="vy-add-set vy-wide" Text="@T("Gym.AddSet")" Icon="add" ButtonStyle="ButtonStyle.Light" Disabled="Exercise.Sets.Count is 0 or >= PlannedExercise.MaximumSets" Click="() => Changed.InvokeAsync(Exercise.AddSet())" />

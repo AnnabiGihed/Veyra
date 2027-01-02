@@ -35,9 +35,7 @@
 				<RestField Value="exercise.RestSeconds" ValueChanged="@(rest => Model.ChangeAsync(index, current => current with { RestSeconds = rest }, Cancel))" />
 			</section>
 		}
-		<Fold Title="@T("Gym.AddExercise")" Icon="add_circle" Class="vy-add-exercise" IsOpen="draft.Exercises.Count == 0">
-			<ExercisePicker Chooser="Model.Chooser" Picked="@(choice => Model.AddAsync(choice, Cancel))" OwnPicked="() => Model.AddOwnAsync(Cancel)" Explained="Explain" />
-		</Fold>
+		<RadzenButton class="vy-add-exercise vy-wide" Text="@T("Gym.AddExercises")" Icon="add" ButtonStyle="@(draft.Exercises.Count == 0 ? ButtonStyle.Primary : ButtonStyle.Light)" Click="() => isAdding = true" />
 		<Panel Title="@T("Gym.Finish")" Icon="flag" Tone="Tone.Activity">
 			<StepField Class="vy-gym-minutes" Label="@T("Gym.Duration")" Step="5" Minimum="GymViewModel.MinimumMinutes" Maximum="GymViewModel.MaximumMinutes" Value="Model.Minutes ?? Model.ElapsedMinutes" ValueChanged="@(value => Model.Minutes = (int?)value)" />
 			<PresetChips Label="@T("Gym.Duration")" Choices="@Counts("Common.Minutes", 30, 45, 60, 75, 90, 120)" @bind-Value="Model.Minutes" />
@@ -84,7 +82,7 @@
 					</div>
 				}
 			</div>
-			<a class="rz-button rz-light rz-shade-default vy-wide vy-button-link vy-new-routine" href="activity/gym/routines/new">@T("Routine.New")</a>
+			<a class="rz-button rz-light rz-shade-default vy-wide vy-button-link vy-new-routine" href="activity/gym/routines/new"><RadzenIcon Icon="add" aria-hidden="true" />@T("Routine.New")</a>
 		</Panel>
 		<Panel Title="@T("Gym.Start")" Icon="fitness_center" Tone="Tone.Activity">
 			<p class="vy-note">@T("Gym.StartNote")</p>
@@ -127,4 +125,8 @@
 		<a class="vy-link vy-browse" href="activity/gym/exercises"><span>@T("Guide.Browse")</span><RadzenIcon Icon="chevron_right" aria-hidden="true" /></a>
 	}
 </ScreenFrame>
+@if (isAdding)
+{
+	<ExerciseSelection Chooser="Model.Chooser" Added="AddAsync" Closed="() => isAdding = false" Explained="Explain" />
+}
 <ExerciseGuide Chooser="Model.Chooser" Closed="() => Explain(null)" />

@@ -30,9 +30,9 @@ public sealed class ExerciseChooser(ILocalizer localizer, ExerciseGuides guides)
 
 	#region Properties
 	/// <summary>
-	/// Gets or sets the part of the body whose exercises are shown.
+	/// Gets or sets the part of the body whose exercises are shown, or <see langword="null"/> for the whole body.
 	/// </summary>
-	public BodyArea Area { get; set; } = BodyArea.Chest;
+	public BodyArea? Area { get; set; }
 
 	/// <summary>
 	/// Gets or sets what the shown exercises need, or <see langword="null"/> for everything.
@@ -79,7 +79,7 @@ public sealed class ExerciseChooser(ILocalizer localizer, ExerciseGuides guides)
 	public IReadOnlyList<ExerciseView> FindExercises()
 	{
 		var term = Term.Trim();
-		var found = exercises.Where(exercise => term.Length == 0 ? exercise.Area == Area : Contains(exercise.Name, term));
+		var found = exercises.Where(exercise => term.Length == 0 ? Area is null || exercise.Area == Area : Contains(exercise.Name, term));
 		return
 		[
 			.. found
@@ -125,6 +125,17 @@ public sealed class ExerciseChooser(ILocalizer localizer, ExerciseGuides guides)
 	{
 		ArgumentNullException.ThrowIfNull(exercise);
 		return DraftExercise.Create(exercise.Code, null, exercise.Measure, exercise.Area, FindLast(exercise.Code, null, exercise.Measure)?.Exercise.Sets);
+	}
+
+	/// <summary>
+	/// Prepares the exercises of a ready workout that are still listed, with the sets of the last time.
+	/// </summary>
+	/// <param name="workout">The ready workout.</param>
+	/// <returns>The exercises with no set done.</returns>
+	public IReadOnlyList<DraftExercise> PrepareReady(WorkoutView workout)
+	{
+		ArgumentNullException.ThrowIfNull(workout);
+		return [.. workout.Exercises.Select(Find).OfType<ExerciseView>().Where(exercise => Enum.IsDefined(exercise.Measure)).Select(Prepare)];
 	}
 
 	/// <summary>

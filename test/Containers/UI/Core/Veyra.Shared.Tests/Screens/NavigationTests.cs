@@ -48,6 +48,25 @@ public sealed class NavigationTests : AppContext
 	}
 
 	/// <summary>
+	/// The gym is a section of its own, so its screens mark only the gym and not the activity around it.
+	/// </summary>
+	/// <param name="path">The address shown.</param>
+	/// <param name="section">The marked section.</param>
+	[Theory]
+	[InlineData("activity", "activity")]
+	[InlineData("activity/gym", "activity/gym")]
+	[InlineData("activity/gym/routines/new", "activity/gym")]
+	public void Menu_GymScreen_MarksGymOnly(string path, string section)
+	{
+		UseFakes();
+		Services.GetRequiredService<NavigationManager>().NavigateTo(path);
+
+		var layout = Render<MainLayout>();
+
+		Assert.Equal(section, Assert.Single(layout.FindAll("nav.vy-side [aria-current]")).GetAttribute("href"));
+	}
+
+	/// <summary>
 	/// The menu lists every section, hides the page behind it and closes when a section is opened.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
@@ -60,7 +79,7 @@ public sealed class NavigationTests : AppContext
 
 		await layout.InvokeAsync(() => layout.Find("button.vy-menu").ClickAsync(new MouseEventArgs()));
 		Assert.True(IsOpen(layout));
-		Assert.Equal(13, layout.FindAll("nav.vy-side a").Count);
+		Assert.Equal(14, layout.FindAll("nav.vy-side a").Count);
 		Assert.Equal("true", layout.Find("button.vy-menu").GetAttribute("aria-expanded"));
 		Assert.True(layout.Find("div.vy-page").HasAttribute("inert"));
 

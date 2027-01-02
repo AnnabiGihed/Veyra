@@ -16,9 +16,9 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 {
 	#region Fields
 	/// <summary>
-	/// The set whose values are shown, or <see langword="null"/> for none.
+	/// The position of the exercise whose sets are shown, or <see langword="null"/> for none.
 	/// </summary>
-	private (int Exercise, int Set)? opened;
+	private int? opened;
 	#endregion
 
 	#region Properties
@@ -36,6 +36,11 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 	/// Gets the exercises to choose from.
 	/// </summary>
 	public ExerciseChooser Chooser { get; } = new(services.Localizer, guides);
+
+	/// <summary>
+	/// Gets the ready workouts a new routine can start from.
+	/// </summary>
+	public IReadOnlyList<WorkoutView> Workouts { get; private set; } = [];
 
 	/// <summary>
 	/// Gets a value indicating whether something was changed and not saved.
@@ -62,28 +67,40 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 	public void Annotate(string? note) => Edit(form => form.Note = note);
 
 	/// <summary>
-	/// Adds a listed exercise with the sets of the last time.
+	/// Adds exercises, as many as a routine has room for. A single one opens, because its sets are next; of several, the
+	/// list stays in sight.
 	/// </summary>
-	/// <param name="exercise">The exercise.</param>
-	public void Add(ExerciseView exercise)
+	/// <param name="exercises">The exercises, in order.</param>
+	public void Add(IReadOnlyList<DraftExercise> exercises)
 	{
-		Chooser.Term = string.Empty;
-		Add(Chooser.Prepare(exercise));
-	}
-
-	/// <summary>
-	/// Adds an exercise that is not listed.
-	/// </summary>
-	public void AddOwn()
-	{
-		if (Chooser.PrepareOwn() is not { } exercise)
+		ArgumentNullException.ThrowIfNull(exercises);
+		if (Form is not { } form)
 		{
-			Say("Common.NameMissing", isProblem: true);
 			return;
 		}
 
-		Chooser.OwnName = string.Empty;
-		Add(exercise);
+		var before = form.Exercises.Count;
+		var added = exercises.Take(WorkoutDraft.MaximumExercises - before).Select(exercise => exercise with { Sets = [.. exercise.Sets.Take(PlannedExercise.MaximumSets)] }).ToList();
+		opened = added.Count == 1 ? before : null;
+		Edit(current => current.Exercises = [.. current.Exercises, .. added]);
+		if (added.Count < exercises.Count)
+		{
+			Say("Gym.TooMany", isProblem: true);
+		}
+	}
+
+	/// <summary>
+	/// Fills the routine from a ready workout, and takes over its name when the routine has none.
+	/// </summary>
+	/// <param name="workout">The ready workout.</param>
+	public void UseReady(WorkoutView workout)
+	{
+		ArgumentNullException.ThrowIfNull(workout);
+		Add(Chooser.PrepareReady(workout));
+		if (string.IsNullOrWhiteSpace(Form?.Name))
+		{
+			Rename(workout.Name);
+		}
 	}
 
 	/// <summary>
@@ -98,12 +115,20 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 	}
 
 	/// <summary>
-	/// Moves an exercise one place up.
+	/// Moves an exercise one place up. The one that is open stays open at its new place.
 	/// </summary>
 	/// <param name="index">The position of the exercise, from 1 because the first one cannot move up.</param>
 	public void MoveUp(int index)
 	{
-		opened = null;
+		if (opened == index)
+		{
+			opened = index - 1;
+		}
+		else if (opened == index - 1)
+		{
+			opened = index;
+		}
+
 		Edit(form =>
 		{
 			var exercises = form.Exercises.ToList();
@@ -113,21 +138,10 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 	}
 
 	/// <summary>
-	/// Removes a set, and the exercise with its last set: a plan without sets cannot be saved.
+	/// Moves an exercise one place down.
 	/// </summary>
-	/// <param name="index">The position of the exercise.</param>
-	/// <param name="set">The position of the set.</param>
-	public void RemoveSet(int index, int set)
-	{
-		if (Form?.Exercises[index].Sets.Count == 1)
-		{
-			Remove(index);
-			return;
-		}
-
-		opened = null;
-		Change(index, exercise => exercise.RemoveSet(set));
-	}
+	/// <param name="index">The position of the exercise, which is not the last one.</param>
+	public void MoveDown(int index) => MoveUp(index + 1);
 
 	/// <summary>
 	/// Removes an exercise.
@@ -140,23 +154,21 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 	}
 
 	/// <summary>
-	/// Shows the values of a set, or hides them again.
+	/// Shows the sets of an exercise, or hides them again.
 	/// </summary>
-	/// <param name="exercise">The position of the exercise.</param>
-	/// <param name="set">The position of the set.</param>
-	public void Toggle(int exercise, int set)
+	/// <param name="index">The position of the exercise.</param>
+	public void Toggle(int index)
 	{
-		opened = IsOpen(exercise, set) ? null : (exercise, set);
+		opened = IsOpen(index) ? null : index;
 		Notify();
 	}
 
 	/// <summary>
-	/// Tells whether the values of a set are shown.
+	/// Tells whether the sets of an exercise are shown.
 	/// </summary>
-	/// <param name="exercise">The position of the exercise.</param>
-	/// <param name="set">The position of the set.</param>
-	/// <returns><see langword="true"/> for one set at most.</returns>
-	public bool IsOpen(int exercise, int set) => opened == (exercise, set);
+	/// <param name="index">The position of the exercise.</param>
+	/// <returns><see langword="true"/> for one exercise at most.</returns>
+	public bool IsOpen(int index) => opened == index;
 	#endregion
 
 	#region Saving
@@ -261,6 +273,7 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 		}
 
 		var history = await ReadAsync(Endpoints.GymHistory(), cancellationToken).ConfigureAwait(false);
+		Workouts = list?.Workouts ?? [];
 		Chooser.Fill(list?.Exercises ?? [], history?.Exercises ?? []);
 	}
 	#endregion
@@ -290,27 +303,6 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 	}
 
 	/// <summary>
-	/// Adds an exercise and opens its first set.
-	/// </summary>
-	/// <param name="exercise">The exercise.</param>
-	private void Add(DraftExercise exercise)
-	{
-		if (Form is not { } form)
-		{
-			return;
-		}
-
-		if (form.Exercises.Count >= WorkoutDraft.MaximumExercises)
-		{
-			Say("Gym.TooMany", isProblem: true);
-			return;
-		}
-
-		opened = (form.Exercises.Count, 0);
-		Edit(current => current.Exercises = [.. current.Exercises, exercise with { Sets = [.. exercise.Sets.Take(PlannedExercise.MaximumSets)] }]);
-	}
-
-	/// <summary>
 	/// Applies a change to the form and remembers that it is not saved.
 	/// </summary>
 	/// <param name="change">The change.</param>
@@ -327,7 +319,7 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 	}
 
 	/// <summary>
-	/// Tells the person what is missing before anything is sent.
+	/// Tells the person what is missing before anything is sent, and opens the exercise it is about.
 	/// </summary>
 	/// <param name="form">The routine.</param>
 	/// <returns><see langword="true"/> when the server would accept it.</returns>
@@ -338,6 +330,7 @@ public sealed class GymRoutineViewModel(ScreenServices services, ExerciseGuides 
 			return true;
 		}
 
+		opened = form.FindInvalidExercise() ?? opened;
 		Say(problem, isProblem: true);
 		return false;
 	}

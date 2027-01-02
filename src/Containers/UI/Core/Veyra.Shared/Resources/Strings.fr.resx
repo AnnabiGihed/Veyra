@@ -1030,7 +1030,7 @@
   <data name="Presets.Supplements" xml:space="preserve"><value>Vitamine D|Vitamine C|Vitamine B12|Multivitamine|Magnésium|Fer|Oméga-3|Créatine</value></data>
   <data name="Presets.Doses" xml:space="preserve"><value>1 comprimé|2 comprimés|1 gélule|1 sachet|1 goutte|5 ml</value></data>
   <data name="Gym.Title" xml:space="preserve"><value>Salle de sport</value></data>
-  <data name="Gym.Open" xml:space="preserve"><value>Noter une séance en salle</value></data>
+  <data name="Gym.Open" xml:space="preserve"><value>Séances et programmes en salle</value></data>
   <data name="Gym.Summary" xml:space="preserve"><value>Exercices : {0}, séries : {1}</value></data>
   <data name="Gym.Start" xml:space="preserve"><value>Nouvelle séance</value></data>
   <data name="Gym.StartNote" xml:space="preserve"><value>Choisissez une séance prête ci-dessous, répétez la dernière ou commencez sans exercice. Cela marche aussi sans connexion.</value></data>
@@ -1042,7 +1042,6 @@
   <data name="Gym.SetDone" xml:space="preserve"><value>Série faite</value></data>
   <data name="Gym.AddSet" xml:space="preserve"><value>Ajouter une série</value></data>
   <data name="Gym.AllDone" xml:space="preserve"><value>Tout est fait</value></data>
-  <data name="Gym.AddExercise" xml:space="preserve"><value>Ajouter un exercice</value></data>
   <data name="Gym.Search" xml:space="preserve"><value>Chercher parmi tous les exercices</value></data>
   <data name="Gym.Area" xml:space="preserve"><value>Partie du corps</value></data>
   <data name="Gym.OwnNote" xml:space="preserve"><value>Il n'est pas dans la liste ? Ajoutez le vôtre.</value></data>
@@ -1135,6 +1134,17 @@
   <data name="Routine.LeaveQuestion" xml:space="preserve"><value>Quitter sans enregistrer vos changements ?</value></data>
   <data name="Routine.Stay" xml:space="preserve"><value>Continuer</value></data>
   <data name="Routine.Leave" xml:space="preserve"><value>Quitter</value></data>
+  <data name="Gym.AddExercises" xml:space="preserve"><value>Ajouter des exercices</value></data>
+  <data name="Gym.AddChosen" xml:space="preserve"><value>Ajouter la sélection ({0})</value></data>
+  <data name="Gym.AnyArea" xml:space="preserve"><value>Tout</value></data>
+  <data name="Gym.Set" xml:space="preserve"><value>Série</value></data>
+  <data name="Routine.AddNote" xml:space="preserve"><value>Ajouter une note</value></data>
+  <data name="Routine.EmptyTitle" xml:space="preserve"><value>Quels exercices ?</value></data>
+  <data name="Routine.EmptyNote" xml:space="preserve"><value>Choisissez d'un coup tous les exercices de cette séance. Réglez ensuite les séries, les poids et le repos de chacun.</value></data>
+  <data name="Routine.FromReady" xml:space="preserve"><value>Ou partez d'une séance prête :</value></data>
+  <data name="Routine.Sets" xml:space="preserve"><value>Séries : {0}</value></data>
+  <data name="Routine.MoveDown" xml:space="preserve"><value>Descendre : {0}</value></data>
+  <data name="Routine.CopyOrDelete" xml:space="preserve"><value>Copier ou supprimer</value></data>
   <data name="Error.Activity.Exercise.Unknown" xml:space="preserve"><value>Un exercice n’est plus dans la liste. Retirez-le ou mettez l’application à jour.</value></data>
   <data name="Error.Activity.Routine.Invalid" xml:space="preserve"><value>Le programme ne peut pas être enregistré ainsi. Vérifiez le nom et les séries.</value></data>
   <data name="Error.Activity.Routine.Limit" xml:space="preserve"><value>Vous avez 30 programmes, le maximum possible. Supprimez-en un d’abord.</value></data>

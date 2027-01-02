@@ -8,7 +8,7 @@ using Veyra.ViewModels.Screens;
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 01-2027
-/// Purpose     : Finds a gym exercise by name, part of the body or equipment, or takes one the person names.
+/// Purpose     : Finds a gym exercise by name, part of the body or equipment, and marks the chosen ones.
 /// </summary>
 public sealed partial class ExercisePicker
 {
@@ -41,13 +41,20 @@ public sealed partial class ExercisePicker
 	public EventCallback<string> Explained { get; set; }
 
 	/// <summary>
-	/// Gets or sets the callback for an exercise that is not listed. Without it, none can be named.
+	/// Gets or sets the chosen exercises in order, or <see langword="null"/> when a tap does not choose.
 	/// </summary>
 	[Parameter]
-	public EventCallback OwnPicked { get; set; }
+	public IReadOnlyList<ExerciseView>? Chosen { get; set; }
 	#endregion
 
 	#region Properties
+	/// <summary>
+	/// Gets the parts of the body to choose from.
+	/// </summary>
+	private IEnumerable<Choice<BodyArea?>> Areas => Enum.GetValues<BodyArea>()
+		.Select(area => new Choice<BodyArea?>(area, N(area)))
+		.Prepend(new Choice<BodyArea?>(null, T("Gym.AnyArea")));
+
 	/// <summary>
 	/// Gets the equipment to choose from.
 	/// </summary>
@@ -57,6 +64,25 @@ public sealed partial class ExercisePicker
 	#endregion
 
 	#region Private Helpers
+	/// <summary>
+	/// Finds the place of an exercise among the chosen ones.
+	/// </summary>
+	/// <param name="exercise">The exercise.</param>
+	/// <returns>The place from 1, or 0 when it is not chosen.</returns>
+	private int PlaceOf(ExerciseView exercise) => Chosen?.ToList().IndexOf(exercise) + 1 ?? 0;
+
+	/// <summary>
+	/// Tells a screen reader whether an exercise is chosen.
+	/// </summary>
+	/// <param name="place">The place among the chosen ones, or 0.</param>
+	/// <returns>The state of the button, or <see langword="null"/> when a tap does not choose.</returns>
+	private string? PressedState(int place) => (Chosen, place) switch
+	{
+		(null, _) => null,
+		(_, 0) => "false",
+		_ => "true",
+	};
+
 	/// <summary>
 	/// Names the main muscles of an exercise, or what it counts when it has none.
 	/// </summary>

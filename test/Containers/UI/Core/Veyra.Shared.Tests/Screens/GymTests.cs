@@ -200,10 +200,7 @@ public sealed class GymTests : AppContext
 		var model = Services.GetRequiredService<GymViewModel>();
 		await model.LoadAsync(default);
 		await model.StartEmptyAsync(default);
-		for (var count = 0; count <= WorkoutDraft.MaximumExercises; count++)
-		{
-			await model.AddAsync(Plank, default);
-		}
+		await model.AddAsync([.. Enumerable.Repeat(model.Chooser.Prepare(Plank), WorkoutDraft.MaximumExercises + 1)], default);
 
 		Assert.Equal(WorkoutDraft.MaximumExercises, model.Draft?.Exercises.Count);
 		Assert.Equal("A workout holds at most 40 exercises.", model.Message);
@@ -220,9 +217,11 @@ public sealed class GymTests : AppContext
 	{
 		var screen = Render<Gym>();
 		await ClickAsync(screen, "button.vy-start-empty");
+		await ClickAsync(screen, "button.vy-add-exercise");
 		await screen.WaitForElementAsync("input.vy-exercise-search");
 		await screen.InvokeAsync(() => screen.Find("input.vy-exercise-search").InputAsync("elite"));
-		await ClickAsync(screen, ".vy-add-exercise .vy-exercise-choice");
+		await ClickAsync(screen, ".vy-selection .vy-exercise-choice");
+		await ClickAsync(screen, "button.vy-add-chosen");
 		await screen.WaitForAssertionAsync(() => Assert.Contains("10:00", screen.Markup, StringComparison.Ordinal));
 		Assert.NotEmpty(screen.FindAll(".vy-kilometers"));
 	}
@@ -236,9 +235,9 @@ public sealed class GymTests : AppContext
 	{
 		var screen = Render<Gym>();
 		await ClickAsync(screen, "button.vy-start-empty");
-		await ClickAsync(screen, "button.vy-add-own");
-		await screen.WaitForAssertionAsync(() => Assert.Contains("Enter a name.", screen.Markup, StringComparison.Ordinal));
-		await screen.InvokeAsync(() => screen.Find("input.vy-own-name").ChangeAsync("Tyre flip"));
+		await ClickAsync(screen, "button.vy-add-exercise");
+		await screen.WaitForAssertionAsync(() => Assert.True(screen.Find("button.vy-add-own").HasAttribute("disabled")));
+		await screen.InvokeAsync(() => screen.Find("input.vy-own-name").InputAsync("Tyre flip"));
 		await ClickAsync(screen, "button.vy-add-own");
 		await screen.WaitForAssertionAsync(() => Assert.Equal("Tyre flip", screen.Find(".vy-exercise h2").TextContent));
 		Assert.NotEmpty(screen.FindAll(".vy-weight"));
@@ -255,9 +254,11 @@ public sealed class GymTests : AppContext
 	{
 		var screen = Render<Gym>();
 		await ClickAsync(screen, "button.vy-start-empty");
+		await ClickAsync(screen, "button.vy-add-exercise");
 		await screen.WaitForElementAsync("input.vy-exercise-search");
 		await screen.InvokeAsync(() => screen.Find("input.vy-exercise-search").InputAsync("plank"));
-		await ClickAsync(screen, ".vy-add-exercise .vy-exercise-choice");
+		await ClickAsync(screen, ".vy-selection .vy-exercise-choice");
+		await ClickAsync(screen, "button.vy-add-chosen");
 		await ClickAsync(screen, ".vy-minutes .vy-more");
 		await screen.WaitForAssertionAsync(() => Assert.Contains("1:30", screen.Find(".vy-set-text strong").TextContent, StringComparison.Ordinal));
 		await ClickAsync(screen, ".vy-minutes .vy-less");

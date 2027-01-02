@@ -1,28 +1,29 @@
 @inherits WordedComponent
 
-<label class="vy-field">@T("Gym.Search")<input type="search" maxlength="80" class="vy-exercise-search" @bind="Chooser.Term" @bind:event="oninput" /></label>
+<div class="vy-search">
+	<RadzenIcon Icon="search" aria-hidden="true" />
+	<input type="search" maxlength="80" class="vy-exercise-search" placeholder="@T("Gym.Search")" aria-label="@T("Gym.Search")" @bind="Chooser.Term" @bind:event="oninput" />
+</div>
 @if (string.IsNullOrWhiteSpace(Chooser.Term))
 {
-	<ChoiceChips Label="@T("Gym.Area")" @bind-Value="Chooser.Area" Choices="Choices<BodyArea>()" />
+	<ChoiceChips Class="vy-bare vy-strip vy-areas" Label="@T("Gym.Area")" @bind-Value="Chooser.Area" Choices="Areas" />
 }
-<SelectField Class="vy-equipment" Label="@T("Gym.Equipment")" @bind-Value="Chooser.Equipment" Choices="Equipments" />
+<ChoiceChips Class="vy-bare vy-strip vy-equipment" Label="@T("Gym.Equipment")" @bind-Value="Chooser.Equipment" Choices="Equipments" />
 @{
 	var found = Chooser.FindExercises();
 }
 <div class="vy-list vy-exercises">
 	@foreach (var choice in found)
 	{
-		<div class="vy-exercise-row" @key="choice.Code">
-			<button type="button" class="vy-exercise-choice" @onclick="() => Picked.InvokeAsync(choice)">
-				@if (Guides.FindFacts(choice.Code)?.Drawing is { } drawing)
-				{
-					<ExerciseDrawing Name="@drawing" />
-				}
-				else
-				{
-					<span class="vy-drawing vy-drawing-none"><RadzenIcon Icon="fitness_center" aria-hidden="true" /></span>
-				}
+		var place = PlaceOf(choice);
+		<div class="vy-exercise-row @(place > 0 ? "vy-chosen" : null)" @key="choice.Code">
+			<button type="button" class="vy-exercise-choice" aria-pressed="@PressedState(place)" @onclick="() => Picked.InvokeAsync(choice)">
+				<ExerciseThumbnail Code="@choice.Code" />
 				<span class="vy-item-text"><strong>@choice.Name</strong><small>@DescribeMuscles(choice)</small></span>
+				@if (Chosen is not null)
+				{
+					<span class="vy-tick">@(place > 0 ? place : null)</span>
+				}
 			</button>
 			@if (Explained.HasDelegate)
 			{
@@ -34,11 +35,4 @@
 @if (found.Count == 0)
 {
 	<p class="vy-empty">@T("Gym.NoneFound")</p>
-}
-@if (OwnPicked.HasDelegate)
-{
-	<p class="vy-note">@T("Gym.OwnNote")</p>
-	<label class="vy-field">@T("Gym.OwnName")<input type="text" maxlength="80" class="vy-own-name" @bind="Chooser.OwnName" /></label>
-	<SelectField Label="@T("Gym.Measure")" @bind-Value="Chooser.OwnMeasure" Choices="Choices<ExerciseMeasure>()" />
-	<RadzenButton class="vy-add-own vy-wide" Text="@T("Gym.AddOwn")" ButtonStyle="ButtonStyle.Light" Click="OwnPicked" />
 }

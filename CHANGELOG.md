@@ -52,6 +52,12 @@
 
 ### Changed
 
+- Create a gym routine faster. Choose all its exercises at once from a list with
+  search and filters, or start from a ready workout. Each exercise takes one
+  line, and its sets open as a table in which you type weights and repetitions.
+  The save button stays in sight.
+- Open the gym from the side menu. A running workout uses the same list to add
+  several exercises at once.
 - The welcome screen shows the app icon instead of the old letter V.
 - The Dutch texts of the app and of the account deletion page address you with
   "je" everywhere.
@@ -92,6 +98,7 @@
   play it.
 - An alarm raises an alarm volume below half to half while it rings, and puts
   it back afterwards.
+- An exercise without a drawing shows a symbol instead of a black square.
 - A workout that you log and that your watch records too counts once in the day
   and in the water target. Your own entry is the one that counts. Both records
   stay in `GET /api/v1/activity/sessions` and in the export.

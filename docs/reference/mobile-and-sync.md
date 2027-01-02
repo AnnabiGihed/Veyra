@@ -241,6 +241,10 @@ See [ADR-0025][exercise-guides].
 - The server stores routines. Saving, copying and deleting one needs a
   connection. The app keeps the last answer, so a routine also starts without
   one.
+- You choose several exercises at once, for a routine and for a running workout.
+  They are added in the order you tap them. A new routine can also start from a
+  ready workout.
+- A number you change in a planned set also changes the equal sets after it.
 - A started routine keeps its sets, repetitions, times and distances. It takes
   over the weights of the last time when that was after the last change to the
   planned sets of the exercise. When fewer sets were done and the planned

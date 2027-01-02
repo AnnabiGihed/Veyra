@@ -384,9 +384,48 @@ html:root .rzi { width: auto; height: auto; line-height: 1; }
 .vy-exercise > .vy-row > h2 { flex: 1; min-width: 0; }
 .vy-exercise > .vy-row > .rz-button { flex: none; }
 
+/* One line of chips that scrolls sideways, so that filters leave the room to the list. */
+.vy-strip .vy-chips, .vy-strip.vy-chips { flex-wrap: nowrap; margin: 0 -1rem; padding: .25rem 1rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.vy-strip .vy-chip, .vy-strip > .vy-preset { flex: none; white-space: nowrap; }
+.vy-search { position: relative; }
+.vy-search > .rzi { position: absolute; top: 50%; left: 1rem; transform: translateY(-50%); color: var(--vy-muted); pointer-events: none; }
+.vy-search input { width: 100%; min-height: 3.25rem; padding: .625rem .875rem .625rem 3rem; border: 1px solid var(--vy-field-line); border-radius: 1.75rem; background: var(--vy-surface); color: var(--vy-ink); font: inherit; }
+
+/* Choosing several exercises: the number tells the order, and the button to add them stays in sight. */
+.vy-selection { z-index: 20; }
+.vy-selection .vy-guide-page { display: flex; flex-direction: column; gap: .5rem; min-height: calc(100% - 5.5rem); }
+.vy-selection .vy-search { position: sticky; z-index: 1; top: .5rem; }
+.vy-selection h2 { margin: 0; font-size: 1.375rem; }
+.vy-selection .vy-strip { margin: 0; padding: 0; border: 0; min-width: 0; }
+/* Two hundred drawings are only loaded when their row comes near the screen. */
+.vy-exercises > .vy-exercise-row { content-visibility: auto; contain-intrinsic-size: auto 4.75rem; }
+.vy-tick { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-left: auto; border: 2px solid var(--vy-field-line); border-radius: 50%; font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vy-chosen .vy-tick { border-color: var(--vy-accent); background: var(--vy-accent); color: var(--vy-on-accent); }
+.vy-selection-bar { position: sticky; bottom: 0; max-width: 40rem; margin: 0 auto; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); background: var(--vy-page); box-shadow: 0 -1px 0 var(--vy-line); }
+
+/* A planned exercise: one line until it is opened, then a table with every number in reach. */
+.vy-planned { padding-top: .5rem; padding-bottom: .5rem; }
+.vy-planned > h2 { font-size: 1rem; }
+.vy-open-exercise { justify-content: flex-start; padding-top: .25rem; padding-bottom: .25rem; }
+.vy-open-exercise .vy-item-text { flex: 1; }
+.vy-open-exercise small { font-weight: 400; }
+.vy-open-exercise > .rzi { transition: transform .2s; }
+.vy-open-exercise[aria-expanded="true"] > .rzi { transform: rotate(180deg); }
+.vy-plan { display: flex; flex-direction: column; gap: .5rem; }
+.vy-plan-row { display: grid; grid-template-columns: 2.25rem repeat(var(--vy-columns), minmax(0, 1fr)) 3rem; align-items: center; gap: .5rem; }
+.vy-plan-row > strong { text-align: center; font-variant-numeric: tabular-nums; }
+.vy-plan-head { align-items: end; color: var(--vy-muted); font-size: .8125rem; font-weight: 600; line-height: 1.2; text-align: center; }
+.vy-plan .vy-field input { min-height: 3rem; padding: .25rem; text-align: center; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vy-plan-missing .vy-field input { border-color: var(--vy-danger); }
+.vy-planned-actions { display: flex; align-items: center; }
+.vy-planned-actions > .rz-button { margin-left: auto; }
+.vy-no-exercises { align-items: center; text-align: center; }
+.vy-from-ready { justify-content: center; }
+.vy-add-note.rz-button { align-self: flex-start; }
+
 /* Drawings of exercises. Each file is a mask, so that the lines take the colour of the text in light and dark. */
 .vy-drawing { position: relative; display: block; flex: none; width: 3.5rem; height: 3.5rem; border-radius: var(--vy-radius-small); background: var(--vy-raised); }
-.vy-drawing > i { position: absolute; inset: 6%; background: var(--vy-ink); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.vy-drawing:not(.vy-drawing-none) > i { position: absolute; inset: 6%; background: var(--vy-ink); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
 .vy-drawing-none { display: grid; place-items: center; color: var(--vy-muted); }
 .vy-drawing-moving { width: 100%; height: auto; max-width: 22rem; margin: 0 auto 1rem; aspect-ratio: 1; }
 .vy-drawing-moving > i { animation: vy-pose 2.4s steps(1, end) infinite; }
@@ -417,6 +456,10 @@ html:root .rzi { width: auto; height: auto; line-height: 1; }
 
 /* Stays in reach of the thumb while the workout scrolls: the rest between sets, and a question about unsaved changes. */
 .vy-rest-bar, .vy-ask { position: sticky; z-index: 5; bottom: calc(5.5rem + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem 1rem; border-radius: var(--vy-radius); background: var(--vy-surface); box-shadow: 0 2px 16px rgba(29, 26, 51, .3); }
+/* The button that saves a routine is never further away than a thumb, however long the routine is. */
+.vy-save-bar { position: sticky; z-index: 4; bottom: calc(5rem + env(safe-area-inset-bottom)); }
+.vy-save-bar .rz-button { box-shadow: 0 2px 16px rgba(29, 26, 51, .3); }
+@media (min-width: 60rem) { .vy-save-bar { bottom: 1rem; } }
 .vy-rest-bar strong { flex: 1; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .vy-rest-over { background: var(--vy-success-soft); }
 .vy-ask p { flex-basis: 100%; margin: 0; }
