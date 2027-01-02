@@ -1,0 +1,66 @@
+@inherits WordedComponent
+
+<BackAction When="Chooser.Explained is not null" Do="Closed" />
+@if (Chooser.Explained is { } code)
+{
+	var name = Chooser.NameOf(code, null);
+	<div class="vy-guide vy-tone-activity" role="dialog" aria-modal="true" aria-label="@name" @onkeydown="OnKeyDown">
+		<div class="vy-guide-page">
+			<div class="vy-row">
+				<h2>@name</h2>
+				<button type="button" class="vy-icon-button vy-guide-close" aria-label="@T("Common.Close")" @ref="closeButton" @onclick="Closed"><RadzenIcon Icon="close" aria-hidden="true" /></button>
+			</div>
+			@if (Guides.FindFacts(code) is { } facts && Guides.FindText(code, Words.Language) is { } text)
+			{
+				@if (facts.Drawing is { } drawing)
+				{
+					<ExerciseDrawing Name="@drawing" IsMoving="true" />
+				}
+				<p>@text.What</p>
+				<p class="vy-item"><RadzenIcon Icon="fitness_center" aria-hidden="true" /><span class="vy-item-text"><small>@T("Gym.Equipment")</small><strong>@N(facts.Equipment)</strong></span></p>
+				<h3>@T("Guide.How")</h3>
+				<ol class="vy-guide-steps">
+					@foreach (var step in text.Steps)
+					{
+						<li>@step</li>
+					}
+				</ol>
+				<p class="vy-guide-tip"><RadzenIcon Icon="lightbulb" aria-hidden="true" /><span>@text.Tip</span></p>
+				@if (facts.Main.Count + facts.Supporting.Count > 0)
+				{
+					<h3>@T("Guide.Muscles")</h3>
+					<div class="vy-guide-muscles">
+						<BodyMap Main="facts.Main" Supporting="facts.Supporting" />
+						<dl>
+							@if (facts.Main.Count > 0)
+							{
+								<dt><i class="vy-muscle-main"></i>@T("Guide.Main")</dt>
+								<dd>@string.Join(", ", facts.Main.Select(N))</dd>
+							}
+							@if (facts.Supporting.Count > 0)
+							{
+								<dt><i class="vy-muscle-supporting"></i>@T("Guide.Supporting")</dt>
+								<dd>@string.Join(", ", facts.Supporting.Select(N))</dd>
+							}
+						</dl>
+					</div>
+				}
+				@if (Last is { } last)
+				{
+					<h3>@T("Guide.Last")</h3>
+					<p>@Day(last.Date): @string.Join(" · ", last.Exercise.Sets.Select(set => SetText.Of(Words, set)))</p>
+				}
+				<p class="vy-note">@T("Guide.General")</p>
+				@if (facts.Drawing is { } credited)
+				{
+					<p class="vy-note">@T(credited.StartsWith("everkinetic-", StringComparison.Ordinal) ? "Guide.CreditEverkinetic" : "Guide.CreditWorkoutGuide")</p>
+				}
+			}
+			else
+			{
+				<p class="vy-empty">@T("Guide.Missing")</p>
+			}
+			<RadzenButton class="vy-wide" Text="@T("Common.Close")" ButtonStyle="ButtonStyle.Light" Click="Closed" />
+		</div>
+	</div>
+}

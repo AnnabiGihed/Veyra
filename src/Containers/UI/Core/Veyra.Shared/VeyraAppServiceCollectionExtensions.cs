@@ -8,6 +8,7 @@ using Veyra.ViewModels.Alarms;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Demo;
 using Veyra.ViewModels.Drafts;
+using Veyra.ViewModels.Guides;
 using Veyra.ViewModels.Localization;
 using Veyra.ViewModels.Offline;
 using Veyra.ViewModels.Platform;
@@ -126,7 +127,10 @@ public static class VeyraAppServiceCollectionExtensions
 		services.AddTransient<CheckInsViewModel>();
 		services.AddTransient<GuidanceViewModel>();
 		services.AddTransient<ActivityViewModel>();
+		services.AddSingleton<ExerciseGuides>();
 		services.AddTransient<GymViewModel>();
+		services.AddTransient<GymRoutineViewModel>();
+		services.AddTransient<ExercisesViewModel>();
 		services.AddTransient<NightViewModel>();
 		services.AddTransient<SupplementsViewModel>();
 		services.AddTransient<ProfileViewModel>();

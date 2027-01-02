@@ -1,15 +1,60 @@
 namespace Veyra.Shared.Screens;
 
+using Microsoft.AspNetCore.Components;
+using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Screens;
 
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 01-2027
-/// Purpose     : Records a gym workout while it goes on: choose a ready one, tick the sets, save.
+/// Purpose     : Records a gym workout while it goes on: start a routine, tick the sets, save.
 /// </summary>
 public partial class Gym
 {
+	#region Injected Services
+	/// <summary>
+	/// Gets or sets the way to the screen of a new routine.
+	/// </summary>
+	[Inject]
+	private NavigationManager Navigation { get; set; } = default!; // Set by the renderer before use.
+	#endregion
+
+	#region Event Handlers
+	/// <summary>
+	/// Opens or closes the guide of an exercise.
+	/// </summary>
+	/// <param name="code">The exercise, or <see langword="null"/> to close it.</param>
+	private void Explain(string? code) => Model.Chooser.Explained = code;
+
+	/// <summary>
+	/// Saves a ready workout as a routine and opens it.
+	/// </summary>
+	/// <param name="workout">The ready workout.</param>
+	/// <returns>A task that completes when the routine opens or the reason why not is shown.</returns>
+	private async Task SaveReadyAsync(WorkoutView workout) => Open(await Model.SaveReadyAsync(workout, Cancel));
+
+	/// <summary>
+	/// Saves an earlier workout as a routine and opens it.
+	/// </summary>
+	/// <param name="workout">The earlier workout.</param>
+	/// <returns>A task that completes when the routine opens or the reason why not is shown.</returns>
+	private async Task SavePastAsync(PastWorkout workout) =>
+		Open(await Model.SavePastAsync(workout, F("Routine.PastName", StartedOn(workout)), Cancel));
+	#endregion
+
 	#region Private Helpers
+	/// <summary>
+	/// Opens a routine that was saved.
+	/// </summary>
+	/// <param name="routine">The routine, or <see langword="null"/> when saving failed.</param>
+	private void Open(Guid? routine)
+	{
+		if (routine is { } id)
+		{
+			Navigation.NavigateTo(GymRoutine.PathOf(id));
+		}
+	}
+
 	/// <summary>
 	/// Writes the day of an earlier workout.
 	/// </summary>

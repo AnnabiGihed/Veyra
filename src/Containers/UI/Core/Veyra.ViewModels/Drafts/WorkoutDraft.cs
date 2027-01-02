@@ -24,6 +24,12 @@ public sealed record WorkoutDraft(Guid OperationId, DateTimeOffset StartedAtUtc,
 	/// Gets the request fixed when the person finished, so that a repeat after a crash sends the same workout.
 	/// </summary>
 	public LogSessionRequest? Finished { get; init; }
+
+	/// <summary>
+	/// Gets when the rest after the last set is over, or <see langword="null"/> when nobody rests. It is a moment and not a
+	/// countdown, so that it stays right while the screen is off.
+	/// </summary>
+	public DateTimeOffset? RestEndsAtUtc { get; init; }
 	#endregion
 
 	#region Public Methods

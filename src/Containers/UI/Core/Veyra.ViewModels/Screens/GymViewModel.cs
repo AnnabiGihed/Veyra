@@ -1,22 +1,23 @@
 namespace Veyra.ViewModels.Screens;
 
-using System.Globalization;
 using System.Text.Json;
 using Veyra.ViewModels.Api;
 using Veyra.ViewModels.Api.Contracts;
 using Veyra.ViewModels.Drafts;
+using Veyra.ViewModels.Guides;
 using Veyra.ViewModels.Offline;
 
 /// <summary>
 /// Author      : Gihed Annabi
 /// Date        : 01-2027
-/// Purpose     : Runs a gym workout: start from a ready or past one, tick the sets, and save it. It works without a
+/// Purpose     : Runs a gym workout: start from a routine, a ready or a past one, tick the sets, and save it. It works without a
 ///               connection, because gyms often have none.
 /// </summary>
 /// <param name="services">The shared services.</param>
 /// <param name="drafts">Keeps the running workout.</param>
 /// <param name="submitter">Hands over the finished workout.</param>
-public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, DraftSubmitter submitter) : ScreenViewModel(services)
+/// <param name="guides">What is known about the exercises.</param>
+public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, DraftSubmitter submitter, ExerciseGuides guides) : ScreenViewModel(services)
 {
 	#region Constants
 	/// <summary>
@@ -33,6 +34,11 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// The past workouts offered to repeat.
 	/// </summary>
 	private const int ShownWorkouts = 3;
+
+	/// <summary>
+	/// The seconds one tap adds to a rest.
+	/// </summary>
+	private const int ExtraRestSeconds = 15;
 	#endregion
 
 	#region Fields
@@ -40,11 +46,6 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// The exercises and ready workouts of the server; empty until they were read once.
 	/// </summary>
 	private ExerciseListView list = new([], []);
-
-	/// <summary>
-	/// The last time of each exercise, with workouts that still wait to be sent first.
-	/// </summary>
-	private List<LastExerciseView> lastTimes = [];
 
 	/// <summary>
 	/// The set the person opened, or <see langword="null"/> to show the first one that is not done.
@@ -59,6 +60,16 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	public WorkoutDraft? Draft { get; private set; }
 
 	/// <summary>
+	/// Gets the exercises to choose from.
+	/// </summary>
+	public ExerciseChooser Chooser { get; } = new(services.Localizer, guides);
+
+	/// <summary>
+	/// Gets the routines the person saved.
+	/// </summary>
+	public IReadOnlyList<GymRoutineView> Routines { get; private set; } = [];
+
+	/// <summary>
 	/// Gets the last workouts, newest first.
 	/// </summary>
 	public IReadOnlyList<PastWorkout> Recent { get; private set; } = [];
@@ -67,26 +78,6 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// Gets the ready workouts.
 	/// </summary>
 	public IReadOnlyList<WorkoutView> Workouts => list.Workouts;
-
-	/// <summary>
-	/// Gets or sets the part of the body whose exercises are shown.
-	/// </summary>
-	public BodyArea Area { get; set; } = BodyArea.Chest;
-
-	/// <summary>
-	/// Gets or sets the text searched in the names of all exercises.
-	/// </summary>
-	public string Term { get; set; } = string.Empty;
-
-	/// <summary>
-	/// Gets or sets the name of an exercise that is not listed.
-	/// </summary>
-	public string OwnName { get; set; } = string.Empty;
-
-	/// <summary>
-	/// Gets or sets how the exercise that is not listed is measured.
-	/// </summary>
-	public ExerciseMeasure OwnMeasure { get; set; } = ExerciseMeasure.WeightAndReps;
 
 	/// <summary>
 	/// Gets or sets the duration the person chose, or <see langword="null"/> for the time since the start.
@@ -109,34 +100,6 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	public int DoneSets => Draft?.Exercises.Sum(exercise => exercise.Sets.Count(set => set.IsDone)) ?? 0;
 	#endregion
 
-	#region Choosing
-	/// <summary>
-	/// Lists the exercises to choose from: the found ones, or those of the chosen part of the body. Known ones come first.
-	/// </summary>
-	/// <returns>The exercises this version can measure.</returns>
-	public IReadOnlyList<ExerciseView> FindExercises()
-	{
-		var term = Term.Trim();
-		var found = list.Exercises.Where(exercise => term.Length == 0 ? exercise.Area == Area : Contains(exercise.Name, term));
-		return
-		[
-			.. found
-				.Where(exercise => Enum.IsDefined(exercise.Measure))
-				.OrderByDescending(exercise => FindLast(exercise.Code, null, exercise.Measure) is not null)
-				.ThenBy(exercise => exercise.Name, StringComparer.Create(Localizer.Culture, ignoreCase: true)),
-		];
-	}
-
-	/// <summary>
-	/// Names an exercise. One that left the list keeps its code, so that its sets stay visible.
-	/// </summary>
-	/// <param name="code">The identifier in the list, or <see langword="null"/>.</param>
-	/// <param name="name">The name the person gave it, or <see langword="null"/>.</param>
-	/// <returns>The name to show.</returns>
-	public string NameOf(string? code, string? name) =>
-		name ?? list.Exercises.FirstOrDefault(exercise => string.Equals(exercise.Code, code, StringComparison.Ordinal))?.Name ?? code ?? string.Empty;
-	#endregion
-
 	#region Running A Workout
 	/// <summary>
 	/// Starts a workout without exercises.
@@ -154,11 +117,27 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	public Task StartReadyAsync(WorkoutView workout, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(workout);
-		var exercises = workout.Exercises
-			.Select(code => list.Exercises.FirstOrDefault(exercise => string.Equals(exercise.Code, code, StringComparison.Ordinal)))
-			.OfType<ExerciseView>()
+		return StartAsync(PrepareReady(workout), cancellationToken);
+	}
+
+	/// <summary>
+	/// Starts a routine as it was planned, with the weights of the last time.
+	/// </summary>
+	/// <param name="routine">The routine.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when it is saved on the phone.</returns>
+	public Task StartRoutineAsync(GymRoutineView routine, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(routine);
+		var exercises = routine.Exercises
 			.Where(exercise => Enum.IsDefined(exercise.Measure))
-			.Select(exercise => Prepare(exercise));
+			.Select(exercise => DraftExercise.Create(
+				exercise.Code,
+				exercise.Name,
+				exercise.Measure,
+				null,
+				exercise.SetsAfter(Chooser.FindLast(exercise.Code, exercise.Name, exercise.Measure))) with
+			{ RestSeconds = exercise.RestSeconds });
 		return StartAsync([.. exercises], cancellationToken);
 	}
 
@@ -186,8 +165,8 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	public Task AddAsync(ExerciseView exercise, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(exercise);
-		Term = string.Empty;
-		return AddAsync(Prepare(exercise), cancellationToken);
+		Chooser.Term = string.Empty;
+		return AddAsync(Chooser.Prepare(exercise), cancellationToken);
 	}
 
 	/// <summary>
@@ -197,15 +176,14 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	/// <returns>A task that completes when it is saved on the phone.</returns>
 	public async Task AddOwnAsync(CancellationToken cancellationToken)
 	{
-		var name = OwnName.Trim();
-		if (name.Length == 0)
+		if (Chooser.PrepareOwn() is not { } exercise)
 		{
 			Say("Common.NameMissing", isProblem: true);
 			return;
 		}
 
-		await AddAsync(DraftExercise.Create(null, name, OwnMeasure, null, FindLast(null, name, OwnMeasure)?.Sets), cancellationToken).ConfigureAwait(false);
-		OwnName = string.Empty;
+		await AddAsync(exercise, cancellationToken).ConfigureAwait(false);
+		Chooser.OwnName = string.Empty;
 		Notify();
 	}
 
@@ -220,7 +198,7 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 		UpdateAsync(workout => workout.Change(index, change), cancellationToken);
 
 	/// <summary>
-	/// Ticks or unticks a set. A ticked set closes, and the next one opens.
+	/// Ticks or unticks a set. A ticked set closes, the next one opens, and the rest of the exercise begins.
 	/// </summary>
 	/// <param name="exercise">The position of the exercise.</param>
 	/// <param name="set">The position of the set.</param>
@@ -230,8 +208,30 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	public Task MarkAsync(int exercise, int set, bool isDone, CancellationToken cancellationToken)
 	{
 		opened = isDone ? null : (exercise, set);
-		return ChangeAsync(exercise, current => current.MarkSet(set, isDone), cancellationToken);
+		var now = Services.Clock.GetUtcNow();
+		return UpdateAsync(
+			workout => workout.Change(exercise, current => current.MarkSet(set, isDone)) with
+			{
+				RestEndsAtUtc = isDone && workout.Exercises[exercise].RestSeconds is { } rest ? now.AddSeconds(rest) : null,
+			},
+			cancellationToken);
 	}
+
+	/// <summary>
+	/// Rests a little longer.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when it is saved on the phone.</returns>
+	public Task ExtendRestAsync(CancellationToken cancellationToken) =>
+		UpdateAsync(workout => workout with { RestEndsAtUtc = workout.RestEndsAtUtc?.AddSeconds(ExtraRestSeconds) }, cancellationToken);
+
+	/// <summary>
+	/// Ends the rest.
+	/// </summary>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when it is saved on the phone.</returns>
+	public Task EndRestAsync(CancellationToken cancellationToken) =>
+		UpdateAsync(workout => workout with { RestEndsAtUtc = null }, cancellationToken);
 
 	/// <summary>
 	/// Removes an exercise from the running workout.
@@ -357,6 +357,36 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	}
 	#endregion
 
+	#region Saving As A Routine
+	/// <summary>
+	/// Saves a ready workout as a routine the person can change.
+	/// </summary>
+	/// <param name="workout">The ready workout.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>The new routine, or <see langword="null"/> when it was not saved.</returns>
+	public Task<Guid?> SaveReadyAsync(WorkoutView workout, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(workout);
+		return SaveRoutineAsync(workout.Name, PrepareReady(workout).Select(exercise => exercise.ToPlanned()), cancellationToken);
+	}
+
+	/// <summary>
+	/// Saves an earlier workout as a routine.
+	/// </summary>
+	/// <param name="workout">The earlier workout.</param>
+	/// <param name="name">The name to start with.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>The new routine, or <see langword="null"/> when it was not saved.</returns>
+	public Task<Guid?> SavePastAsync(PastWorkout workout, string name, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(workout);
+		var exercises = workout.Exercises
+			.Where(exercise => Enum.IsDefined(exercise.Measure))
+			.Select(exercise => new PlannedExercise(exercise.Code, exercise.Name, exercise.Measure, [.. exercise.Sets.Take(PlannedExercise.MaximumSets)], null));
+		return SaveRoutineAsync(name, exercises, cancellationToken);
+	}
+	#endregion
+
 	#region Protected Methods
 	/// <inheritdoc />
 	protected override async Task LoadCoreAsync(CancellationToken cancellationToken)
@@ -375,24 +405,15 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 
 		// A workout whose answer got lost is both waiting and in the history until it is sent again.
 		Recent = [.. waiting.Concat(past).Where(workout => workout.Exercises.Count > 0).DistinctBy(workout => workout.StartedAtUtc).Take(ShownWorkouts)];
-		lastTimes =
-		[
-			.. waiting.SelectMany(workout => workout.Exercises, (workout, exercise) => new LastExerciseView(DateOnly.FromDateTime(workout.StartedAtUtc.UtcDateTime), exercise)),
-			.. history?.Exercises ?? [],
-		];
+		var waitingTimes = waiting.SelectMany(
+			workout => workout.Exercises,
+			(workout, exercise) => new LastExerciseView(DateOnly.FromDateTime(workout.StartedAtUtc.UtcDateTime), exercise, workout.StartedAtUtc));
+		Chooser.Fill(list.Exercises, [.. waitingTimes, .. history?.Exercises ?? []]);
+		Routines = await ReadAsync(Endpoints.GymRoutines(), cancellationToken).ConfigureAwait(false) ?? Routines;
 	}
 	#endregion
 
 	#region Private Helpers
-	/// <summary>
-	/// Compares without accents and capitals, because people search "developpe" for "développé".
-	/// </summary>
-	/// <param name="name">The name of an exercise.</param>
-	/// <param name="term">The searched text.</param>
-	/// <returns><see langword="true"/> when the name contains it.</returns>
-	private bool Contains(string name, string term) =>
-		Localizer.Culture.CompareInfo.IndexOf(name, term, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
-
 	/// <summary>
 	/// Names the first reason why the server would refuse the workout.
 	/// </summary>
@@ -433,25 +454,31 @@ public sealed class GymViewModel(ScreenServices services, IDraftStore drafts, Dr
 	}
 
 	/// <summary>
-	/// Finds the last time an exercise was done in the same measure.
+	/// Prepares the exercises of a ready workout that are still listed, with the sets of the last time.
 	/// </summary>
-	/// <param name="code">The identifier in the list, or <see langword="null"/>.</param>
-	/// <param name="name">The name the person gave it, or <see langword="null"/>.</param>
-	/// <param name="measure">How it is measured.</param>
-	/// <returns>The exercise, or <see langword="null"/>.</returns>
-	private DoneExercise? FindLast(string? code, string? name, ExerciseMeasure measure) => lastTimes
-		.Select(last => last.Exercise)
-		.FirstOrDefault(exercise => exercise.Measure == measure
-			&& string.Equals(exercise.Code, code, StringComparison.Ordinal)
-			&& string.Equals(exercise.Name, name, StringComparison.OrdinalIgnoreCase));
+	/// <param name="workout">The ready workout.</param>
+	/// <returns>The exercises with no set done.</returns>
+	private List<DraftExercise> PrepareReady(WorkoutView workout) =>
+	[
+		.. workout.Exercises
+			.Select(Chooser.Find)
+			.OfType<ExerciseView>()
+			.Where(exercise => Enum.IsDefined(exercise.Measure))
+			.Select(Chooser.Prepare),
+	];
 
 	/// <summary>
-	/// Prepares a listed exercise with the sets of the last time.
+	/// Saves a new routine.
 	/// </summary>
-	/// <param name="exercise">The exercise.</param>
-	/// <returns>The exercise with no set done.</returns>
-	private DraftExercise Prepare(ExerciseView exercise) => DraftExercise.Create(
-		exercise.Code, null, exercise.Measure, exercise.Area, FindLast(exercise.Code, null, exercise.Measure)?.Sets);
+	/// <param name="name">The name.</param>
+	/// <param name="exercises">The exercises.</param>
+	/// <param name="cancellationToken">A token to cancel the operation.</param>
+	/// <returns>The new routine, or <see langword="null"/> when it was not saved.</returns>
+	private async Task<Guid?> SaveRoutineAsync(string name, IEnumerable<PlannedExercise> exercises, CancellationToken cancellationToken)
+	{
+		var request = new GymRoutineRequest(name, null, [.. exercises]);
+		return (await ChangeAsync(Endpoints.CreateGymRoutine(request), cancellationToken).ConfigureAwait(false)).Value?.Id;
+	}
 
 	/// <summary>
 	/// Starts a workout, unless one is going on.

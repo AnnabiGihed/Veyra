@@ -610,6 +610,34 @@ public static class Endpoints
 	public static ApiRequest<GymHistoryView> GymHistory() => new(HttpMethod.Get, "activity/gym-history");
 
 	/// <summary>
+	/// Lists the saved gym routines.
+	/// </summary>
+	/// <returns>The request.</returns>
+	public static ApiRequest<IReadOnlyList<GymRoutineView>> GymRoutines() => new(HttpMethod.Get, "activity/gym-routines");
+
+	/// <summary>
+	/// Saves a new gym routine.
+	/// </summary>
+	/// <param name="body">The name, note and exercises.</param>
+	/// <returns>The request.</returns>
+	public static ApiRequest<GymRoutineView> CreateGymRoutine(GymRoutineRequest body) => new(HttpMethod.Post, "activity/gym-routines", body);
+
+	/// <summary>
+	/// Replaces a gym routine.
+	/// </summary>
+	/// <param name="id">The routine.</param>
+	/// <param name="body">The whole routine and the version it was read with.</param>
+	/// <returns>The request.</returns>
+	public static ApiRequest<GymRoutineView> UpdateGymRoutine(Guid id, UpdateGymRoutineRequest body) => new(HttpMethod.Put, $"activity/gym-routines/{id}", body);
+
+	/// <summary>
+	/// Deletes a gym routine; its workouts stay.
+	/// </summary>
+	/// <param name="id">The routine.</param>
+	/// <returns>The request.</returns>
+	public static ApiRequest<NoContent> DeleteGymRoutine(Guid id) => new(HttpMethod.Delete, $"activity/gym-routines/{id}");
+
+	/// <summary>
 	/// Lists supplements and medicines.
 	/// </summary>
 	/// <returns>The call.</returns>

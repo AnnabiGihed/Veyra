@@ -4,6 +4,16 @@
 
 ### Added
 
+- Save your own gym routines and start one with a tap. A routine keeps your
+  exercises, sets, rest times and a note, and takes over the weights of the
+  last time. Save a ready or earlier workout as a routine, reorder its
+  exercises, copy it or delete it.
+- Look up every exercise and machine on the Gym screen: what it is, how to do
+  it in three steps, a tip and the muscles it works on a body map. Moving
+  drawings show 170 of the 218 exercises. The guides work without a connection
+  and are general information that no professional reviewed.
+- Choose a rest time for an exercise, and a timer counts down when you tick a
+  set. It vibrates at the end while the Gym screen is open.
 - Read and change routines at `/api/v1/activity/gym-routines`. Each account can
   hold 30. The data export contains them.
 - Log a gym workout on the new Gym screen. Choose from 218 exercises or add

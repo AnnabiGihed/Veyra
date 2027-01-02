@@ -31,6 +31,7 @@ The implementation checks in the design documentation still apply.
 | [0022][adr-0022] | Release labelled health estimates and open data | Accepted |
 | [0023][adr-0023] | Ship Belgian shops from OpenStreetMap | Accepted |
 | [0024][adr-0024] | Keep workouts and nights on the phone until they end | Proposed |
+| [0025][adr-0025] | Release general exercise guides with open drawings | Accepted |
 
 [adr-0001]: 0001-modular-monolith-and-pivot.md
 [adr-0002]: 0002-postgresql-and-relational-read-models.md
@@ -56,3 +57,4 @@ The implementation checks in the design documentation still apply.
 [adr-0022]: 0022-release-health-estimates-and-open-data.md
 [adr-0023]: 0023-ship-belgian-shops-from-openstreetmap.md
 [adr-0024]: 0024-keep-workouts-and-nights-on-the-phone-until-they-end.md
+[adr-0025]: 0025-release-general-exercise-guides-with-open-drawings.md

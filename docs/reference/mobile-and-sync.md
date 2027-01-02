@@ -222,6 +222,23 @@ replay, replaced items, expired actions, account changes, and disabling a
 feature while its work is queued. See the [replay diagram][replay] and
 [Android synchronization guidance][android-sync].
 
+## Gym routines and exercise guides
+
+See [ADR-0025][exercise-guides].
+
+- The server stores routines. Saving, copying and deleting one needs a
+  connection. The app keeps the last answer, so a routine also starts without
+  one.
+- A started routine keeps its sets, repetitions, times and distances. It takes
+  over the weights of the last time when that was after the last change to the
+  planned sets of the exercise. When fewer sets were done and the planned
+  weights differ, it keeps the planned weights. A set done without a weight
+  keeps the planned one too.
+- The guide texts, the drawings and the body map are part of the app and work
+  offline. An exercise that only a newer server knows has no guide.
+- The rest timer runs on the Gym screen. It does not vibrate while another
+  screen is open or the app is in the background.
+
 ## Open workouts and nights
 
 The phone keeps a workout and a night that are still going on in a separate
@@ -242,5 +259,6 @@ encrypted file. See [ADR-0024][open-records].
 
 [android-alarms]: https://developer.android.com/develop/background-work/services/alarms
 [android-sync]: https://developer.android.com/topic/architecture/data-layer/offline-first
+[exercise-guides]: ../adr/0025-release-general-exercise-guides-with-open-drawings.md
 [open-records]: ../adr/0024-keep-workouts-and-nights-on-the-phone-until-they-end.md
 [replay]: ../diagrams/sequence-offline-replay.mmd

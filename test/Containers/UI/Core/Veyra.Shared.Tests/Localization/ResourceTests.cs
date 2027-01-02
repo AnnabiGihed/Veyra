@@ -2,7 +2,6 @@ namespace Veyra.Shared.Tests.Localization;
 
 using System.Collections;
 using System.Globalization;
-using System.Reflection;
 using System.Resources;
 using System.Text.RegularExpressions;
 using Veyra.Shared.Localization;
@@ -20,13 +19,6 @@ using Veyra.ViewModels.Sessions;
 /// </summary>
 public sealed class ResourceTests
 {
-	#region Constants
-	/// <summary>
-	/// The assembly metadata in which the build stores the root of the repository.
-	/// </summary>
-	private const string RootKey = "RepositoryRoot";
-	#endregion
-
 	#region Static Instances
 	/// <summary>
 	/// The resource manager over the translated strings of the shared UI.
@@ -79,7 +71,7 @@ public sealed class ResourceTests
 	[Fact]
 	public void ConsentTexts_Version_MatchesTheServer()
 	{
-		var server = File.ReadAllText(Path.Combine(FindRoot(), "src", "Core", "Veyra.Domain", "Features", "Privacy", "PrivacySettings.cs"));
+		var server = File.ReadAllText(Path.Combine(RepositoryRoot.Find(), "src", "Core", "Veyra.Domain", "Features", "Privacy", "PrivacySettings.cs"));
 		Assert.Contains($"CurrentTextVersion = \"{ConsentTexts.Version}\";", server, StringComparison.Ordinal);
 	}
 
@@ -105,7 +97,7 @@ public sealed class ResourceTests
 	public void Sources_LiteralKeys_Exist()
 	{
 		var english = Keys(CultureInfo.InvariantCulture).ToHashSet(StringComparer.Ordinal);
-		var root = Path.Combine(FindRoot(), "src", "Containers", "UI", "Core");
+		var root = Path.Combine(RepositoryRoot.Find(), "src", "Containers", "UI", "Core");
 		var used = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
 			.Where(path => (path.EndsWith(".cs", StringComparison.Ordinal) || path.EndsWith(".razor", StringComparison.Ordinal))
 				&& !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
@@ -169,14 +161,5 @@ public sealed class ResourceTests
 			.Order(StringComparer.Ordinal)
 			.ToList();
 	}
-
-	/// <summary>
-	/// Reads the folder of the repository, which the build stores in the assembly.
-	/// </summary>
-	/// <returns>The folder.</returns>
-	private static string FindRoot() => typeof(ResourceTests).Assembly
-		.GetCustomAttributes<AssemblyMetadataAttribute>()
-		.Single(attribute => string.Equals(attribute.Key, RootKey, StringComparison.Ordinal))
-		.Value ?? throw new InvalidOperationException("The build stored no repository root.");
 	#endregion
 }

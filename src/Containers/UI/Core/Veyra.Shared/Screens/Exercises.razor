@@ -1,0 +1,9 @@
+@page "/activity/gym/exercises"
+@inherits ScreenBase<ExercisesViewModel>
+
+<ScreenFrame Model="Model" Title="@T("Guide.Title")" Subtitle="@T("Guide.Subtitle")" Parent="activity/gym">
+	<Panel Title="@T("Guide.Find")" Icon="search" Tone="Tone.Activity">
+		<ExercisePicker Chooser="Model.Chooser" Picked="@(choice => Explain(choice.Code))" />
+	</Panel>
+</ScreenFrame>
+<ExerciseGuide Chooser="Model.Chooser" Closed="() => Explain(null)" />

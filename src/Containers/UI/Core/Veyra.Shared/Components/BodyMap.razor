@@ -1,0 +1,22 @@
+@inherits WordedComponent
+
+@* The lists of muscles next to the map say the same in words, so the map is one picture with a short label. *@
+<svg class="vy-body-map" viewBox="0 0 220 224" role="img" aria-label="@T("Guide.BodyMap")">
+	@foreach (var (side, center) in Views)
+	{
+		<g transform="translate(@center 0)">
+			<ellipse class="vy-body" cx="0" cy="16" rx="10" ry="13" />
+			<rect class="vy-body" x="-5" y="26" width="10" height="10" />
+			@foreach (var mirror in Halves)
+			{
+				<g transform="scale(@mirror 1)">
+					<path class="vy-body" d="@BodyMapShapes.Outline" />
+					@foreach (var shape in BodyMapShapes.All.Where(shape => shape.Side == side))
+					{
+						<path class="@ClassOf(shape.Muscle)" d="@shape.Path" />
+					}
+				</g>
+			}
+		</g>
+	}
+</svg>

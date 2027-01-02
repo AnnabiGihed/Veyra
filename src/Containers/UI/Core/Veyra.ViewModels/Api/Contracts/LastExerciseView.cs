@@ -7,4 +7,5 @@ namespace Veyra.ViewModels.Api.Contracts;
 /// </summary>
 /// <param name="Date">The local date.</param>
 /// <param name="Exercise">The exercise with its sets.</param>
-public sealed record LastExerciseView(DateOnly Date, DoneExercise Exercise);
+/// <param name="StartedAtUtc">When that workout began, or <see langword="null"/> in a copy saved by an earlier version.</param>
+public sealed record LastExerciseView(DateOnly Date, DoneExercise Exercise, DateTimeOffset? StartedAtUtc = null);

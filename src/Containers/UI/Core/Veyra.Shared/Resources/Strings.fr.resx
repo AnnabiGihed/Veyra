@@ -1089,4 +1089,86 @@
   <data name="Night.NotYet" xml:space="preserve"><value>Cette heure n'est pas encore passée depuis votre coucher.</value></data>
   <data name="Night.AlreadyLogged" xml:space="preserve"><value>Vous avez déjà ajouté une nuit pour ce matin-là. Supprimez-la d'abord dans le journal du sommeil.</value></data>
   <data name="Settings.Draft" xml:space="preserve"><value>Une séance ou une nuit n'est pas terminée. Elle sera perdue.</value></data>
+  <data name="Guide.Title" xml:space="preserve"><value>Exercices et machines</value></data>
+  <data name="Guide.Subtitle" xml:space="preserve"><value>Ce que c’est, comment faire et ce que ça travaille.</value></data>
+  <data name="Guide.Find" xml:space="preserve"><value>Trouver un exercice</value></data>
+  <data name="Guide.Browse" xml:space="preserve"><value>Découvrir les exercices et machines</value></data>
+  <data name="Guide.Open" xml:space="preserve"><value>Comment faire : {0}</value></data>
+  <data name="Guide.How" xml:space="preserve"><value>Comment faire</value></data>
+  <data name="Guide.Muscles" xml:space="preserve"><value>Ce que ça travaille</value></data>
+  <data name="Guide.BodyMap" xml:space="preserve"><value>Corps de face et de dos avec les muscles travaillés en couleur</value></data>
+  <data name="Guide.Main" xml:space="preserve"><value>Surtout</value></data>
+  <data name="Guide.Supporting" xml:space="preserve"><value>Aussi</value></data>
+  <data name="Guide.Last" xml:space="preserve"><value>Votre dernière fois</value></data>
+  <data name="Guide.General" xml:space="preserve"><value>Informations générales, non vérifiées par un professionnel. Arrêtez-vous en cas de douleur et demandez au personnel de la salle en cas de doute.</value></data>
+  <data name="Guide.CreditWorkoutGuide" xml:space="preserve"><value>Dessins : Workout Guide de Bryl Lim, CC BY-SA 4.0, adaptés.</value></data>
+  <data name="Guide.CreditEverkinetic" xml:space="preserve"><value>Dessins : Everkinetic, CC BY-SA 4.0, adaptés.</value></data>
+  <data name="Guide.Missing" xml:space="preserve"><value>Cette version n’a pas d’explication pour cet exercice. Mettez l’application à jour.</value></data>
+  <data name="Gym.Equipment" xml:space="preserve"><value>Matériel</value></data>
+  <data name="Gym.AnyEquipment" xml:space="preserve"><value>Tout le matériel</value></data>
+  <data name="Gym.NoneFound" xml:space="preserve"><value>Aucun exercice trouvé. Essayez un autre mot ou un autre matériel.</value></data>
+  <data name="Gym.Rest" xml:space="preserve"><value>Repos après chaque série</value></data>
+  <data name="Gym.RestLeft" xml:space="preserve"><value>Repos : {0}</value></data>
+  <data name="Gym.RestLonger" xml:space="preserve"><value>+15 s</value></data>
+  <data name="Gym.RestSkip" xml:space="preserve"><value>Passer</value></data>
+  <data name="Gym.RestOver" xml:space="preserve"><value>Repos terminé. Série suivante !</value></data>
+  <data name="Routine.Mine" xml:space="preserve"><value>Mes programmes</value></data>
+  <data name="Routine.NoneYet" xml:space="preserve"><value>Enregistrez vos séances habituelles et lancez-les ici d’un seul geste.</value></data>
+  <data name="Routine.New" xml:space="preserve"><value>Nouveau programme</value></data>
+  <data name="Routine.Title" xml:space="preserve"><value>Programme de salle</value></data>
+  <data name="Routine.About" xml:space="preserve"><value>Nom et note</value></data>
+  <data name="Routine.Names" xml:space="preserve"><value>Poussée|Tirage|Jambes|Haut du corps|Bas du corps|Corps entier</value></data>
+  <data name="Routine.Note" xml:space="preserve"><value>Note pour vous</value></data>
+  <data name="Routine.Gone" xml:space="preserve"><value>Ce programme n’existe plus.</value></data>
+  <data name="Routine.MoveUp" xml:space="preserve"><value>Monter : {0}</value></data>
+  <data name="Routine.Save" xml:space="preserve"><value>Enregistrer le programme</value></data>
+  <data name="Routine.SaveNamed" xml:space="preserve"><value>Enregistrer comme programme : {0}</value></data>
+  <data name="Routine.PastName" xml:space="preserve"><value>Séance du {0}</value></data>
+  <data name="Routine.Duplicate" xml:space="preserve"><value>Faire une copie</value></data>
+  <data name="Routine.CopyName" xml:space="preserve"><value>Copie de {0}</value></data>
+  <data name="Routine.Copied" xml:space="preserve"><value>Copié. Vous modifiez maintenant la copie.</value></data>
+  <data name="Routine.Delete" xml:space="preserve"><value>Supprimer le programme</value></data>
+  <data name="Routine.DeleteQuestion" xml:space="preserve"><value>Supprimer ce programme ? Vos séances restent.</value></data>
+  <data name="Routine.Keep" xml:space="preserve"><value>Le garder</value></data>
+  <data name="Routine.NoExercise" xml:space="preserve"><value>Ajoutez d’abord au moins un exercice.</value></data>
+  <data name="Routine.SetInvalid" xml:space="preserve"><value>Un exercice n’a pas de série, ou une série est incomplète. Vérifiez les chiffres.</value></data>
+  <data name="Routine.LeaveQuestion" xml:space="preserve"><value>Quitter sans enregistrer vos changements ?</value></data>
+  <data name="Routine.Stay" xml:space="preserve"><value>Continuer</value></data>
+  <data name="Routine.Leave" xml:space="preserve"><value>Quitter</value></data>
+  <data name="Error.Activity.Exercise.Unknown" xml:space="preserve"><value>Un exercice n’est plus dans la liste. Retirez-le ou mettez l’application à jour.</value></data>
+  <data name="Error.Activity.Routine.Invalid" xml:space="preserve"><value>Le programme ne peut pas être enregistré ainsi. Vérifiez le nom et les séries.</value></data>
+  <data name="Error.Activity.Routine.Limit" xml:space="preserve"><value>Vous avez 30 programmes, le maximum possible. Supprimez-en un d’abord.</value></data>
+  <data name="Error.Activity.Routine.NotFound" xml:space="preserve"><value>Ce programme n’existe plus.</value></data>
+  <data name="Error.Activity.Routine.VersionMismatch" xml:space="preserve"><value>Ce programme a été modifié sur un autre appareil. Rien n’a été enregistré. Revenez en arrière et rouvrez-le.</value></data>
+  <data name="Credits.Drawings" xml:space="preserve"><value>Dessins des exercices : Workout Guide de Bryl Lim et Everkinetic, sous licence Creative Commons Attribution - Partage dans les mêmes conditions 4.0. Nous avons choisi deux dessins par mouvement, réduit les fichiers et adapté les couleurs.</value></data>
+  <data name="Enum.Muscle.Chest" xml:space="preserve"><value>Pectoraux</value></data>
+  <data name="Enum.Muscle.FrontShoulders" xml:space="preserve"><value>Avant des épaules</value></data>
+  <data name="Enum.Muscle.SideShoulders" xml:space="preserve"><value>Côté des épaules</value></data>
+  <data name="Enum.Muscle.RearShoulders" xml:space="preserve"><value>Arrière des épaules</value></data>
+  <data name="Enum.Muscle.Triceps" xml:space="preserve"><value>Triceps</value></data>
+  <data name="Enum.Muscle.Biceps" xml:space="preserve"><value>Biceps</value></data>
+  <data name="Enum.Muscle.Forearms" xml:space="preserve"><value>Avant-bras et prise</value></data>
+  <data name="Enum.Muscle.Lats" xml:space="preserve"><value>Grand dorsal</value></data>
+  <data name="Enum.Muscle.UpperBack" xml:space="preserve"><value>Haut du dos</value></data>
+  <data name="Enum.Muscle.LowerBack" xml:space="preserve"><value>Bas du dos</value></data>
+  <data name="Enum.Muscle.Abs" xml:space="preserve"><value>Abdominaux</value></data>
+  <data name="Enum.Muscle.Obliques" xml:space="preserve"><value>Obliques</value></data>
+  <data name="Enum.Muscle.Glutes" xml:space="preserve"><value>Fessiers</value></data>
+  <data name="Enum.Muscle.Hamstrings" xml:space="preserve"><value>Ischio-jambiers</value></data>
+  <data name="Enum.Muscle.Quads" xml:space="preserve"><value>Quadriceps</value></data>
+  <data name="Enum.Muscle.Adductors" xml:space="preserve"><value>Adducteurs</value></data>
+  <data name="Enum.Muscle.HipAbductors" xml:space="preserve"><value>Abducteurs de la hanche</value></data>
+  <data name="Enum.Muscle.HipFlexors" xml:space="preserve"><value>Fléchisseurs de la hanche</value></data>
+  <data name="Enum.Muscle.Calves" xml:space="preserve"><value>Mollets</value></data>
+  <data name="Enum.Muscle.Heart" xml:space="preserve"><value>Cœur et endurance</value></data>
+  <data name="Enum.ExerciseEquipment.Barbell" xml:space="preserve"><value>Barre</value></data>
+  <data name="Enum.ExerciseEquipment.Dumbbells" xml:space="preserve"><value>Haltères</value></data>
+  <data name="Enum.ExerciseEquipment.Cable" xml:space="preserve"><value>Poulie</value></data>
+  <data name="Enum.ExerciseEquipment.Machine" xml:space="preserve"><value>Machine</value></data>
+  <data name="Enum.ExerciseEquipment.Bodyweight" xml:space="preserve"><value>Sans matériel</value></data>
+  <data name="Enum.ExerciseEquipment.PullUpBar" xml:space="preserve"><value>Barre de traction</value></data>
+  <data name="Enum.ExerciseEquipment.Band" xml:space="preserve"><value>Élastique</value></data>
+  <data name="Enum.ExerciseEquipment.Kettlebell" xml:space="preserve"><value>Kettlebell</value></data>
+  <data name="Enum.ExerciseEquipment.CardioMachine" xml:space="preserve"><value>Machine de cardio</value></data>
+  <data name="Enum.ExerciseEquipment.Other" xml:space="preserve"><value>Autre</value></data>
 </root>

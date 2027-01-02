@@ -2,7 +2,10 @@
 
 <div class="vy-gym-set @(Set.IsDone ? "vy-done" : null)">
 	<div class="vy-item">
-		<RadzenButton class="vy-check vy-set-done" Icon="check" ButtonStyle="@(Set.IsDone ? ButtonStyle.Primary : ButtonStyle.Light)" Disabled="!Set.IsDone && !Set.Values.Fits(Measure)" aria-pressed="@(Set.IsDone ? "true" : "false")" aria-label="@($"{F("Gym.SetNumber", Number)}: {T("Today.Done")}")" Click="() => Marked.InvokeAsync(!Set.IsDone)" />
+		@if (Marked.HasDelegate)
+		{
+			<RadzenButton class="vy-check vy-set-done" Icon="check" ButtonStyle="@(Set.IsDone ? ButtonStyle.Primary : ButtonStyle.Light)" Disabled="!Set.IsDone && !Set.Values.Fits(Measure)" aria-pressed="@(Set.IsDone ? "true" : "false")" aria-label="@($"{F("Gym.SetNumber", Number)}: {T("Today.Done")}")" Click="() => Marked.InvokeAsync(!Set.IsDone)" />
+		}
 		<button type="button" class="vy-set-text" aria-expanded="@(IsOpen ? "true" : "false")" @onclick="Opened">
 			<span>@F("Gym.SetNumber", Number)</span>
 			<strong>@SetText.Of(Words, Set.Values)</strong>
@@ -35,7 +38,7 @@
 			{
 				<StepField Class="vy-weight" Label="@T(IsWeightExtra ? "Gym.ExtraWeight" : "Gym.Weight")" Step="WeightStep" Maximum="MaximumWeightKg" Value="Set.Values.WeightKg" ValueChanged="@(value => ChangeAsync(Set.Values with { WeightKg = value is 0 && IsWeightExtra ? null : value }))" />
 			}
-			@if (!Set.IsDone)
+			@if (Marked.HasDelegate && !Set.IsDone)
 			{
 				<RadzenButton class="vy-finish-set vy-wide" Text="@T("Gym.SetDone")" Icon="check" Disabled="!Set.Values.Fits(Measure)" Click="() => Marked.InvokeAsync(true)" />
 			}

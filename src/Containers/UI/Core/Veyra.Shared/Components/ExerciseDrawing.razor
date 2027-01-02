@@ -1,0 +1,8 @@
+@* Two drawings on top of each other. The stylesheet shows them in turn, or side by side when the phone asks for less movement. *@
+<span class="vy-drawing @(IsMoving ? "vy-drawing-moving" : null)" aria-hidden="true">
+	<i style="@Mask(1)"></i>
+	@if (IsMoving)
+	{
+		<i style="@Mask(2)"></i>
+	}
+</span>

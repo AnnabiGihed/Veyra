@@ -128,6 +128,37 @@ public sealed class NavigationTests : AppContext
 	}
 
 	/// <summary>
+	/// A screen that holds Back, to ask about unsaved changes, stays on the way back: the next Back leads to the same place.
+	/// </summary>
+	/// <returns>A task that completes when the check is done.</returns>
+	[Fact]
+	public async Task Back_HeldByScreen_LeadsToSamePlaceNextTime()
+	{
+		UseFakes();
+		var navigation = Services.GetRequiredService<NavigationManager>();
+		navigation.NavigateTo("activity");
+		var layout = Render<MainLayout>();
+		await layout.InvokeAsync(() => navigation.NavigateTo("activity/gym"));
+		await layout.InvokeAsync(() => navigation.NavigateTo("activity/gym/routines/new"));
+
+		using (navigation.RegisterLocationChangingHandler(context =>
+		{
+			context.PreventNavigation();
+			return ValueTask.CompletedTask;
+		}))
+		{
+			await layout.InvokeAsync(back.Press);
+			await layout.InvokeAsync(() => layout.Find("div.vy-bar a[href=meals]").ClickAsync(new MouseEventArgs()));
+			Assert.EndsWith("routines/new", navigation.Uri, StringComparison.Ordinal);
+		}
+
+		await layout.InvokeAsync(back.Press);
+		Assert.EndsWith("activity/gym", navigation.Uri, StringComparison.Ordinal);
+		await layout.InvokeAsync(back.Press);
+		Assert.EndsWith("activity", navigation.Uri, StringComparison.Ordinal);
+	}
+
+	/// <summary>
 	/// A layout that goes away with its menu open, such as at sign-out, does not keep Back.
 	/// </summary>
 	/// <returns>A task that completes when the check is done.</returns>
